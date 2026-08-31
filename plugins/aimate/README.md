@@ -2,7 +2,7 @@
 
 AI Automation Teamate.
 
-AI Acceleration supporting SDLC — reusable skills for security auditing, architecture review, repository workflows, project integration setup, and development planning.
+AI Acceleration supporting SDLC — reusable skills for security and accessibility auditing, architecture review, repository workflows, project integration setup, and development planning.
 
 See [release notes](RELEASE_NOTES.md) for changes and migration instructions.
 
@@ -73,6 +73,16 @@ The architecture gate sees changes that come through pull requests; this skill f
 Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
 
 **Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
+### `wcag-audit`
+
+> WCAG 2.2 Level A and AA static source-code audit with complete 55-criterion accounting and evidence-backed findings.
+
+Reviews application source against every WCAG 2.2 A/AA success criterion, distinguishes definite failures from rendering-dependent manual review, and writes a compliance-style report without claiming certified conformance.
+
+**Trigger phrases:** "accessibility audit", "a11y audit", "WCAG audit", "accessibility compliance review"
 
 ---
 
