@@ -35,6 +35,7 @@
     "estimation",
     "write-readme",
     "playwright",
+    "playwright-cli",
     "browser-testing",
     "e2e",
     "split-spec",

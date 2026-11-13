@@ -1,5 +1,10 @@
 # Release notes
 
+## 4.10.0 (2026-12-05)
+
+- `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.
+- `test-pr-e2e` with `playwright-cli` can record each scenario as a video (with a chapter per scenario and on-screen action labels), a Playwright trace, or both, asked as one extra question in Step 4. Recordings of passed scenarios are deleted; the report links the ones for failures. MCP runs are unchanged: no question, no recording.
+
 ## 4.9.0 (2026-12-04)
 
 Three skills for the solution-architecture part of Assured Delivery, where the design lives in `docs/architecture/` and changes through PRs behind the architecture gate.
