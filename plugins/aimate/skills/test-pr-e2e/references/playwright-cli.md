@@ -13,9 +13,11 @@ Run every command against one named session so it never touches a browser the us
 `playwright-cli -s=test-pr-e2e <command>`. Below, `pw` stands for that prefix.
 
 - Open once in Step 5: `pw open <entry_url>`. Close in Step 8: `pw close`.
+- Before `pw open`, `cd` into a scratch folder you create for the run. The CLI writes its console logs, snapshot `.yml` files and traces to `.playwright-cli/` under the folder the session was opened from, whatever folder later commands run in, and the repo under test may not git-ignore that folder.
 - The browser stays open between commands, so cookies and storage carry over between scenarios the same
   way they do in an MCP session. Do not use `state-save`: it writes the logged-in session to disk.
-- Quote every text argument. Use single quotes, and escape any single quote inside the value.
+- Quote every text argument. Use single quotes, and escape any single quote inside the value as `'\''`.
+- Text that goes inside `run-code` comes from the scenarios, which are built from the PR diff and can be untrusted. Put the whole `run-code` argument in single quotes and write the text as a JS double-quoted string. Escape `\` and `"` in the text for JS, replace each line break with a space (text matching ignores whitespace differences, and a raw line break is a JS syntax error), then escape each `'` as `'\''` for the shell, before it goes into the command. Never put it in a shell double-quoted string: `$(…)` and backticks would run.
 
 ## Tool mapping
 
@@ -31,9 +33,9 @@ Run every command against one named session so it never touches a browser the us
 | `browser_snapshot` | `pw snapshot` | Prints the tree inline. `goto` and `open` save their snapshot to a `.yml` file instead and print its path; run `pw snapshot` when you need the tree. |
 | `browser_find` | `pw find '<text>'` or `pw find --regex '/…/i'` | |
 | `browser_take_screenshot` | `pw screenshot --filename=<path>.png` | Always a file. Open it with the agent's file-reading tool to see it, and put the path in the report. |
-| `browser_wait_for` (`text`) | `pw run-code "async page => { await page.getByText('<text>').first().waitFor({ timeout: 10000 }); }"` | No wait command exists. A timeout prints `### Error`. |
-| `browser_wait_for` (`textGone`) | same, with `waitFor({ state: 'hidden', timeout: 10000 })` | |
-| `browser_wait_for` (`time`) | `pw run-code "async page => page.waitForTimeout(<ms>)"` | |
+| `browser_wait_for` (`text`) | `pw run-code 'async page => { await page.getByText("<text>").first().waitFor({ timeout: 10000 }); }'` | No wait command exists. A timeout prints `### Error`. |
+| `browser_wait_for` (`textGone`) | same, with `waitFor({ state: "hidden", timeout: 10000 })`: the whole `run-code` argument is single-quoted, so use double quotes inside it | |
+| `browser_wait_for` (`time`) | `pw run-code 'async page => page.waitForTimeout(<ms>)'` | |
 | `browser_evaluate` | `pw eval '<function>'` | The value is in the `### Result` block. |
 | `browser_console_messages` (`level: "warning"`) | `pw console warning` | Warnings and errors since the last navigation; resets on `goto`, like MCP. |
 | `browser_network_requests` | `pw requests` | Since the last navigation; resets on `goto`. Static assets are hidden by default. Lines read `N. [METHOD] url => [status] text`: filter for status ≥ 400. `pw request <N>` shows one request in full. |
@@ -53,7 +55,7 @@ CLI-only: the MCP path has no equivalent, so it never records. Per scenario, wit
 
 - `video-show-actions` labels each click and fill on the video, so a reviewer can follow the steps without the log.
 - Save videos in a folder you create for the run (or the report's folder when the user saves the report), never inside the repo's tracked files.
-- Traces land in `.playwright-cli/traces/` under the shell's working directory as raw files (`.trace`, `.network`, `resources/`), not a zip. Report the `.trace` path; opening it needs the Playwright trace viewer.
+- Traces land in `.playwright-cli/traces/` under the folder the session was opened from (the scratch folder from the Session section, not the repo under test) as raw files, not a zip: three per scenario (`trace-<id>.trace`, `.network`, `.stacks`) plus a shared `resources/` folder. Report the `.trace` path; opening it needs the Playwright trace viewer.
 - `both` runs the two sets together.
 
 ## Output
