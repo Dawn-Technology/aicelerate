@@ -2,6 +2,25 @@
 
 An agent plugin marketplace by Dawn Technology, containing the `aimate` plugin with reusable skills for support in our Assured Delivery Process.
 
+## Install
+
+Add the marketplace `Dawn-Technology/aicelerate` once, then install the `aimate` plugin. Pick your client:
+
+**GitHub Copilot app**: open **Customize**, add the marketplace through the settings control next to the marketplace dropdown, then find `aimate` under **Browse** and install it.
+
+**GitHub Copilot CLI**: both steps work inside a session.
+
+```
+/plugin marketplace add Dawn-Technology/aicelerate
+/plugin install aimate@aicelerate
+```
+
+**VS Code**: add the marketplace to `settings.json`, then install from the Extensions view. Steps under [Install details](#install-details).
+
+**Claude Code**: works as an alternative outside Copilot. Same two `/plugin` commands as the CLI, typed in the prompt. On Windows, read the symlink note under [Install details](#install-details) first.
+
+Updates and the terminal variants are under [Install details](#install-details).
+
 ## Start here
 
 Skills respond to natural phrasing, and can always be invoked by name.
@@ -67,7 +86,7 @@ wcag-audit (accessibility) is in development.
 
 Internal, not for direct use: `fetch-ticket` (reads a tracker item and returns it provider-neutral) and `code-review` (the shared review core). The skills above invoke them where needed.
 
-## Install
+## Install details
 
 ### Visual Studio Code
 
@@ -99,9 +118,7 @@ Run **Extensions: Check for Extension Updates** from the Command Palette.
 
 ### GitHub Copilot CLI
 
-#### Via the marketplace (recommended)
-
-Register the marketplace once, then install by name:
+The in-session `/plugin` commands at the top also exist as terminal commands:
 
 ```bash
 copilot plugin marketplace add Dawn-Technology/aicelerate
@@ -109,6 +126,8 @@ copilot plugin install aimate@aicelerate
 ```
 
 #### Direct install
+
+Without registering the marketplace:
 
 ```bash
 copilot plugin install Dawn-Technology/aicelerate:plugins/aimate
@@ -122,7 +141,7 @@ copilot plugin update aimate
 
 ### Claude Code Compatibility
 
-The marketplace is also compatible with Claude Code. Register it, then install by name:
+The marketplace is also compatible with Claude Code. The `/plugin` commands from the top work in the prompt; the terminal variants:
 
 ```bash
 claude plugin marketplace add Dawn-Technology/aicelerate
