@@ -10,6 +10,7 @@
 | Figma design context | `{figma-client}` MCP | none |
 | Sentry investigation | `{sentry-client}` MCP | none |
 | Sentry release artifacts | `sentry-cli` | none |
+| Live browser automation | `{browser-primary}` | `{browser-fallback}` |
 
 - Keep only capabilities selected for this project.
 - An explicit instruction in the current request overrides this table.
