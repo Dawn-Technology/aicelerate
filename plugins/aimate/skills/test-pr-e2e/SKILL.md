@@ -23,9 +23,11 @@ Supports both a **single PR/branch** and a **multi-service feature** — a featu
 Two backends drive the browser, and Step 0 picks one as `backend`, used for the whole run:
 
 1. **`mcp`** — Microsoft's `@playwright/mcp` server, when its tools are in the session (check below). Preferred when both are present, because it needs no shell access.
-2. **`cli`** — Microsoft's `playwright-cli` (`@playwright/cli`), when MCP is missing and `command -v playwright-cli` succeeds in a shell the agent can run.
+2. **`cli`** — Microsoft's `playwright-cli` (`@playwright/cli`), when `command -v playwright-cli` succeeds in a shell the agent can run and either MCP is missing or the user chose it (see below).
 
-The rest of this skill names the MCP tools. With `backend = cli`, read [references/playwright-cli.md](references/playwright-cli.md) before Phase 2 and run the CLI command it maps each tool to; every other rule stays the same. Log the choice: `🧭 Browser backend: Playwright MCP` or `🧭 Browser backend: playwright-cli`.
+**Both present.** `backend` defaults to `mcp`, so existing setups run exactly as before. The user can choose `cli` instead, either in the request (e.g. "QA this PR with playwright-cli") or by answering question 7 in Step 4. A request that already names a backend is applied now and question 7 is skipped. The choice is final once Step 4 is answered, before Phase 2. If the request names a backend that is not available, say so in the log line and use the one that is; never switch silently.
+
+The rest of this skill names the MCP tools. With `backend = cli`, read [references/playwright-cli.md](references/playwright-cli.md) before Phase 2 and run the CLI command it maps each tool to; every other rule stays the same. Log the choice: `🧭 Browser backend: Playwright MCP` or `🧭 Browser backend: playwright-cli`. When both are present and the request named neither, log it once after question 7 is answered.
 
 **MCP check.** Verify Playwright MCP is installed by checking the current session's available tools for one matching Microsoft's official `@playwright/mcp` tool family. Do NOT require an exact match on the bare name `browser_navigate` — different agent runtimes expose MCP tools under different naming conventions. Some runtimes (e.g. GitHub Copilot CLI) namespace tool names with the MCP server name, e.g. `playwright-client-browser_navigate` instead of `browser_navigate`. Treat the check as satisfied if any available tool name **ends with** `browser_navigate` (and, ideally, sibling tools like `browser_click` and `browser_snapshot` also exist under the same prefix). If a tool-search capability is available, use it to search by suffix rather than relying on an exact string match.
 
@@ -158,10 +160,11 @@ Before I start, I need a few things:
 4. **[Multi-service mode only] Backend service URLs?** For each non-UI service (e.g. `auth-service`), give a reachable health-check URL (e.g. `http://localhost:4001/health`) so I can confirm it's running before testing. Reply `skip` for a service to skip its reachability check (scenarios depending on it will still run, but failures may be harder to diagnose).
 5. **Stop on first failure?** Reply: `yes` (default) / `no` (run all scenarios and report all failures at end).
 6. **Viewport?** Reply: `desktop` (default, 1280×800) / `mobile` (390×844, iPhone 14) / `both` (run each scenario twice).
-7. **[playwright-cli only] Recording?** Reply: `video` (default) / `trace` / `both` / `none`. Recorded per scenario; kept for failures only.
+7. **[Only when both Playwright MCP and playwright-cli are available] Browser backend?** Reply: `mcp` (default) / `cli`.
+8. **[playwright-cli only] Recording?** Reply: `video` (default) / `trace` / `both` / `none`. Recorded per scenario; kept for failures only.
 ```
 
-Ask question 7 only when `backend = cli`. With `backend = mcp` the run is unchanged: no question, no recording.
+Ask question 7 only when both backends are available and the request did not already name one. Apply its answer to `backend` before deciding on question 8. Ask question 8 only when `backend = cli`. With `backend = mcp` the run is unchanged: no recording question, no recording.
 
 **Wait for the user's reply. Do NOT start Phase 2 until all answers are received.**
 
@@ -172,6 +175,7 @@ Parse the response:
 - `service_urls`: (multi-service mode only) map of `service label → health-check URL` (or `"skip"`)
 - `fail_fast`: `true` (default) / `false`
 - `viewport`: `desktop` (default) / `mobile` / `both`
+- `backend`: (only when both backends are available) `mcp` (default) / `cli`; overrides the Step 0 default
 - `recording`: (`backend = cli` only) `video` (default) / `trace` / `both` / `none`
 
 **[Multi-service mode only] Pre-flight environment check:**
@@ -446,6 +450,8 @@ If no temporary changes were made, state that explicitly (e.g. `No environment c
 | Situation | Behavior |
 |-----------|----------|
 | Playwright MCP not installed, `playwright-cli` on PATH | Use `backend = cli`; translate every tool through [references/playwright-cli.md](references/playwright-cli.md) |
+| Both Playwright MCP and `playwright-cli` available | Default `backend = mcp`; use `cli` when the request names it or question 7 is answered `cli` |
+| Request names a backend that is not available | Say so in the Step 0 log line and use the one that is available; do not switch silently |
 | Neither Playwright MCP nor `playwright-cli` available | Hard stop at Step 0 — point to `npm install -g @playwright/cli`, `configure-mcp`'s Playwright integration, or manual pinned `@playwright/mcp@0.0.79` install |
 | CLI command prints `### Error` | Treat it as the equivalent MCP tool call failing |
 | Recording requested with `backend = mcp` | Not offered: MCP can only record when the server was started with recording flags. Runs exactly as before |
