@@ -430,7 +430,7 @@ Omit "Failure Detail" if all scenarios passed.
 
 ## Step 8 — Clean Up Environment
 
-With `backend = cli`, first stop any recording still running, close the run's browser session with `playwright-cli -s=test-pr-e2e close`, and delete screenshots and recordings of passed scenarios the run saved outside the location the user asked for. Keep the recordings the report links to.
+With `backend = cli`, first stop any recording still running, close the run's browser session with `playwright-cli -s=test-pr-e2e close`, and delete screenshots, recordings, and traces of passed scenarios the run saved outside the location the user asked for. A trace is every `trace-<id>.*` file of that scenario; leave the shared `resources/` folder while any trace is kept. Keep the recordings the report links to.
 
 After the report is delivered (regardless of pass/fail outcome), check whether any temporary environment or configuration changes were made solely to make the app reachable for this test run (e.g. edited config files, generated certificates, added hosts entries, started ad hoc dev servers). If so:
 
