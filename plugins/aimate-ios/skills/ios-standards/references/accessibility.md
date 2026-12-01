@@ -22,6 +22,9 @@ Accessibility problems are never `security-violation`. Previews, debug menus com
 
 ## How Criteria Are Checked
 
+For UIKit and SwiftUI code samples per criterion, to find the APIs that implement it and to link in a fix direction, see [`appt.md`](appt.md).
+
+
 - `source`: search the tracked sources, storyboards and XIBs, asset catalogs, and Info.plists. A pattern is a candidate; trace it to a screen before reporting it.
 - `audit:<type>`: Apple's automated audit in XCUITest (`XCUIApplication.performAccessibilityAudit(for:_:)`, iOS 17 and later) can confirm it. The iOS audit types are `contrast`, `elementDetection`, `hitRegion`, `sufficientElementDescription`, `dynamicType`, `textClipped`, and `trait`.
   Map an audit issue to a criterion with its type: `contrast` to 1.4.3 (text) or 1.4.11 (other elements), `elementDetection` to 1.1.1 and 4.1.2, `hitRegion` to 2.5.8, `sufficientElementDescription` to 1.1.1 and 2.4.6, `dynamicType` to 1.4.4, `textClipped` to 1.4.4 and 1.4.10, and `trait` to 1.3.1 and 4.1.2. The audit only sees the screens a test opens, in the state and appearance the test sets.

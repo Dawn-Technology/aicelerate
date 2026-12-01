@@ -3,10 +3,10 @@ name: accessibility-audit-ios
 description: Use when the user asks to check or validate the accessibility of a whole iOS app or Swift project, for example against WCAG 2.2 or WCAG 2.1 AA, before a release, or for the European Accessibility Act. Static scan per screen of VoiceOver labels and traits, Dynamic Type, contrast, touch targets, focus, gestures, forms, sign-in, and media, with a status per WCAG criterion in an untracked report in docs/. Then offers a thorough check that runs Apple's automated accessibility audit in XCUITest on a simulator. For accessibility review of a single change, use review-ios instead.
 metadata:
   author: "Dawn Technology"
-  version: 0.1.0
+  version: 0.2.0
   role: "accessibility-audit"
   writes_source: "true"
-  external_dependencies: "none"
+  external_dependencies: "optional: Appt code samples (appt.org, raw.githubusercontent.com/appt-org/appt-samples), read only when network access is allowed"
 ---
 
 # Accessibility Audit iOS
@@ -19,6 +19,7 @@ Always read these shared references:
 
 - [`../ios-standards/references/accessibility.md`](../ios-standards/references/accessibility.md)
 - [`../ios-standards/references/precedence.md`](../ios-standards/references/precedence.md)
+- [`../ios-standards/references/appt.md`](../ios-standards/references/appt.md) for Appt's UIKit and SwiftUI code samples per criterion
 
 Read [`../ios-standards/references/tooling.md`](../ios-standards/references/tooling.md) and [`../ios-standards/references/testing.md`](../ios-standards/references/testing.md) before the thorough check, and [`../ios-standards/references/apple-docs.md`](../ios-standards/references/apple-docs.md) before a version-sensitive Apple API claim.
 
@@ -49,6 +50,8 @@ Work search-first, so a large app stays manageable:
 3. Read each screen's own code around the hits. When the app has many screens, read every screen with hits and a sample of at least one screen per feature without hits; list the screens read and not read in `Method and limits`.
 4. When the host can run subagents, split the work by feature or by criterion group, give each the same references, and merge their results into one row per criterion.
 
+For each criterion, use the Appt topics `appt.md` lists for it, as it describes: when the network is allowed, read the samples for the screen's framework (UIKit or SwiftUI) to know which APIs to search for and what correct use looks like, and keep the matching Appt links for the fix directions.
+
 When source cannot settle a criterion (rendered contrast, clipping, real VoiceOver order, behavior on older iOS versions), give it `needs check` and say what to check; do not guess a `pass` or a `fail`.
 
 For contrast, run `python3 <skill-dir>/scripts/color_contrast.py --repo <repo> --list` to resolve asset-catalog colors in light and dark appearance, then `--pair <foreground> <background>` for pairs you can show are used together (name the file and line). Name colors by their folder path (`Foreground/Base`) when a short name is ambiguous, and give a hex color used only in one appearance as `#light/#dark`. Work out which color reaches the text with Resolving Colors and Content in `accessibility.md`. A pair taken from design tokens without a confirmed use is an assumption: say so and give it `needs check`, not `fail`.
@@ -74,10 +77,10 @@ Write the report once to `<repo-root>/docs/<project-name>-accessibility-audit-<Y
 - `Baseline`: instruction files read and rules applied, targets, UI frameworks, orientations, localizations, and the references read.
 - `Screens`: the inventory, with web-content screens named as needing a web WCAG check.
 - `Criteria`: one table with exactly one row per criterion in `accessibility.md`, in its order, with the columns `SC | Level | In 2.1 AA | Status | Evidence`. The SC cell starts with the number (for example `1.4.4 Resize Text`), and the Status cell holds one of `fail`, `needs check`, `pass`, `not applicable`. Do not group criteria in one row or list them in prose.
-- `Findings`: grouped by screen, each with severity, WCAG criterion, `file:line`, who is affected and how, and a fix direction.
+- `Findings`: grouped by screen, each with severity, WCAG criterion, `file:line`, who is affected and how, and a fix direction with the matching Appt link for the screen's framework (`appt.md`).
 - `Platform settings`: which iOS accessibility settings the app respects, as input for the App Store's Accessibility Nutrition Labels.
-- `Needs a tester`: every `manual` item, written as a short test step (for example "VoiceOver: open Settings, check focus moves into the sheet").
-- `Method and limits`: the searches, what static inspection cannot show (rendered contrast, clipping, real VoiceOver behavior), and that this is not a formal conformance claim.
+- `Needs a tester`: every `manual` item, written as a short test step (for example "VoiceOver: open Settings, check focus moves into the sheet"), with Appt's guide for that assistive technology linked (`appt.md`).
+- `Method and limits`: the searches, whether the Appt samples were read or only linked (and why), what static inspection cannot show (rendered contrast, clipping, real VoiceOver behavior), and that this is not a formal conformance claim.
 
 Before replying, run `python3 <skill-dir>/scripts/check_report.py --report <report path>`. It checks that every criterion appears once with one status and prints the counts for the summary. Fix the report until it passes.
 
@@ -110,6 +113,6 @@ Before returning, confirm:
 
 - project instructions were checked with a file listing, and the screen inventory names web-content screens;
 - `check_report.py` passes: every criterion in `accessibility.md` has exactly one row and one status, with evidence, no other criteria are listed, and the summary counts are the ones it printed; failures in the WCAG 2.1 AA baseline are marked;
-- every finding has `file:line` or audit evidence, a screen, the affected users, and a severity from `accessibility.md`;
+- every finding has `file:line` or audit evidence, a screen, the affected users, a severity from `accessibility.md`, and an Appt link in its fix direction;
 - `manual` items are listed for a tester and none is marked `pass` from source alone;
 - in Part 1 only the report was written; the thorough check ran only after the developer agreed, on a new branch, with nothing committed and the simulator appearance restored.
