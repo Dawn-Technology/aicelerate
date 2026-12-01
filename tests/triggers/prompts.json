@@ -231,6 +231,26 @@
         "run the tests locally and tell me what fails"
       ]
     },
+    "review-ios": {
+      "positive": [
+        "do an iOS review of my SwiftUI changes",
+        "review this Swift change for iOS concurrency and lifecycle problems",
+        "check my Xcode changes for Apple API availability issues"
+      ],
+      "negative": [
+        "run a security audit on this iOS app"
+      ]
+    },
+    "test-ios": {
+      "positive": [
+        "run the iOS tests affected by my last commit",
+        "run the XCTest suite for this Xcode scheme on a simulator",
+        "run this Swift Testing test plan on the iPhone simulator"
+      ],
+      "negative": [
+        "do an iOS review of my SwiftUI changes"
+      ]
+    },
     "review-architecture-ios": {
       "positive": [
         "do an architecture review of this iOS app",
@@ -239,6 +259,12 @@
       ],
       "negative": [
         "run a security audit on this iOS app"
+      ]
+    },
+    "ios-standards": {
+      "positive": [],
+      "negative": [
+        "do an iOS review of my SwiftUI changes"
       ]
     }
   },

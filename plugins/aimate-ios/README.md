@@ -45,9 +45,35 @@ Install or symlink the individual skill folders into the host's Agent Skills dir
 
 | Skill | Use it to | Changes |
 | --- | --- | --- |
+| `review-ios` | Review a pull request or local changes with `aimate`'s review, plus iOS depth | Nothing (comments only when asked) |
+| `test-ios` | Run the tests affected by a change, or named tests, on a simulator | Nothing |
 | `review-architecture-ios` | Review architecture and design quality, with a refactoring roadmap | One report file in `docs/` |
 
 Ask for a skill by name. In Claude Code you can also use `/aimate-ios:<skill>`.
+
+### `review-ios`
+
+Review of Swift and native iOS changes as a layer on top of `aimate`. It runs `aimate`'s `review-pr` (for a pull or merge request) or `review-local` (for local changes), which review through `code-review`, and adds iOS depth to that same review: the project's iOS baseline (deployment target, frameworks, architecture), the iOS checks for each module the change touches (Swift, concurrency, SwiftUI, UIKit, accessibility, localization, security, compatibility, tests), the company `ios-standards`, and a build and test run through Xcode. It passes these to `code-review` as its `review_baseline`, `focus_areas`, and `constraints`, so there is one review with one set of findings, severities, and comments, and fixes to `aimate`'s review apply to iOS reviews automatically.
+
+Generic `aimate` review skills never call `review-ios`, so teams that do not build iOS apps are unaffected. Run it in one of two ways:
+
+- **Manually**: ask for an iOS review, for example "run review-ios on this branch".
+- **Per project**: add this block to the project's `AGENTS.md`, ideally in the company iOS template so new projects get it automatically.
+
+```markdown
+<!-- aimate-ios:start -->
+## aimate-ios
+
+- Architecture: TCA <!-- or: MVVM + Coordinators -->
+- When a review includes Swift or Xcode project files, run it through `review-ios` from `aimate-ios`, which runs the generic review with iOS depth added.
+<!-- aimate-ios:end -->
+```
+
+### `test-ios`
+
+Builds and runs tests on a simulator and reports what ran: the tests affected by a change, a named test, class, target, or test plan, or the full suite. It uses the project's own build and test commands first, then Xcode MCP or `xcodebuild`. When no test covers a change, it says so and builds the affected scheme instead. It never edits source or test files and never fixes failing tests.
+
+Ask for it by name, for example "run test-ios for the tests affected by my last commit".
 
 ### `review-architecture-ios`
 

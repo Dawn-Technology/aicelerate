@@ -6,6 +6,8 @@
 
 First version of `aimate-ios`, an add-on to `aimate` for native iOS projects. Requires `aimate`: the review skills run `aimate`'s review skills with iOS depth added, and the audits use the output format of `aimate`'s `code-review`.
 
+- `review-ios`: iOS layer on top of `aimate`'s `review-pr`, `review-local`, and `code-review`, adding iOS depth to the same review, covering SwiftUI, UIKit, concurrency, lifecycle, accessibility, TCA, MVVM + Coordinators, XCTest, XCUITest, Swift Testing, deployment targets, and Apple-platform API compatibility. Returns the generic `code-review` output shape.
+- `test-ios`: builds and runs the tests affected by a change, or named tests, on a simulator through Xcode MCP or `xcodebuild`.
 - `review-architecture-ios`: iOS layer on top of `aimate`'s `review-architecture` (no fallback copy of its method), with Swift module-graph and platform-health scripts.
 - `ios-standards`: shared company iOS policy that the other skills read.
 
