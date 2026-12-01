@@ -50,6 +50,7 @@ Install or symlink the individual skill folders into the host's Agent Skills dir
 | `security-audit-ios` | Audit a whole project for security problems against OWASP MASVS | Nothing |
 | `accessibility-audit-ios` | Validate a whole app's accessibility against WCAG 2.2 A and AA | One report file in `docs/`; a temporary UI test only after confirmation |
 | `fix-localization-ios` | Find and fix localization problems | Code and string catalogs, after confirmation |
+| `raise-minimum-ios` | Raise the minimum iOS version and remove code for older versions | Code and project files, after confirmation |
 | `review-architecture-ios` | Review architecture and design quality, with a refactoring roadmap | One report file in `docs/` |
 | `summarize-project-ios` | Get an overview, gotchas, and risks of a project | Nothing |
 
@@ -96,6 +97,16 @@ Ask for it by name, for example "run accessibility-audit-ios on this project".
 Finds and fixes localization problems across a whole iOS project in three phases. First it scans read-only: the languages the app actually supports, missing and unreviewed translations per catalog, every key used in code matched against the catalog of the bundle it is looked up in, text that bypasses localization, values in the wrong language, plurals and concatenated sentences, locale-aware formatting, permission texts, and extensions. Then it presents a fix plan per category with each item's text before and after, and stops. After the developer approves, it fixes the approved items on a new branch, edits String Catalogs through a bundled script that keeps Xcode's exact file format and lints them (invalid or mismatched format specifiers, separators lost between joined fragments, translations on near-duplicate keys, Info.plist keys in the wrong table, and values regressed into the source language compared with the base branch), marks every translation it wrote as `needs_review` for a translator, and builds. It never commits. Stopping after the plan gives a localization audit in the same shape as `review-ios`; for localization review of a single change, `review-ios` includes a Localization module.
 
 Ask for it by name, for example "run fix-localization-ios on this project".
+
+### `raise-minimum-ios`
+
+Raises the app's minimum iOS version, for example from iOS 16 to 18, and removes what only existed for the older versions. It works in three phases:
+
+1. **Scan** (read-only): current minimums per target and package, every `#available`/`@available` check classified by a bundled script (always true at the new minimum, backport wrapper, or still needed), backport modules and packages that become unused, migrations the new minimum forces (for example Perception to Observation at iOS 17), new deprecation warnings, and documents and scripts that state the old minimum.
+2. **Plan**: a short summary followed by numbered steps, what stays unchanged and why, follow-ups it will not do (optional modernizations such as `ObservableObject` to `@Observable`, removing legacy extensions), the verification plan, and the branch with its base. It then stops for the developer's choice: all steps, selected steps, or stop.
+3. **Execute**: on a new branch, never committing. It builds and runs the tests before changing anything, builds after each step, and compares tests and warnings afterwards. Targets already above the new minimum and other platforms are left alone; when the build needs a change outside the confirmed steps, it stops and asks.
+
+Ask for it by name, for example "use raise-minimum-ios to raise this app to iOS 18".
 
 ### `review-architecture-ios`
 

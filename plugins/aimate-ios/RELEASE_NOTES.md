@@ -11,6 +11,7 @@ First version of `aimate-ios`, an add-on to `aimate` for native iOS projects. Re
 - `security-audit-ios`: read-only security audit of a whole iOS project against OWASP MASVS 2.1 and the MASTG iOS tests that can be checked from source, with a status per MASVS control, in the `review-ios` output shape.
 - `accessibility-audit-ios`: validates a whole iOS app against WCAG 2.2 A and AA, interpreted for native screens, with a status per criterion in an untracked report in `docs/`; offers a thorough check that runs Apple's automated accessibility audit in XCUITest on a simulator. Uses [Appt](https://appt.org/en/docs/ios)'s UIKit and SwiftUI code samples per criterion to find problems and links them in every fix direction.
 - `fix-localization-ios`: scans localization, presents a fix plan, and fixes the approved items on a new branch; checks every approved item afterwards and reports why any is not fixed; a bundled lint catches format, separator, key, Info.plist, and regression mistakes before the report.
+- `raise-minimum-ios`: raises the minimum iOS version and removes code that only existed for older versions, after a confirmed plan.
 - `review-architecture-ios`: iOS layer on top of `aimate`'s `review-architecture` (no fallback copy of its method), with Swift module-graph and platform-health scripts.
 - `summarize-project-ios`: onboarding overview and assessment of an iOS project.
 - `ios-standards`: shared company iOS policy that the other skills read.
