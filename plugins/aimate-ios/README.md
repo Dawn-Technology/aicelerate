@@ -45,8 +45,15 @@ Install or symlink the individual skill folders into the host's Agent Skills dir
 
 | Skill | Use it to | Changes |
 | --- | --- | --- |
+| `review-architecture-ios` | Review architecture and design quality, with a refactoring roadmap | One report file in `docs/` |
 
 Ask for a skill by name. In Claude Code you can also use `/aimate-ios:<skill>`.
+
+### `review-architecture-ios`
+
+iOS layer on top of `aimate`'s `review-architecture`, which it loads by skill name (it stops with a message when `aimate` is missing): the same churn-first method, severities, roadmap, and report in `docs/`, with what the generic version cannot do for iOS. Two bundled scripts read the Swift module graph (package targets, declared dependencies, actual imports, app target links) and iOS platform health (deployment targets, Swift language settings, branch-pinned packages, `Package.resolved` drift, availability code) without writing to the repo. iOS rules cover TCA and MVVM + Coordinators layer mapping and signals such as hand-written `Equatable` that hides state from `TestStore`, side effects outside dependencies, and feature flags read in views. Uses `aimate`'s scripts and report template when `aimate` is installed and a condensed method otherwise. All scripts run with `xcrun python3`, the Python 3.9 that Xcode ships, so nothing extra needs installing. Writes one untracked report file; never edits source.
+
+Ask for it by name, for example "run review-architecture-ios on this project".
 
 ### `ios-standards`
 

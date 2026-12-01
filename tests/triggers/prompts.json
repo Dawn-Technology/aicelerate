@@ -230,6 +230,16 @@
         "address the review comments on my PR",
         "run the tests locally and tell me what fails"
       ]
+    },
+    "review-architecture-ios": {
+      "positive": [
+        "do an architecture review of this iOS app",
+        "review the TCA architecture of this Swift project",
+        "where is this iOS codebase hardest to change?"
+      ],
+      "negative": [
+        "run a security audit on this iOS app"
+      ]
     }
   },
   "collision_allow": [
