@@ -47,7 +47,9 @@ Install or symlink the individual skill folders into the host's Agent Skills dir
 | --- | --- | --- |
 | `review-ios` | Review a pull request or local changes with `aimate`'s review, plus iOS depth | Nothing (comments only when asked) |
 | `test-ios` | Run the tests affected by a change, or named tests, on a simulator | Nothing |
+| `security-audit-ios` | Audit a whole project for security problems against OWASP MASVS | Nothing |
 | `review-architecture-ios` | Review architecture and design quality, with a refactoring roadmap | One report file in `docs/` |
+| `summarize-project-ios` | Get an overview, gotchas, and risks of a project | Nothing |
 
 Ask for a skill by name. In Claude Code you can also use `/aimate-ios:<skill>`.
 
@@ -75,11 +77,23 @@ Builds and runs tests on a simulator and reports what ran: the tests affected by
 
 Ask for it by name, for example "run test-ios for the tests affected by my last commit".
 
+### `security-audit-ios`
+
+Read-only security audit of a whole iOS project, for example when taking over a legacy project or before a release. It checks every area in the company security reference (secrets, Keychain, client-only checks, transport, deep links and web content, pasteboard and keyboards, analytics, debug features, privacy manifests, dependencies, and CI) per target, plus the OWASP MASTG iOS tests that can be checked from source. It decides which MAS profiles apply (L1 and privacy always, L2 when the app handles sensitive data such as accounts, payments, or health data, resilience only when the project asks for it) and reports a status per OWASP MASVS 2.1 control. It traces each hit to who can reach it and reports with the same severity labels and output shape as `review-ios`, with the MASVS control and MASTG test on every finding. MASTG tests that need a running app or the built IPA are listed as not checked. The only outside call is an optional advisory lookup of the pinned package versions, made only when allowed. It never edits, builds, or runs anything and redacts secret values. For security review of a single change, `review-ios` already includes a Security module.
+
+Ask for it by name, for example "run security-audit-ios on this project".
+
 ### `review-architecture-ios`
 
 iOS layer on top of `aimate`'s `review-architecture`, which it loads by skill name (it stops with a message when `aimate` is missing): the same churn-first method, severities, roadmap, and report in `docs/`, with what the generic version cannot do for iOS. Two bundled scripts read the Swift module graph (package targets, declared dependencies, actual imports, app target links) and iOS platform health (deployment targets, Swift language settings, branch-pinned packages, `Package.resolved` drift, availability code) without writing to the repo. iOS rules cover TCA and MVVM + Coordinators layer mapping and signals such as hand-written `Equatable` that hides state from `TestStore`, side effects outside dependencies, and feature flags read in views. Uses `aimate`'s `hotspots.py` and report template; it keeps no copy of the generic method. All scripts run with `xcrun python3`, the Python 3.9 that Xcode ships, so nothing extra needs installing. Writes one untracked report file; never edits source.
 
 Ask for it by name, for example "run review-architecture-ios on this project".
+
+### `summarize-project-ios`
+
+Read-only overview of an iOS project for a developer joining and a tech lead assessing it. The onboarding part covers what the app is, its structure, numbered steps from a fresh clone to a running app, and the gotchas: instruction files that disagree with the project, broken links, private package access, files that come from CI or the team, required tools, which backend each configuration uses, scheme surprises, and lockfile drift. The assessment part covers strengths, hotspots from git history, the main risks and debt, and which specialist skills to run next. It labels every claim that is inferred rather than read from a file.
+
+Ask for it by name, for example "run summarize-project-ios on this project".
 
 ### `ios-standards`
 
