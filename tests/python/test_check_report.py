@@ -48,6 +48,17 @@ class CheckReportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("Criteria in accessibility.md: 3; rows in report: 3", result.stdout)
         self.assertIn("Counts: fail 1, needs check 1, pass 0, not applicable 1", result.stdout)
+        self.assertIn("Failing criteria in the WCAG 2.1 AA baseline: 1 of 1", result.stdout)
+
+    def test_baseline_count_uses_the_reference_column(self):
+        # 2.5.8 is "no" in the reference's In 2.1 AA column, so failing it is outside the baseline.
+        rows = GOOD_ROWS.replace("| not applicable | - |", "| fail | `Button.swift:3` |")
+        result = self.check(report(rows))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Failing criteria in the WCAG 2.1 AA baseline: 1 of 2", result.stdout)
+
+    def test_reference_rows_read_the_baseline_column(self):
+        self.assertEqual(cr.reference_rows(self.reference), {"1.1.1": True, "1.4.3": True, "2.5.8": False})
 
     def test_only_rows_under_criteria_heading_count(self):
         rows = cr.report_rows(self._write(report(GOOD_ROWS, before="| 1.1.1 summary row | pass |\n\n")))

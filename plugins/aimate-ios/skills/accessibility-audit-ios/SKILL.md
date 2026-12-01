@@ -3,7 +3,7 @@ name: accessibility-audit-ios
 description: Use when the user asks to check or validate the accessibility of a whole iOS app or Swift project, for example against WCAG 2.2 or WCAG 2.1 AA, before a release, or for the European Accessibility Act. Static scan per screen of VoiceOver labels and traits, Dynamic Type, contrast, touch targets, focus, gestures, forms, sign-in, and media, with a status per WCAG criterion in an untracked report in docs/. Then offers a thorough check that runs Apple's automated accessibility audit in XCUITest on a simulator. For accessibility review of a single change, use review-ios instead.
 metadata:
   author: "Dawn Technology"
-  version: 0.2.0
+  version: 0.3.0
   role: "accessibility-audit"
   writes_source: "true"
   external_dependencies: "optional: Appt code samples (appt.org, raw.githubusercontent.com/appt-org/appt-samples), read only when network access is allowed"
@@ -66,14 +66,14 @@ Give every criterion one status:
 | --- | --- |
 | `fail` | A reachable finding for the criterion. |
 | `pass` | Checked from source without findings, and nothing about it needs a running app or a person. |
-| `needs check` | Source shows no failure, but the criterion also needs the automated audit or a tester (the `audit:` or `manual` marks in `accessibility.md`). Say what to check. |
+| `needs check` | Source shows no failure but cannot settle the criterion: it also needs the automated audit or a tester (the `audit:` or `manual` marks in `accessibility.md`), or a decision source cannot make, such as whether data counts as user data. Say what to check. |
 | `not applicable` | The app has no such content (for example no video for 1.2.x), with the evidence. |
 
 ### 5. Write the Report
 
 Write the report once to `<repo-root>/docs/<project-name>-accessibility-audit-<YYYY-MM-DD>.md` (add `-2`, `-3` instead of overwriting) and leave it untracked. Sections:
 
-- `Summary`: the standard (WCAG 2.2 A and AA, interpreted for screens per WCAG2Mobile), the counts of `fail`, `needs check`, `pass`, and `not applicable` as `check_report.py` prints them, how many failures are in the WCAG 2.1 AA baseline, and the three findings that affect users most.
+- `Summary`: the standard (WCAG 2.2 A and AA, interpreted for screens per WCAG2Mobile), the counts of `fail`, `needs check`, `pass`, and `not applicable` as `check_report.py` prints them, how many of the `fail` criteria are in the WCAG 2.1 AA baseline (`check_report.py` prints it), and the three findings that affect users most.
 - `Baseline`: instruction files read and rules applied, targets, UI frameworks, orientations, localizations, and the references read.
 - `Screens`: the inventory, with web-content screens named as needing a web WCAG check.
 - `Criteria`: one table with exactly one row per criterion in `accessibility.md`, in its order, with the columns `SC | Level | In 2.1 AA | Status | Evidence`. The SC cell starts with the number (for example `1.4.4 Resize Text`), and the Status cell holds one of `fail`, `needs check`, `pass`, `not applicable`. Do not group criteria in one row or list them in prose.
