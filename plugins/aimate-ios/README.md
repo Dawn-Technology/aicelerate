@@ -49,6 +49,7 @@ Install or symlink the individual skill folders into the host's Agent Skills dir
 | `test-ios` | Run the tests affected by a change, or named tests, on a simulator | Nothing |
 | `security-audit-ios` | Audit a whole project for security problems against OWASP MASVS | Nothing |
 | `accessibility-audit-ios` | Validate a whole app's accessibility against WCAG 2.2 A and AA | One report file in `docs/`; a temporary UI test only after confirmation |
+| `fix-localization-ios` | Find and fix localization problems | Code and string catalogs, after confirmation |
 | `review-architecture-ios` | Review architecture and design quality, with a refactoring roadmap | One report file in `docs/` |
 | `summarize-project-ios` | Get an overview, gotchas, and risks of a project | Nothing |
 
@@ -89,6 +90,12 @@ Ask for it by name, for example "run security-audit-ios on this project".
 Validates the accessibility of a whole iOS app against WCAG 2.2 Level A and AA, applied to native screens as the W3C's mobile guidance (WCAG2Mobile) describes, and marks which failures fall under WCAG 2.1 AA, the baseline of EN 301 549 and the European Accessibility Act. First it scans the repository read-only: it lists the screens, checks every criterion in the company accessibility reference (VoiceOver labels and traits, Dynamic Type and clipping, contrast from asset-catalog colors, touch targets, focus, gestures, forms and sign-in, media captions, status announcements), and writes an untracked report to `docs/` with a status per criterion, findings per screen, and the checks a person still has to do with VoiceOver or a keyboard. Bundled scripts check that the report has exactly one status per criterion and compute contrast from asset-catalog colors in light and dark appearance. Then it offers a thorough check: on a new branch, it adds a temporary XCUITest that runs Apple's automated accessibility audit (`performAccessibilityAudit()`, iOS 17 and later) on the main screens at the default and largest text size, in light and dark appearance, and updates the report. It never commits. For accessibility review of a single change, `review-ios` includes an Accessibility module.
 
 Ask for it by name, for example "run accessibility-audit-ios on this project".
+
+### `fix-localization-ios`
+
+Finds and fixes localization problems across a whole iOS project in three phases. First it scans read-only: the languages the app actually supports, missing and unreviewed translations per catalog, every key used in code matched against the catalog of the bundle it is looked up in, text that bypasses localization, values in the wrong language, plurals and concatenated sentences, locale-aware formatting, permission texts, and extensions. Then it presents a fix plan per category with each item's text before and after, and stops. After the developer approves, it fixes the approved items on a new branch, edits String Catalogs through a bundled script that keeps Xcode's exact file format and lints them (invalid or mismatched format specifiers, separators lost between joined fragments, translations on near-duplicate keys, Info.plist keys in the wrong table, and values regressed into the source language compared with the base branch), marks every translation it wrote as `needs_review` for a translator, and builds. It never commits. Stopping after the plan gives a localization audit in the same shape as `review-ios`; for localization review of a single change, `review-ios` includes a Localization module.
+
+Ask for it by name, for example "run fix-localization-ios on this project".
 
 ### `review-architecture-ios`
 
