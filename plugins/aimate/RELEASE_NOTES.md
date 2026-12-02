@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.11.0 (2026-12-07)
+
+- New skill `wcag-audit`: static source-code accessibility audit supporting **WCAG 2.1 Level AA** by default (50 criteria) and **WCAG 2.2 Level AA** on request (`--standard 2.2`, 55 criteria). Combines a deterministic source inventory scanner (`scripts/scan.py`), dual small-model evaluators returning JSON inline, coordinator arbitration and verification, and a deterministic report builder/validator (`scripts/report.py`) that enforces static-analyzability gates, verifies file:line citations, and outputs a compliance-style report without claiming certified conformance.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

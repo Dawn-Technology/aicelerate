@@ -302,7 +302,7 @@ def cmd_build(a):
         "PROJECT": meta["project"], "DATE": meta.get("date", ""), "TARGET": meta["target"],
         "COMMIT": meta["commit"], "STACK": meta["stack"], "SCOPE": meta["scope"], "MODE": mode,
         "SCAN": meta.get("scan_summary", "—"), "PARTIAL_NOTE": partial_note,
-        "STANDARD_LABEL": spec["label"], "STANDARD_URL": spec["url"], "SC_COUNT": str(spec["count"]),
+        "STANDARD_LABEL": spec["label"], "STANDARD_LINK": f"[{spec['label']}]({spec['url']})", "SC_COUNT": str(spec["count"]),
         "SCORECARD": scorecard, "SEVERITY": severity, "TABLE": "\n".join(table),
         "FINDINGS": "\n".join(findings) or "No FAIL findings.",
         "MANUAL": (f"{sum(map(len, manual.values()))} checks in {len(manual_blocks)} test sessions.\n\n" + "\n\n".join(manual_blocks))
