@@ -48,11 +48,11 @@ Starts from the git history instead of reading files at random: a bundled script
 
 ### `wcag-audit`
 
-> WCAG 2.2 Level A and AA static source-code audit with complete 55-criterion accounting and evidence-backed findings.
+> WCAG 2.1 Level AA (default, 50 criteria) and WCAG 2.2 Level AA (55 criteria) static source-code audit with complete criterion accounting and evidence-backed findings.
 
-Reviews application source against every WCAG 2.2 A/AA success criterion, distinguishes definite failures from rendering-dependent manual review, and writes a compliance-style report without claiming certified conformance.
+Reviews application source against every WCAG 2.1 A/AA (default) or WCAG 2.2 A/AA success criterion, distinguishes definite failures from rendering-dependent manual review, and writes a compliance-style report without claiming certified conformance.
 
-A deterministic scanner (`scripts/scan.py`) inventories the source and emits candidate leads. Two evaluator subagents on distinct models (exactly two calls) decide verdicts, and the coordinator arbitrates disagreements. `scripts/report.py` merges the outputs, enforces the verdict gates (rendering-dependent criteria can only be NEEDS_REVIEW or N/A), verifies citations, and renders and checks the report. Python 3.8+ is required. Run the self-tests with `python3 -m unittest discover -s plugins/aimate/skills/wcag-audit/tests`.
+A deterministic scanner (`scripts/scan.py`) inventories the source and emits candidate leads. Two evaluator subagents on distinct models (exactly two calls) decide verdicts, and the coordinator arbitrates disagreements. `scripts/report.py` merges the outputs, enforces the verdict gates (rendering-dependent criteria can only be NEEDS_REVIEW or N/A), verifies citations, and renders and checks the report. Pass `--standard 2.2` to audit against WCAG 2.2 instead of the default 2.1. Python 3.8+ is required. Run the self-tests with `python3 -m unittest discover -s plugins/aimate/skills/wcag-audit/tests`.
 
 **Trigger phrases:** "accessibility audit", "a11y audit", "WCAG audit", "accessibility compliance review"
 

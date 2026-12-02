@@ -15,7 +15,10 @@ SCAN = os.path.join(SKILL, "scripts", "scan.py")
 REPORT = os.path.join(SKILL, "scripts", "report.py")
 FIXTURE = os.path.join(SKILL, "tests", "fixtures", "sample-site")
 EXPECTED = os.path.join(SKILL, "tests", "fixtures", "sample-site.expected.json")
-ROWS = list(csv.DictReader(open(os.path.join(SKILL, "assets", "wcag-2.2-aa.csv"), encoding="utf-8")))
+ROWS_21 = list(csv.DictReader(open(os.path.join(SKILL, "assets", "wcag-2.1-aa.csv"), encoding="utf-8")))
+ROWS_22 = list(csv.DictReader(open(os.path.join(SKILL, "assets", "wcag-2.2-aa.csv"), encoding="utf-8")))
+ROWS_BY_STD = {"2.1": ROWS_21, "2.2": ROWS_22}
+WCAG_22_ONLY = {"2.4.11", "2.5.7", "2.5.8", "3.2.6", "3.3.7", "3.3.8"}
 LIMIT_S = 120
 
 
@@ -26,10 +29,11 @@ def run(*args):
     return p
 
 
-def final_doc(overrides=None, drop=(), models=("model-a", "model-b")):
-    """A valid 55-row final.json for the fixture, mirroring what a coordinator would write."""
+def final_doc(overrides=None, drop=(), models=("model-a", "model-b"), standard="2.1", include_standard_meta=True):
+    """A valid final.json for the fixture (50 rows for 2.1 default, 55 for 2.2)."""
+    rows = ROWS_BY_STD[standard]
     v = []
-    for r in ROWS:
+    for r in rows:
         if r["sc_id"] in drop:
             continue
         if r["static_analyzable"] == "no":
@@ -46,6 +50,8 @@ def final_doc(overrides=None, drop=(), models=("model-a", "model-b")):
         by[sid] = {**by.get(sid, {"sc_id": sid}), **patch}
     meta = {"project": "sample-site", "target": FIXTURE, "commit": "unknown", "stack": "Plain HTML",
             "scope": "whole fixture", "coordinator_model": "coord", "evaluator_models": list(models), "date": "2026-10-08"}
+    if include_standard_meta:
+        meta["standard"] = standard
     return {"meta": meta, "verdicts": list(by.values())}
 
 
@@ -68,19 +74,41 @@ class Base(unittest.TestCase):
 
 
 class T01_Checklist(unittest.TestCase):
-    def test_55_rows_levels_columns(self):
-        self.assertEqual(len(ROWS), 55)
-        self.assertEqual(len({r["sc_id"] for r in ROWS}), 55)
-        self.assertEqual(list(ROWS[0].keys()), ["sc_id", "name", "level", "wcag_version", "static_analyzable", "check_hint"])
-        self.assertEqual(sum(r["level"] == "A" for r in ROWS), 31)
-        self.assertEqual(sum(r["level"] == "AA" for r in ROWS), 24)
-        self.assertNotIn("4.1.1", {r["sc_id"] for r in ROWS})
-        self.assertTrue(all(r["static_analyzable"] in ("yes", "partial", "no") for r in ROWS))
+    def test_50_rows_wcag_21_levels_columns(self):
+        self.assertEqual(len(ROWS_21), 50)
+        ids = {r["sc_id"] for r in ROWS_21}
+        self.assertEqual(len(ids), 50)
+        self.assertEqual(list(ROWS_21[0].keys()), ["sc_id", "name", "level", "wcag_version", "static_analyzable", "check_hint"])
+        self.assertEqual(sum(r["level"] == "A" for r in ROWS_21), 30)
+        self.assertEqual(sum(r["level"] == "AA" for r in ROWS_21), 20)
+        self.assertIn("4.1.1", ids)
+        self.assertEqual(ids & WCAG_22_ONLY, set())
+        self.assertTrue(all(r["static_analyzable"] in ("yes", "partial", "no") for r in ROWS_21))
+
+    def test_55_rows_wcag_22_levels_columns(self):
+        self.assertEqual(len(ROWS_22), 55)
+        ids = {r["sc_id"] for r in ROWS_22}
+        self.assertEqual(len(ids), 55)
+        self.assertEqual(list(ROWS_22[0].keys()), ["sc_id", "name", "level", "wcag_version", "static_analyzable", "check_hint"])
+        self.assertEqual(sum(r["level"] == "A" for r in ROWS_22), 31)
+        self.assertEqual(sum(r["level"] == "AA" for r in ROWS_22), 24)
+        self.assertNotIn("4.1.1", ids)
+        self.assertTrue(WCAG_22_ONLY <= ids)
+        self.assertTrue(all(r["static_analyzable"] in ("yes", "partial", "no") for r in ROWS_22))
+
+    def test_shared_rows_in_sync(self):
+        by21 = {r["sc_id"]: r for r in ROWS_21}
+        by22 = {r["sc_id"]: r for r in ROWS_22}
+        shared = set(by21) & set(by22)
+        self.assertEqual(len(shared), 49)
+        for sid in sorted(shared):
+            self.assertEqual(by21[sid], by22[sid], f"drift on shared SC {sid}")
 
     def test_rendering_dependent_flags(self):
-        flags = {r["sc_id"]: r["static_analyzable"] for r in ROWS}
-        for sid in ("1.4.3", "1.4.10", "1.4.11", "2.4.7"):
-            self.assertEqual(flags[sid], "no", sid)
+        for rows in (ROWS_21, ROWS_22):
+            flags = {r["sc_id"]: r["static_analyzable"] for r in rows}
+            for sid in ("1.4.3", "1.4.10", "1.4.11", "2.4.7"):
+                self.assertEqual(flags[sid], "no", sid)
 
     def test_skill_frontmatter_and_links(self):
         text = open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8").read()
@@ -88,7 +116,7 @@ class T01_Checklist(unittest.TestCase):
         self.assertRegex(fm, r"\nname: wcag-audit\n")
         self.assertIn("[FRONTIER REASONING MODEL REQUIRED]", fm)
         self.assertNotRegex(text, r"Opus 4\.6|GPT-5\.5")
-        self.assertRegex(fm, r"wcag-version: 2\.2\.0")
+        self.assertRegex(fm, r'wcag-version: "2\.1\.0 \(default\), 2\.2\.0"')
         self.assertIn("argument-hint:", fm)
         for link in re.findall(r"\]\(\./([^)]+)\)", text):
             self.assertTrue(os.path.exists(os.path.join(SKILL, link)), link)
@@ -97,10 +125,25 @@ class T01_Checklist(unittest.TestCase):
 
 
 class T02_Scan(Base):
-    def scan(self, target):
+    def scan(self, target, *extra):
         out = os.path.join(self.tmp, "inv.json")
-        p = run(SCAN, target, "--out", out)
+        p = run(SCAN, target, *extra, "--out", out)
         return p, (json.load(open(out)) if p.returncode == 0 else None)
+
+    def test_default_standard_is_21_and_22_opt_in(self):
+        p21, inv21 = self.scan(FIXTURE)
+        self.assertEqual(p21.returncode, 0, p21.stderr)
+        self.assertEqual(inv21["standard"], "2.1")
+        for k in ("drag", "password_or_login", "help_mechanism"):
+            self.assertNotIn(k, inv21["features"])
+        self.assertNotIn("3.3.7", inv21["features"]["form"]["governs"])
+
+        p22, inv22 = self.scan(FIXTURE, "--standard", "2.2")
+        self.assertEqual(p22.returncode, 0, p22.stderr)
+        self.assertEqual(inv22["standard"], "2.2")
+        for k in ("drag", "password_or_login", "help_mechanism"):
+            self.assertIn(k, inv22["features"])
+        self.assertIn("3.3.7", inv22["features"]["form"]["governs"])
 
     def test_known_violations_found_with_lines(self):
         p, inv = self.scan(FIXTURE)
@@ -134,6 +177,9 @@ class T02_Scan(Base):
         _, inv = self.scan(FIXTURE)
         f = inv["features"]
         self.assertGreater(f["video"]["count"], 0)
+        self.assertNotIn("1.2.4", f["video"]["governs"])
+        self.assertNotIn("1.4.2", f["video"]["governs"])
+        self.assertEqual(f["live_media"]["count"], 0)
         self.assertEqual(f["audio"]["count"], 0)
         self.assertEqual(f["caption_track"]["count"], 0)
         self.assertEqual(f["device_motion"]["count"], 0)
@@ -197,12 +243,14 @@ class T02_Scan(Base):
 
 
 class T03_Build(Base):
-    def test_valid_report(self):
-        p, out = self.build(final_doc(), "--verify-citations", FIXTURE)
+    def test_valid_report_default_21(self):
+        p, out = self.build(final_doc(standard="2.1"), "--verify-citations", FIXTURE)
         self.assertEqual(p.returncode, 0, p.stdout)
         text = open(out, encoding="utf-8").read()
         rows = re.findall(r"^\| (\d\.\d+\.\d+) \| [^|]+ \| (?:A|AA) \|", text, re.M)
-        self.assertEqual(rows, [r["sc_id"] for r in ROWS])
+        self.assertEqual(rows, [r["sc_id"] for r in ROWS_21])
+        self.assertIn("# sample-site · WCAG 2.1 Level AA · Static Source Audit", text)
+        self.assertIn("[WCAG 2.1](https://www.w3.org/TR/WCAG21/), Levels A + AA (50 success criteria)", text)
         self.assertIn("not a certified conformance claim", text)
         for regime in ("EN 301 549", "Section 508", "ADA", "European Accessibility Act"):
             self.assertIn(regime, text)
@@ -212,6 +260,22 @@ class T03_Build(Base):
         self.assertIn("dual-model: model-a + model-b", text)
         c = run(REPORT, "check", out)
         self.assertEqual(c.returncode, 0, c.stdout)
+        c_bad = run(REPORT, "check", out, "--standard", "2.2")
+        self.assertEqual(c_bad.returncode, 1)
+
+    def test_valid_report_wcag_22(self):
+        p, out = self.build(final_doc(standard="2.2"), "--standard", "2.2", "--verify-citations", FIXTURE, name="r22.md")
+        self.assertEqual(p.returncode, 0, p.stdout)
+        text = open(out, encoding="utf-8").read()
+        rows = re.findall(r"^\| (\d\.\d+\.\d+) \| [^|]+ \| (?:A|AA) \|", text, re.M)
+        self.assertEqual(rows, [r["sc_id"] for r in ROWS_22])
+        self.assertIn("# sample-site · WCAG 2.2 Level AA · Static Source Audit", text)
+        self.assertIn("[WCAG 2.2](https://www.w3.org/TR/WCAG22/), Levels A + AA (55 success criteria)", text)
+        c = run(REPORT, "check", out)
+        self.assertEqual(c.returncode, 0, c.stdout)
+
+    def test_standard_mismatch_rejected(self):
+        self.assertRejected(final_doc(standard="2.2"), "does not match --standard '2.1'", "--standard", "2.1")
 
     def test_reproducible_output(self):
         _, out1 = self.build(final_doc(), name="a.md")
@@ -240,10 +304,12 @@ class T03_Build(Base):
                                                   "total": "1", "remediation": "x", "evidence": "styles.css:4"}}), "2.4.7: static_analyzable=no")
 
     def test_missing_row(self):
-        self.assertRejected(final_doc(drop={"3.3.8"}), "3.3.8: missing verdict")
+        self.assertRejected(final_doc(drop={"4.1.1"}, standard="2.1"), "4.1.1: missing verdict")
+        self.assertRejected(final_doc(drop={"3.3.8"}, standard="2.2"), "3.3.8: missing verdict", "--standard", "2.2")
 
     def test_unknown_and_invalid(self):
-        self.assertRejected(final_doc({"4.1.1": {"verdict": "PASS", "evidence": "index.html:1"}}), "4.1.1: not a WCAG 2.2")
+        self.assertRejected(final_doc({"3.3.8": {"verdict": "PASS", "evidence": "index.html:1"}}, standard="2.1"), "3.3.8: not a WCAG 2.1")
+        self.assertRejected(final_doc({"4.1.1": {"verdict": "PASS", "evidence": "index.html:1"}}, standard="2.2"), "4.1.1: not a WCAG 2.2", "--standard", "2.2")
         self.assertRejected(final_doc({"1.3.1": {"verdict": "MAYBE"}}), "invalid verdict")
 
     def test_fail_requirements(self):
@@ -291,7 +357,24 @@ class T03_Build(Base):
         os.makedirs(os.path.join(self.tmp, "t", "other"))
         open(os.path.join(self.tmp, "t", "other", "broken.html"), "w").write("x\n" * 20)
         os.remove(os.path.join(self.tmp, "docs", "r.md"))
-        self.assertRejected(final_doc(), "bare name not unique", "--verify-citations", os.path.join(self.tmp, "t"))
+        self.assertRejected(final_doc(), "relative path not unique", "--verify-citations", os.path.join(self.tmp, "t"))
+
+    def test_unique_relative_suffix_accepted_and_ambiguous_rejected(self):
+        t = os.path.join(self.tmp, "repo")
+        d1 = os.path.join(t, "web", "themes", "app", "components", "header")
+        os.makedirs(d1)
+        open(os.path.join(d1, "header.twig"), "w").write("\n" * 40)
+        open(os.path.join(t, "index.html"), "w").write("\n" * 20)
+        doc = final_doc({"1.1.1": {"evidence": "components/header/header.twig:12 <img> missing alt",
+                                   "instances": ["components/header/header.twig:12 <img> missing alt"]}})
+        p, _ = self.build(doc, "--verify-citations", t, name="suffix-ok.md")
+        self.assertEqual(p.returncode, 0, p.stdout)
+
+        # Adding a second matching suffix makes it ambiguous and must be rejected.
+        d2 = os.path.join(t, "web", "themes", "admin", "components", "header")
+        os.makedirs(d2)
+        open(os.path.join(d2, "header.twig"), "w").write("\n" * 40)
+        self.assertRejected(doc, "relative path not unique", "--verify-citations", t)
 
     def test_malformed_json(self):
         p = run(REPORT, "build", self.write("bad.json", "{not json"), "--out", os.path.join(self.tmp, "x.md"))
@@ -325,12 +408,24 @@ class T04_Merge(Base):
         self.assertIn("2.2.1", m["disagree"])
         row = next(r for r in m["rows"] if r["sc_id"] == "1.1.1")
         self.assertEqual(row["union_instances"], ["broken.html:8 <img> missing alt", "other.html:3 <img> missing alt"])
-        self.assertEqual(m["agree"] + len(m["disagree"]), 55)
-        flags = {r["sc_id"]: r["static_analyzable"] for r in ROWS}
+        self.assertEqual(m["standard"], "2.1")
+        self.assertEqual(m["agree"] + len(m["disagree"]), 50)
+        flags = {r["sc_id"]: r["static_analyzable"] for r in ROWS_21}
         self.assertIn("1.1.1", m["verify"])  # agreed FAIL
         self.assertNotIn("3.1.1", m["verify"])  # disagreement goes to arbitrate instead
         self.assertTrue(all(flags[s] == "partial" or s == "1.1.1" for s in m["verify"]))
         self.assertFalse(any(flags[s] == "yes" for s in m["verify"] if s != "1.1.1"))
+
+    def test_merge_wcag_22(self):
+        a = final_doc(standard="2.2")
+        b = final_doc(standard="2.2")
+        a["meta"]["model"], b["meta"]["model"] = "model-a", "model-b"
+        out = os.path.join(self.tmp, "m22.json")
+        p = run(REPORT, "merge", self.write("a22.json", a), self.write("b22.json", b), "--standard", "2.2", "--out", out)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        m = json.load(open(out))
+        self.assertEqual(m["standard"], "2.2")
+        self.assertEqual(m["agree"] + len(m["disagree"]), 55)
 
     def test_same_model_warns(self):
         a = final_doc()
@@ -372,20 +467,23 @@ class T06_Expected(Base):
         self.exp = json.load(open(EXPECTED, encoding="utf-8"))["verdicts"]
 
     def test_expected_file_is_consistent(self):
-        flags = {r["sc_id"]: r["static_analyzable"] for r in ROWS}
-        self.assertEqual(sorted(self.exp, key=lambda s: [int(x) for x in s.split(".")]), [r["sc_id"] for r in ROWS])
+        all_rows = {r["sc_id"]: r for r in ROWS_21 + ROWS_22}
+        self.assertEqual(sorted(self.exp, key=lambda s: [int(x) for x in s.split(".")]),
+                         sorted(all_rows, key=lambda s: [int(x) for x in s.split(".")]))
         for sid, e in self.exp.items():
             self.assertTrue(set(e["allowed"]) <= {"PASS", "N/A", "NEEDS_REVIEW", "FAIL"}, sid)
-            if flags[sid] == "no":
+            if all_rows[sid]["static_analyzable"] == "no":
                 self.assertFalse({"PASS", "FAIL"} & set(e["allowed"]), f"{sid} is rendering-dependent")
         for sid in ("1.1.1", "1.3.5", "2.4.2", "3.1.1"):
             self.assertEqual(self.exp[sid]["allowed"], ["FAIL"])
         for sid in ("1.4.3", "1.4.10", "2.4.7"):
             self.assertEqual(self.exp[sid]["allowed"], ["NEEDS_REVIEW"])
 
-    def matching_doc(self):
+    def matching_doc(self, standard="2.1"):
         over = {}
-        for sid, e in self.exp.items():
+        for r in ROWS_BY_STD[standard]:
+            sid = r["sc_id"]
+            e = self.exp[sid]
             v = e["allowed"][0]
             if v == "FAIL":
                 c = e["cite"][0]
@@ -397,19 +495,25 @@ class T06_Expected(Base):
                 over[sid] = {"verdict": v, "evidence": "N/A - absent"}
             else:
                 over[sid] = {"verdict": v, "evidence": "index.html:2 ok"}
-        return final_doc(over)
+        return final_doc(over, standard=standard)
 
     def test_compare_match_and_mismatch(self):
-        doc = self.matching_doc()
-        p = run(REPORT, "compare", self.write("ok.json", doc), EXPECTED)
+        doc21 = self.matching_doc("2.1")
+        p = run(REPORT, "compare", self.write("ok21.json", doc21), EXPECTED)
         self.assertEqual(p.returncode, 0, p.stdout)
-        self.assertIn("55/55", p.stdout)
-        for v in doc["verdicts"]:
+        self.assertIn("50/50", p.stdout)
+
+        doc22 = self.matching_doc("2.2")
+        p22 = run(REPORT, "compare", self.write("ok22.json", doc22), EXPECTED, "--standard", "2.2")
+        self.assertEqual(p22.returncode, 0, p22.stdout)
+        self.assertIn("55/55", p22.stdout)
+
+        for v in doc21["verdicts"]:
             if v["sc_id"] == "1.4.3":
                 v.update(verdict="PASS")
             if v["sc_id"] == "1.1.1":
                 v.update(instances=["broken.html:80 x"], evidence="broken.html:80")
-        p = run(REPORT, "compare", self.write("bad.json", doc), EXPECTED)
+        p = run(REPORT, "compare", self.write("bad.json", doc21), EXPECTED)
         self.assertEqual(p.returncode, 1)
         self.assertIn("1.4.3: got PASS", p.stdout)
         self.assertIn("1.1.1: FAIL cites none", p.stdout)

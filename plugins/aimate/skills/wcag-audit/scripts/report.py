@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Deterministic merge, gate, render, and check for wcag-audit reports.
 
-  report.py merge A.json B.json --out merged.json   # diff two evaluator outputs
-  report.py build final.json --out REPORT.md [--partial] [--verify-citations TARGET]
-  report.py check REPORT.md
-  report.py compare final.json EXPECTED.json        # score a run against expected verdicts
+  report.py merge A.json B.json --out merged.json [--standard 2.1|2.2]
+  report.py build final.json --out REPORT.md [--standard 2.1|2.2] [--partial] [--verify-citations TARGET]
+  report.py check REPORT.md [--standard 2.1|2.2]
+  report.py compare final.json EXPECTED.json [--standard 2.1|2.2]
 
 Evaluator/final verdict file: {"meta": {...}, "verdicts": [ {sc_id, verdict, evidence, ...}, ... ]}
 Exit codes: 0 ok, 1 validation failed, 2 bad input.
@@ -17,7 +17,23 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CSV_PATH = os.path.join(HERE, "..", "assets", "wcag-2.2-aa.csv")
+DEFAULT_STANDARD = "2.1"
+STANDARDS = {
+    "2.1": {
+        "csv": os.path.join(HERE, "..", "assets", "wcag-2.1-aa.csv"),
+        "count": 50,
+        "label": "WCAG 2.1",
+        "url": "https://www.w3.org/TR/WCAG21/",
+        "forbid": {"2.4.11", "2.5.7", "2.5.8", "3.2.6", "3.3.7", "3.3.8"},
+    },
+    "2.2": {
+        "csv": os.path.join(HERE, "..", "assets", "wcag-2.2-aa.csv"),
+        "count": 55,
+        "label": "WCAG 2.2",
+        "url": "https://www.w3.org/TR/WCAG22/",
+        "forbid": {"4.1.1"},
+    },
+}
 TEMPLATE = os.path.join(HERE, "..", "references", "REPORT-TEMPLATE.md")
 VERDICTS = {"PASS": "✅ PASS", "N/A": "⚪ N/A", "NEEDS_REVIEW": "⚠️ NEEDS_REVIEW", "FAIL": "❌ FAIL"}
 NOT_EVAL = "⏳ NOT_EVALUATED"
@@ -30,7 +46,7 @@ CONTENT_HINT = re.compile(r"\b(content|editor\w*|editorial|cms|author(ed|ing)?|r
 SESSIONS = [
     ("Keyboard", "2.1.1 2.1.2 2.1.4 2.2.1 2.2.2 1.4.2 2.4.1 2.4.3 2.4.7 2.5.1 2.5.2 2.5.4 2.5.7 3.2.1"),
     ("Visual and zoom", "1.3.4 1.4.1 1.4.3 1.4.4 1.4.5 1.4.10 1.4.11 1.4.12 1.4.13 2.3.1 2.4.11 2.5.8"),
-    ("Screen reader", "1.1.1 1.3.1 1.3.2 1.3.3 2.4.2 2.4.4 2.4.6 2.5.3 3.1.1 3.1.2 4.1.2 4.1.3"),
+    ("Screen reader", "1.1.1 1.3.1 1.3.2 1.3.3 2.4.2 2.4.4 2.4.6 2.5.3 3.1.1 3.1.2 4.1.1 4.1.2 4.1.3"),
     ("Forms and errors", "1.3.5 3.2.2 3.3.1 3.3.2 3.3.3 3.3.4 3.3.7 3.3.8"),
     ("Media", "1.2.1 1.2.2 1.2.3 1.2.4 1.2.5"),
     ("Navigation consistency", "2.4.5 3.2.3 3.2.4 3.2.6"),
@@ -38,12 +54,25 @@ SESSIONS = [
 SESSION_OF = {sid: name for name, ids in SESSIONS for sid in ids.split()}
 
 
-def load_csv():
-    with open(CSV_PATH, encoding="utf-8") as f:
+def resolve_standard(arg_standard, meta=None):
+    if arg_standard:
+        return arg_standard
+    m = str((meta or {}).get("standard", "")).strip()
+    if m in STANDARDS:
+        return m
+    return DEFAULT_STANDARD
+
+
+def load_csv(standard=DEFAULT_STANDARD):
+    if standard not in STANDARDS:
+        sys.exit(f"ERROR: unsupported standard {standard!r} (expected one of {sorted(STANDARDS)})")
+    spec = STANDARDS[standard]
+    with open(spec["csv"], encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     ids = [r["sc_id"] for r in rows]
-    if len(rows) != 55 or len(set(ids)) != 55 or "4.1.1" in ids:
-        sys.exit("ERROR: canonical CSV must have 55 unique rows and no 4.1.1")
+    bad = sorted(spec["forbid"] & set(ids))
+    if len(rows) != spec["count"] or len(set(ids)) != spec["count"] or bad:
+        sys.exit(f"ERROR: canonical {spec['label']} CSV must have {spec['count']} unique rows and exclude {sorted(spec['forbid'])}")
     return rows
 
 
@@ -73,7 +102,8 @@ def index(verdicts):
 
 
 def cmd_merge(a):
-    rows = load_csv()
+    standard = a.standard
+    rows = load_csv(standard)
     A, B = load_json(a.a), load_json(a.b)
     ia, da = index(A["verdicts"])
     ib, db = index(B["verdicts"])
@@ -105,12 +135,12 @@ def cmd_merge(a):
         else:
             disagree.append(sid)
         merged.append(entry)
-    res = {"meta_a": A.get("meta", {}), "meta_b": B.get("meta", {}), "agree": agree,
+    res = {"standard": standard, "meta_a": A.get("meta", {}), "meta_b": B.get("meta", {}), "agree": agree,
            "disagree": disagree, "verify": verify, "missing": missing, "duplicates": sorted(set(da + db)), "rows": merged}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1, ensure_ascii=False)
     ma, mb = A.get("meta", {}).get("model"), B.get("meta", {}).get("model")
-    print(f"merged: {a.out} | agree={agree} disagree={len(disagree)} missing={len(missing)}")
+    print(f"merged: {a.out} | standard={standard} agree={agree} disagree={len(disagree)} missing={len(missing)}")
     print("arbitrate:", ", ".join(disagree) or "none")
     print("verify:", ", ".join(verify) or "none")
     if not ma or not mb or ma == mb:
@@ -119,27 +149,34 @@ def cmd_merge(a):
 
 
 def resolve(target, path, cache={}):
-    """Return the cited file under target; a bare filename is accepted if it is unique in the target."""
-    full = os.path.join(target, path)
-    if os.path.isfile(full) or "/" in path:
-        return full if os.path.isfile(full) else None
+    """Return the cited file under target; a bare filename or relative suffix is accepted if unique."""
+    norm = path.lstrip("./")
+    full = os.path.join(target, norm)
+    if os.path.isfile(full):
+        return full
     if target not in cache:
-        names = {}
+        rels = []
         for dp, dn, fns in os.walk(target):
             dn[:] = [d for d in dn if d not in ("node_modules", ".git", "vendor", "dist", "build")]
             for fn in fns:
-                names.setdefault(fn, []).append(os.path.join(dp, fn))
-        cache[target] = names
-    hits = cache[target].get(path, [])
+                abs_p = os.path.join(dp, fn)
+                rel_p = os.path.relpath(abs_p, target).replace(os.sep, "/")
+                rels.append((rel_p, abs_p))
+        cache[target] = rels
+    suffix = "/" + norm
+    hits = [abs_p for rel_p, abs_p in cache[target] if rel_p == norm or rel_p.endswith(suffix)]
     return hits[0] if len(hits) == 1 else None
 
 
-def validate(data, rows, partial, target):
+def validate(data, rows, partial, target, standard=DEFAULT_STANDARD):
     errs = []
+    spec = STANDARDS[standard]
     meta = data.get("meta", {})
     for k in ("project", "target", "commit", "stack", "scope", "coordinator_model", "evaluator_models"):
         if not meta.get(k):
             errs.append(f"meta.{k} missing")
+    if meta.get("standard") is not None and str(meta["standard"]).strip() != standard:
+        errs.append(f"meta.standard ({meta['standard']!r}) does not match --standard {standard!r}")
     models = meta.get("evaluator_models") or []
     if not meta.get("single_model_authorized") and (len(models) != 2 or len(set(models)) != 2):
         errs.append("meta.evaluator_models must list two distinct models (or set single_model_authorized)")
@@ -149,7 +186,7 @@ def validate(data, rows, partial, target):
     known = {r["sc_id"] for r in rows}
     for sid in idx:
         if sid not in known:
-            errs.append(f"{sid}: not a WCAG 2.2 A/AA criterion in the canonical CSV")
+            errs.append(f"{sid}: not a {spec['label']} A/AA criterion in the canonical CSV")
     for r in rows:
         sid, flag = r["sc_id"], r["static_analyzable"]
         v = idx.get(sid)
@@ -193,7 +230,7 @@ def validate(data, rows, partial, target):
             for path, line in CITE.findall(text):
                 full = resolve(target, path)
                 if not full:
-                    errs.append(f"{sid}: cited file not found (or bare name not unique): {path}")
+                    errs.append(f"{sid}: cited file not found (or relative path not unique): {path}")
                     continue
                 with open(full, encoding="utf-8", errors="replace") as f:
                     n = sum(1 for _ in f)
@@ -207,12 +244,14 @@ def cell(s):
 
 
 def cmd_build(a):
-    rows = load_csv()
     data = load_json(a.final)
+    standard = resolve_standard(a.standard, data.get("meta"))
+    spec = STANDARDS[standard]
+    rows = load_csv(standard)
     if os.path.exists(a.out) and not a.overwrite:
         print(f"ERROR: {a.out} already exists; reports are written once (use --overwrite to replace)", file=sys.stderr)
         return 2
-    errs = validate(data, rows, a.partial, a.verify_citations)
+    errs = validate(data, rows, a.partial, a.verify_citations, standard=standard)
     if errs:
         print("VALIDATION FAILED:", *errs, sep="\n  ")
         return 1
@@ -263,6 +302,7 @@ def cmd_build(a):
         "PROJECT": meta["project"], "DATE": meta.get("date", ""), "TARGET": meta["target"],
         "COMMIT": meta["commit"], "STACK": meta["stack"], "SCOPE": meta["scope"], "MODE": mode,
         "SCAN": meta.get("scan_summary", "—"), "PARTIAL_NOTE": partial_note,
+        "STANDARD_LABEL": spec["label"], "STANDARD_URL": spec["url"], "SC_COUNT": str(spec["count"]),
         "SCORECARD": scorecard, "SEVERITY": severity, "TABLE": "\n".join(table),
         "FINDINGS": "\n".join(findings) or "No FAIL findings.",
         "MANUAL": (f"{sum(map(len, manual.values()))} checks in {len(manual_blocks)} test sessions.\n\n" + "\n\n".join(manual_blocks))
@@ -285,17 +325,23 @@ def cmd_build(a):
 
 
 def cmd_check(a):
-    rows = load_csv()
     try:
         text = open(a.report, encoding="utf-8").read()
     except OSError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
+    std_match = re.search(r"^\| Standard \| \[WCAG (2\.1|2\.2)\]", text, re.M)
+    detected = std_match.group(1) if std_match else None
+    standard = a.standard or detected or DEFAULT_STANDARD
+    spec = STANDARDS[standard]
+    rows = load_csv(standard)
     errs = []
+    if a.standard and detected and detected != a.standard:
+        errs.append(f"report Standard row declares WCAG {detected}, expected WCAG {a.standard}")
     found = re.findall(r"^\| (\d\.\d+\.\d+) \| [^|]+ \| (A|AA) \| ([^|]+) \|", text, re.M)
     ids = [f[0] for f in found]
     if ids != [r["sc_id"] for r in rows]:
-        errs.append(f"conformance table must list the 55 criteria in canonical order (found {len(ids)})")
+        errs.append(f"conformance table must list the {spec['count']} {spec['label']} criteria in canonical order (found {len(ids)})")
     flags = {r["sc_id"]: r["static_analyzable"] for r in rows}
     tally = {}
     for sid, _, label in found:
@@ -329,8 +375,11 @@ def cmd_check(a):
 
 
 def cmd_compare(a):
-    rows = load_csv()
-    idx, _ = index(load_json(a.final)["verdicts"])
+    data = load_json(a.final)
+    standard = resolve_standard(a.standard, data.get("meta"))
+    spec = STANDARDS[standard]
+    rows = load_csv(standard)
+    idx, _ = index(data["verdicts"])
     try:
         with open(a.expected, encoding="utf-8") as f:
             exp = json.load(f)["verdicts"]
@@ -351,7 +400,7 @@ def cmd_compare(a):
             cited = " ".join(idx[sid].get("instances") or []) + " " + idx[sid].get("evidence", "")
             if not any(re.search(re.escape(c) + r"(?!\d)", cited) for c in want["cite"]):
                 misses.append(f"{sid}: FAIL cites none of {want['cite']}")
-    print(f"compare: {55 - len(misses)}/55 match")
+    print(f"compare ({spec['label']}): {len(rows) - len(misses)}/{len(rows)} match")
     for m in misses:
         print("  " + m)
     return 1 if misses else 0
@@ -364,17 +413,21 @@ def main():
     m.add_argument("a")
     m.add_argument("b")
     m.add_argument("--out", required=True)
+    m.add_argument("--standard", choices=("2.1", "2.2"), default=DEFAULT_STANDARD)
     b = sp.add_parser("build")
     b.add_argument("final")
     b.add_argument("--out", required=True)
+    b.add_argument("--standard", choices=("2.1", "2.2"), default=None)
     b.add_argument("--partial", action="store_true")
     b.add_argument("--verify-citations", metavar="TARGET")
     b.add_argument("--overwrite", action="store_true")
     c = sp.add_parser("check")
     c.add_argument("report")
+    c.add_argument("--standard", choices=("2.1", "2.2"), default=None)
     k = sp.add_parser("compare")
     k.add_argument("final")
     k.add_argument("expected")
+    k.add_argument("--standard", choices=("2.1", "2.2"), default=None)
     a = ap.parse_args()
     return {"merge": cmd_merge, "build": cmd_build, "check": cmd_check, "compare": cmd_compare}[a.cmd](a)
 
