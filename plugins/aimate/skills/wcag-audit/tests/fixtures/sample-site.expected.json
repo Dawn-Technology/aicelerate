@@ -55,6 +55,7 @@
   "3.3.4": {"allowed": ["N/A"]},
   "3.3.7": {"allowed": ["N/A"]},
   "3.3.8": {"allowed": ["N/A"]},
+  "4.1.1": {"allowed": ["PASS"], "why": "W3C WCAG 2.1 errata: always satisfied for HTML/XML"},
   "4.1.2": {"allowed": ["FAIL"], "cite": ["broken.html:7", "broken.html:14"]},
   "4.1.3": {"allowed": ["N/A"]}
  }

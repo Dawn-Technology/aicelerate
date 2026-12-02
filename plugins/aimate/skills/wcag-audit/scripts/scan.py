@@ -5,7 +5,7 @@ Walks a target repository (applying the skill's exclusions), detects the stack,
 records which WCAG-governed features are present, and emits candidate leads
 with file:line. Leads are NOT findings; the auditor must confirm each one.
 
-Usage: scan.py TARGET [--out inventory.json] [--max-files N]
+Usage: scan.py TARGET [--standard 2.1|2.2] [--out inventory.json] [--max-files N]
 Exit codes: 0 ok, 2 bad input (missing/empty target).
 """
 import argparse
@@ -33,11 +33,14 @@ SCRIPT = {".js", ".mjs", ".cjs", ".ts"}
 STYLE = {".css", ".scss", ".sass", ".less", ".styl"}
 MAX_BYTES = 1_000_000
 LEAD_CAP = 25
+DEFAULT_STANDARD = "2.1"
+WCAG_22_ONLY = {"2.4.11", "2.5.7", "2.5.8", "3.2.6", "3.3.7", "3.3.8"}
 
 # Feature presence decides applicability (N/A) — governed SC IDs listed per feature.
 FEATURES = {
-    "video": (r"<video\b|<iframe\b[^>]*(youtube|vimeo)|\bvideo\.js\b|plyr", ["1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.2.5", "1.4.2"]),
-    "audio": (r"<audio\b|new\s+Audio\(", ["1.2.1", "1.4.2"]),
+    "video": (r"<video\b|<iframe\b[^>]*(youtube|vimeo)|\bvideo\.js\b|plyr", ["1.2.1", "1.2.2", "1.2.3", "1.2.5"]),
+    "live_media": (r"\b(livestream|live[-_\s]?stream|hls\.js|dash\.js|webrtc|rtmp|m3u8)\b", ["1.2.4"]),
+    "audio": (r"<audio\b|new\s+Audio\(", ["1.2.1"]),
     "caption_track": (r"<track\b[^>]*kind=[\"']?(captions|subtitles)", ["1.2.2", "1.2.4"]),
     "img": (r"<img\b|<Image\b|<picture\b", ["1.1.1", "1.4.5"]),
     "svg": (r"<svg\b", ["1.1.1", "1.4.11"]),
@@ -234,6 +237,7 @@ def git_meta(root):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("target")
+    ap.add_argument("--standard", choices=("2.1", "2.2"), default=DEFAULT_STANDARD)
     ap.add_argument("--out")
     ap.add_argument("--max-files", type=int, default=20000)
     a = ap.parse_args()
@@ -242,10 +246,17 @@ def main():
         print(f"ERROR: target not a directory: {root}", file=sys.stderr)
         return 2
 
+    excluded_scs = WCAG_22_ONLY if a.standard == "2.1" else set()
+    active_features = {}
+    for k, (pat, governs) in FEATURES.items():
+        kept = [sc for sc in governs if sc not in excluded_scs]
+        if kept:
+            active_features[k] = (pat, kept)
+
     files = {"markup": [], "script": [], "style": []}
     exts, skipped_sensitive, skipped_large, truncated = {}, 0, 0, False
-    features = {k: {"count": 0, "files": [], "governs": v[1]} for k, v in FEATURES.items()}
-    feat_re = {k: re.compile(v[0], re.I) for k, v in FEATURES.items()}
+    features = {k: {"count": 0, "files": [], "governs": v[1]} for k, v in active_features.items()}
+    feat_re = {k: re.compile(v[0], re.I) for k, v in active_features.items()}
     leads, seen, markup_texts = [], 0, []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS and not d.startswith("."))
@@ -293,6 +304,8 @@ def main():
         print(f"ERROR: no auditable markup/script/style files under {root}", file=sys.stderr)
         return 2
     leads.extend(skip_link_leads(markup_texts))
+    if excluded_scs:
+        leads = [l for l in leads if l["sc_id"] not in excluded_scs]
 
     by_rule = {}
     for l in leads:
@@ -300,6 +313,7 @@ def main():
     lead_groups = [{"sc_id": sc, "rule": rule, "total": len(v), "instances": v[:LEAD_CAP]}
                    for (sc, rule), v in sorted(by_rule.items())]
     inv = {
+        "standard": a.standard,
         "target": root,
         "scan_date": date.today().isoformat(),
         "git": git_meta(root),
@@ -314,7 +328,7 @@ def main():
     out = json.dumps(inv, indent=1)
     if a.out:
         open(a.out, "w", encoding="utf-8").write(out)
-        print(f"inventory: {a.out} | files={seen} leads={len(leads)} rules={len(lead_groups)} truncated={truncated}")
+        print(f"inventory: {a.out} | standard={a.standard} files={seen} leads={len(leads)} rules={len(lead_groups)} truncated={truncated}")
     else:
         print(out)
     return 0
