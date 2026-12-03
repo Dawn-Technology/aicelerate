@@ -8,6 +8,7 @@ Automated checks for the aicelerate marketplace and the aimate plugin. The suite
 tests/
   structural/     deterministic validation of manifests, skills, links, and the aimate anchors the aimate-ios layers use (CI, blocking)
   triggers/       deterministic skill-routing checks over descriptions (CI, blocking)
+  python/         unit tests for the Python scripts the aimate-ios skills run (CI, blocking)
   claude-code/    headless smoke tests against the Claude Code CLI
   copilot-cli/    headless smoke tests against the GitHub Copilot CLI
   manual/         checklists for hosts without a headless mode
@@ -72,6 +73,20 @@ When your change touches a skill or its description, also run the paid checks it
 `.github/workflows/test.yml` runs one job: on every pull request and merge to main, the free deterministic checks (structural + routing + script tests) run and block on failure.
 
 The paid layers run locally, not in CI, because the runners have no authenticated agent access: there is no Anthropic API key for this repo (the Claude Code smoke tests and the eval runner both drive `claude` for real), and the Copilot CLI needs an interactively authenticated GitHub account with a Copilot entitlement. If a key or a Copilot service account becomes available, the same scripts run unchanged in a workflow. Result folders are gitignored; eval scores are advisory against the pinned baseline, never a merge gate — the reasoning is in `evals/README.md`.
+
+## Script tests
+
+```bash
+xcrun python3 -m unittest discover -s tests/python   # Xcode's Python 3.9, the version the skills run on
+python3 -m unittest discover -s tests/python -v      # any Python 3.9+, one line per test
+python3 -m unittest discover -s plugins/aimate/skills/asvs-audit/scripts -p 'test_*.py'
+```
+
+`tests/python/` holds one `test_<script>.py` per script under `plugins/aimate-ios/skills/*/scripts/`, written with the standard library's `unittest` so they need no install. `support.py` loads a script by its path (skill folders have dashes, so they can't be imported normally), runs it as a command, and gives each repository-scanning test a fresh git repository to write fixture files into. `fixtures/App.pbxproj` is a small but real Xcode project (one app target, a local and a remote package product) shared by the `ios_platform` and `swift_modules` tests; `plutil -lint` accepts it.
+
+Tests that need a tool skip when it is missing: git for everything that scans a repository, and `swift` for the `swift_modules` end-to-end test.
+
+When you change a script, add a test for the behavior you changed, and keep the script and its tests working on Python 3.9.
 
 ## Trigger and routing checks
 
