@@ -9,4 +9,5 @@ First version of `aimate-ios`, an add-on to `aimate` for native iOS projects. Re
 - `review-architecture-ios`: layer on `aimate`'s `review-architecture`, with Swift module-graph and platform scripts.
 - `summarize-project-ios`: onboarding overview and assessment of an iOS project.
 - `security-audit-ios`: layer on `aimate`'s `asvs-audit`, with iOS evidence and an OWASP MASVS 2.1 supplement.
+- `accessibility-audit-ios`: WCAG 2.2 A and AA audit of a whole app with [Appt](https://appt.org/en/docs/ios) code samples, and an optional automated audit in XCUITest.
 - `ios-standards`: shared company iOS policy that the other skills read.
