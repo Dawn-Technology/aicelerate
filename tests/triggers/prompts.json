@@ -251,6 +251,16 @@
         "do an iOS review of my SwiftUI changes"
       ]
     },
+    "fix-localization-ios": {
+      "positive": [
+        "fix the missing translations in this iOS app",
+        "check the string catalogs of this iOS app for localization problems",
+        "find hard-coded text in the iOS app that is not localized"
+      ],
+      "negative": [
+        "review this Swift change for iOS concurrency and lifecycle problems"
+      ]
+    },
     "review-architecture-ios": {
       "positive": [
         "do an architecture review of this iOS app",
