@@ -261,6 +261,25 @@
         "run a security audit on this iOS app"
       ]
     },
+    "security-audit-ios": {
+      "positive": [
+        "run a security audit on this iOS app",
+        "audit this Swift project for Keychain and transport security issues",
+        "check this iOS app against OWASP MASVS"
+      ],
+      "negative": [
+        "do an iOS review of my SwiftUI changes"
+      ]
+    },
+    "summarize-project-ios": {
+      "positive": [
+        "give me an overview of this iOS project",
+        "I'm joining this iOS app, summarize its structure and how to get it running"
+      ],
+      "negative": [
+        "do an architecture review of this iOS app"
+      ]
+    },
     "ios-standards": {
       "positive": [],
       "negative": [
