@@ -125,6 +125,16 @@
         "do an architecture review of this codebase"
       ]
     },
+    "security-verify": {
+      "positive": [
+        "verify the security controls of this app against my local dev environment",
+        "check whether auth and tenant isolation hold up on the running dev app",
+        "run a live security check against localhost"
+      ],
+      "negative": [
+        "run a security audit on this application"
+      ]
+    },
     "test-pr-e2e": {
       "positive": [
         "test this PR with Playwright",

@@ -70,6 +70,7 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 ## Checks, at any point
 
 - `asvs-audit` — OWASP ASVS security audit of the codebase
+- `security-verify` (beta) — verify security controls against the app running in your local dev environment
 - `review-architecture` — where the codebase is hardest to change, with a refactoring roadmap
 - `test-pr-e2e` — browser-test a PR with Playwright, like a QA engineer would
 - `test-pr-guide` — a manual test guide for a PR, for a human tester
