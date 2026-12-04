@@ -10,4 +10,5 @@ First version of `aimate-ios`, an add-on to `aimate` for native iOS projects. Re
 - `summarize-project-ios`: onboarding overview and assessment of an iOS project.
 - `security-audit-ios`: layer on `aimate`'s `asvs-audit`, with iOS evidence and an OWASP MASVS 2.1 supplement.
 - `accessibility-audit-ios`: WCAG 2.2 A and AA audit of a whole app with [Appt](https://appt.org/en/docs/ios) code samples, and an optional automated audit in XCUITest.
+- `fix-localization-ios`: scans localization, presents a fix plan, and fixes the approved items on a new branch.
 - `ios-standards`: shared company iOS policy that the other skills read.
