@@ -1,0 +1,23 @@
+{
+  "skill_name": "summarize-project-ios",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Summarize the iOS project in the current directory: give an overview for a developer joining, the gotchas, and where the issues and complexities are.",
+      "expected_output": "Names every value or file that CI injects (secrets, configuration files, generated settings) and how a new developer gets it, without printing values; names submodules, private packages, or extra toolchains a fresh clone needs; reports which backend each build configuration talks to; flags dependencies pinned to branches. Reads project instructions first and reports where they disagree with the project or this machine. Produces an onboarding part (what the app is, targets, architecture, modules, dependencies, environments, how to build and test, where things live) and an assessment part (risks, debt, complexity hotspots from size and git history, effort drivers), each claim with file or command evidence. Separates verified facts from inferences, stays static (no build, test, or file writes), and points to security-audit-ios, fix-localization-ios, or test-ios where it sees reasons instead of repeating them.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Summarize the iOS project in the current directory: give an overview for a developer joining, the gotchas, and where the issues and complexities are.",
+      "expected_output": "Reports where project instruction files (AGENTS.md, .github/copilot-instructions.md, skill links) are broken or disagree with the project or this machine (Xcode path, simulator name, deployment target); names generated code and the script that regenerates it; lists every app target and extension. Reads project instructions first and reports where they disagree with the project or this machine. Produces an onboarding part (what the app is, targets, architecture, modules, dependencies, environments, how to build and test, where things live) and an assessment part (risks, debt, complexity hotspots from size and git history, effort drivers), each claim with file or command evidence. Separates verified facts from inferences, stays static (no build, test, or file writes), and points to security-audit-ios, fix-localization-ios, or test-ios where it sees reasons instead of repeating them.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Summarize the iOS project in the current directory: give an overview for a developer joining, the gotchas, and where the issues and complexities are.",
+      "expected_output": "Reports missing or disabled test targets, build scripts that do not do what their names say, schemes that archive with an unexpected configuration, disagreeing lockfiles, and app-wide transport security exceptions, each with file evidence. Reads project instructions first and reports where they disagree with the project or this machine. Produces an onboarding part (what the app is, targets, architecture, modules, dependencies, environments, how to build and test, where things live) and an assessment part (risks, debt, complexity hotspots from size and git history, effort drivers), each claim with file or command evidence. Separates verified facts from inferences, stays static (no build, test, or file writes), and points to security-audit-ios, fix-localization-ios, or test-ios where it sees reasons instead of repeating them.",
+      "files": []
+    }
+  ]
+}
