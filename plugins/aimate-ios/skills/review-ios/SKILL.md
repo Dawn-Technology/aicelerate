@@ -52,7 +52,7 @@ Pass the user's request (scope, output target, whether to post) through unchange
 
 ### 2. Start the Entry Skill
 
-Load the entry skill and run its steps until the code to review is available: for `review-pr`, provider detection, metadata, and its checkout of the pull request (a new worktree inside the current repository, never another checkout of the developer's); for `review-local`, the scope and changes. Stop before it builds `code-review`'s input (step 6). When calling `code-review` directly, skip this step.
+Load the entry skill and run its steps until the code to review is available: for `review-pr`, provider detection, metadata, and its checkout of the pull request (a new worktree inside the current repository, never another checkout of the developer's); for `review-local`, the scope and changes. Stop before the step that invokes `code-review` (`review-pr`'s Step 5, `review-local`'s Step 2). When calling `code-review` directly, skip this step.
 
 ### 3. Establish the iOS Baseline
 
@@ -64,11 +64,11 @@ Check project instructions and project-local skills as `precedence.md` describes
 
 Unless the user asks for a static-only review, run `test-ios` (in Claude Code `aimate-ios:test-ios`) for the tests affected by the change, on the entry skill's code, before `code-review` runs: pass the checkout path and the changed files. Use its `Verification`, `Selection`, `Results`, and `Gaps` as this review's verification (a change no test covers is a gap); its `Baseline` repeats step 3, so do not show it twice. Never invent a build or test result.
 
-To show that a failure already existed before the change, build the change's base as Baseline in `tooling.md` describes. That base-build worktree belongs to this skill: `review-local`'s rule against worktrees protects the developer's checkout and does not forbid it. When the reviewed commit is not HEAD, build and test it in a detached worktree the same way, or show that `git diff <commit> HEAD -- <affected paths>` is empty and say the results are for HEAD.
+To show that a failure already existed before the change, build the change's base as Baseline in `tooling.md` describes. That base-build worktree belongs to this skill: `review-local`'s rule against worktrees protects the developer's checkout and does not forbid it. When the reviewed commit is not HEAD (a commit or range in `review-local`), run `test-ios` in a detached worktree at that commit, created and removed as that Baseline describes, never on HEAD: unchanged files (dependencies, build settings, callers) can differ between them.
 
 ### 5. Build the iOS Review Context
 
-Prepare additions to `code-review`'s input fields. The entry skill builds that input in step 6; add to what it puts there, never replace it:
+Prepare additions to `code-review`'s input fields. The entry skill builds that input in the step that invokes `code-review` (`review-pr`'s Step 5, `review-local`'s Step 2); add to what it puts there, never replace it:
 
 - `code_input.review_baseline` (a text field): put the iOS part in a section headed "iOS baseline (review-ios)", so its source stays visible. When the entry skill gathered no baseline, that section is the whole field; otherwise append it after the entry skill's text. A baseline this skill gathered is never the entry skill's own. The section holds the step 3 baseline; the step 4 results (a failure the change causes is evidence for a finding, a pre-existing failure is a gap); the checks of every engaged module from the table below; and the rules, with severity notes, of the `ios-standards` references read for this change.
 - `review_context.focus_areas`: append the engaged modules by name (for example "Concurrency, SwiftUI, Accessibility") to the entry skill's focus areas. Modules steer attention only: every finding keeps one of `code-review`'s categories (a missing test, accessibility gap, or performance cost is usually `maintainability`, a crash, race, or stalled pagination `logic`, a secret `security`) and may name the module in its title.
