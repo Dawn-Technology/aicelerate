@@ -24,15 +24,18 @@ Two kinds of facts, and nothing else:
 
 ## Secrets
 
-Runtime exports carry credentials in plain text more often than anyone expects: environment values in workload specs, connection strings in server configs.
+Every fact source can carry credentials in plain text — runtime exports more often than anyone expects, and committed manifests too: environment values in workload specs, connection strings, tokens.
 
-- Ask the user to redact exports before you read them, and say why.
-- When you read an export anyway, drop every environment and configuration **value** wholesale; keep only the names. A secret value never appears in anything you write, including the report.
+- Ask the user to redact exports before you read them, and say why. In a run where nobody can answer, proceed under the rules below and record the ask as an open question.
+- A secret **value** never appears in anything you write, whatever source it came from — export, manifest or config. Non-secret values remain citable facts: an endpoint, a host, a port, a database name prove an arrow. From a mixed value such as a connection string, keep the non-secret parts (host, port, database) and state that the credential is redacted.
+- Credentials found in plain text in the repo are a named oddity: an open question with the variable names only, never the values.
 - Exports are working material, not repo content. Never commit them, and never copy their contents into `docs/architecture/`.
 
 ## Step 1 — Collect and list the facts
 
 Read the repo sources and the exports. Build one flat facts list: each fact is a statement ("a workload `web` exists", "route `/admin` is exposed") with its source — the file and line, or the command that showed it. This list is the only basis for every diagram element.
+
+An existing architecture document is not a fact source. It sets the layout and the notation to follow, but its claims are open questions until a repo or runtime fact confirms them — a container only a stale document mentions is not drawn.
 
 ## Step 2 — Draft the artifacts
 
@@ -51,7 +54,7 @@ Each diagram file gets the diagram, the table under it (owner per system; techno
 
 **Provenance is the rule that makes the draft trustworthy:** every element and every arrow cites at least one fact from Step 1. An element without a source is not drawn — it becomes an open question. Never fill a gap from what systems like this usually look like.
 
-**Names:** containers are named after their repo folders, deployment nodes after the names the environment uses. When the two differ, the table maps them.
+**Names:** containers are named after their repo folders, deployment nodes after the names the environment uses. When the two differ, the table maps them. In a manifests-only repo with no service folders, name containers after their workloads, point the Folder column at the manifest, and make the source location an open question. An owner per system is rarely a fact on an inherited system; "unknown" with an open question is the honest cell.
 
 **Notation** (Mermaid, from the solution-architecture template): decided elements solid, everything the facts suggest but do not prove dashed with `:::open`. In a draft, "decided" means directly evidenced; inference stays dashed.
 

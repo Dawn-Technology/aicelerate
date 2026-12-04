@@ -25,9 +25,9 @@ It assumes a design kept as Dawn's Assured Delivery solution-architecture templa
 
 Runtime exports carry credentials in plain text more often than anyone expects.
 
-- Ask the user to redact exports before you read them, and say why.
-- When you read an export anyway, drop every environment and configuration **value** wholesale; keep only the names. A secret value never appears in anything you write, including the findings.
-- Exports are working material, not repo content. Never commit them, and never quote their secret-bearing lines as evidence — cite the export and the element name instead.
+- Ask the user to redact exports before you read them, and say why. In a run where nobody can answer, proceed under the rules below and say so in the report.
+- A secret **value** never appears in anything you write, whatever source it came from — export, manifest or config. Non-secret values remain citable facts: a host, a port, a route, a database name prove what talks to what. From a mixed value such as a connection string, keep the non-secret parts and state that the credential is redacted.
+- Exports are working material, not repo content. Never commit them, and never quote a secret-bearing line as evidence — cite the source and the element name instead. The same goes for the repo's IaC: cite the line that defines an element, never a line that holds a credential.
 
 ## Step 1 — Build the two lists
 
@@ -40,22 +40,26 @@ Match by name, using the mapping in the tables. An element that matches on both 
 - **Runs but is not drawn**: a workload, store, route or external call in the environment or IaC that no decided element covers.
 - **Drawn but does not run**: a decided element with no counterpart in the facts.
 
-For the second direction, check the facts before calling it drift: an export that did not cover that environment, a route behind a gateway the export missed. When the facts may be incomplete, say so in the finding instead of guessing which side is wrong.
+For the second direction, check the facts before calling it drift: an export that did not cover that environment, a route behind a gateway the export missed, a workload kind (a CronJob, a Job) the export's command cannot show. When the facts may be incomplete, say so in the finding instead of guessing which side is wrong, and name the read-only command that would close the gap.
+
+Something that runs with no manifest in the repo is a second gap inside the same finding: the remediation is then not only "draw it" but "bring it into the repo, or remove it". Say which gap the evidence shows.
 
 ## Step 3 — Report findings as ticket candidates
 
-Change nothing. Fix nothing on the spot, however small. Every difference becomes one finding:
+Change nothing. Fix nothing on the spot, however small. One finding per element, covering everything observed about it (its workload, service and route are one finding, not three):
 
 ```text
 Finding: <element> — <runs undrawn | drawn but not found>
 Evidence: <file:line, or the export and element name>
-Proposed gate color: <orange | red>
+Proposed gate color: <orange | red | none — facts may be incomplete>
 Suggested ticket: <one line>
 ```
 
-Proposed colors follow the architecture gate: something that runs undrawn is at least **orange** (the design must change or the thing must go); a route newly reachable from outside, a new external system, or customer data in a new place is **red**. "Drawn but not found" with possibly incomplete facts is a finding with that caveat, not a color.
+Proposed colors follow the architecture gate: something that runs undrawn is at least **orange** (the design must change or the thing must go); a route newly reachable from outside, a new external system, or customer data in a new place is **red**. When the evidence only suggests a red criterion, propose orange and say what, if confirmed, makes it red. "Drawn but not found" with possibly incomplete facts gets `none — facts may be incomplete`, with the command that would settle it.
 
-End with a short report: the environment checked, the counts per direction, the findings, and the explicit note that each finding is a ticket for the gate — an architect or the team decides whether the design or the environment changes.
+A problem that is not drift — plain-text credentials in a committed manifest, say — may be mentioned, marked explicitly as out of scope for this check; it is never fixed and never colored.
+
+End with a short report in the chat (write a file or tracker tickets only when asked): the environment checked, the counts per direction, the findings, and the explicit note that each finding is a ticket for the gate — an architect or the team decides whether the design or the environment changes.
 
 ## What this skill never does
 
