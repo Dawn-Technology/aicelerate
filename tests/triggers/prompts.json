@@ -261,6 +261,15 @@
         "review this Swift change for iOS concurrency and lifecycle problems"
       ]
     },
+    "raise-minimum-ios": {
+      "positive": [
+        "raise the minimum iOS version of this app to iOS 18",
+        "bump the iOS deployment target from 16 to 17 and remove the old availability checks"
+      ],
+      "negative": [
+        "do an architecture review of this iOS app"
+      ]
+    },
     "review-architecture-ios": {
       "positive": [
         "do an architecture review of this iOS app",
