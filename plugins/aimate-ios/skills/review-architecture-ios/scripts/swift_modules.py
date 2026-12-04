@@ -33,7 +33,7 @@ import tempfile
 from collections import defaultdict
 
 IMPORT_RE = re.compile(
-    r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*import\s+"
+    r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:private|fileprivate|internal|package|public)\s+)?import\s+"
     r"(?:(?:struct|class|enum|protocol|typealias|func|var|let)\s+)?([A-Za-z_]\w*)"
 )
 SKIP_PARTS = {".build", "DerivedData", "checkouts", "Pods", "Carthage", "node_modules"}
@@ -221,8 +221,20 @@ def main():
         for t in data.get("targets", []):
             deps = [dep_names(d, names_in_pkg) for d in t.get("dependencies", [])]
             tdir = target_dir(pkg_dir, t)
-            prefix = tdir.rstrip("/") + "/"
-            srcs = [f for f in files if f.startswith(prefix) and f.endswith(".swift")]
+            prefix = "" if tdir == "." else tdir.rstrip("/") + "/"
+            def selected(f, entries):
+                relative = os.path.relpath(f, tdir)
+                return any(
+                    entry == "." or relative == entry or relative.startswith(entry + "/")
+                    for entry in map(os.path.normpath, entries)
+                )
+
+            srcs = [
+                f for f in files
+                if f.startswith(prefix) and f.endswith(".swift")
+                and (t.get("sources") is None or selected(f, t["sources"]))
+                and not selected(f, t.get("exclude") or [])
+            ]
             imports = defaultdict(list)
             lines = 0
             for f in srcs:

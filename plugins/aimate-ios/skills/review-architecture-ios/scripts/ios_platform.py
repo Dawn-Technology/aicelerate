@@ -86,12 +86,12 @@ def main():
         if pm:
             for cid in lists.get(pm.group(1), []):
                 if cid in configs:
-                    project_defaults.update(configs[cid][1])
+                    project_defaults[configs[cid][0]] = configs[cid][1]
         for m in re.finditer(r"\w{24} /\* ([^*]+?) \*/ = \{\s*isa = PBXNativeTarget;\s*buildConfigurationList = (\w{24})", text, re.S):
             merged = defaultdict(set)
             for cid in lists.get(m.group(2), []):
                 if cid in configs:
-                    effective = dict(project_defaults)
+                    effective = dict(project_defaults.get(configs[cid][0], {}))
                     effective.update(configs[cid][1])
                     for k, v in effective.items():
                         merged[k].add(v)
@@ -146,7 +146,8 @@ def main():
         entries = data.get("pins") or data.get("object", {}).get("pins", [])
         resolved[r] = {
             (p.get("identity") or p.get("package", "")).lower(): p.get("state", {}).get("version")
-            or (("branch " + p["state"]["branch"]) if p.get("state", {}).get("branch") else None)
+            or (("branch " + p["state"]["branch"] + " @ " + p["state"].get("revision", "unknown"))
+                if p.get("state", {}).get("branch") else None)
             or ("rev " + p.get("state", {}).get("revision", "")[:9])
             for p in entries
         }
