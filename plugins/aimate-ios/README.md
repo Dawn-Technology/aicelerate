@@ -39,10 +39,25 @@ For Codex and other Agent Skills hosts, install or symlink the skill folders int
 
 | Skill | Use it to | Changes |
 | --- | --- | --- |
+| `review-ios` | Review a pull request or local changes: `aimate`'s review plus iOS checks, build, and tests | Nothing (comments only when asked) |
+| `test-ios` | Run the tests affected by a change, or named tests, on a simulator | Nothing |
 | `review-architecture-ios` | Review architecture and design quality: `aimate`'s `review-architecture` plus Swift module and platform checks | One report file in `docs/` |
 | `ios-standards` | Shared company iOS policy the other skills read | — |
 
 Ask for a skill by name, for example "run security-audit-ios on this project". In Claude Code you can also use `/aimate-ios:<skill>`.
+
+### `review-ios`
+
+Generic `aimate` review skills never call `review-ios`, so teams that do not build iOS apps are unaffected. To route a project's reviews through it, add this block to the project's `AGENTS.md` (ideally in the company iOS template):
+
+```markdown
+<!-- aimate-ios:start -->
+## aimate-ios
+
+- Architecture: TCA <!-- or: MVVM + Coordinators -->
+- When a review includes Swift or Xcode project files, run it through `review-ios` from `aimate-ios`, which runs the generic review with iOS depth added.
+<!-- aimate-ios:end -->
+```
 
 ## Xcode Tools
 
