@@ -61,9 +61,13 @@ class DependencyTests(unittest.TestCase):
         self.assertEqual(sm.package_of({"byName": ["Alamofire", None]}), "alamofire")
         self.assertIsNone(sm.package_of({"target": ["Models", None]}))
 
-    def test_version_tuple(self):
-        self.assertEqual(sm.version_tuple("5"), (5, 0, 0))
-        self.assertEqual(sm.version_tuple("1.2.3-beta.1"), (1, 2, 3))
+    def test_version_key(self):
+        self.assertEqual(sm.version_key("5"), (5, 0, 0, 1, ()))
+        self.assertEqual(sm.version_key("1.2.3-beta.1+build.5"), (1, 2, 3, 0, ((1, "beta"), (0, 1))))
+        self.assertEqual(sm.version_key("1.2.3-beta2"), (1, 2, 3, 0, ((1, "beta2"),)))
+        self.assertLess(sm.version_key("1.2.3-beta.2"), sm.version_key("1.2.3-beta.10"))
+        self.assertLess(sm.version_key("1.2.3-beta.1"), sm.version_key("1.2.3"))
+        self.assertIsNone(sm.version_key("main"))
 
     def test_satisfies(self):
         up_to_next_major = {"range": [{"lowerBound": "5.0.0", "upperBound": "6.0.0"}]}
@@ -75,6 +79,16 @@ class DependencyTests(unittest.TestCase):
         self.assertFalse(sm.satisfies("7.0.1", {"exact": ["7.0.0"]}))
         self.assertIsNone(sm.satisfies(None, up_to_next_major))
         self.assertIsNone(sm.satisfies("1.0.0", {"branch": ["main"]}))
+
+    def test_satisfies_pre_releases(self):
+        exact = {"exact": ["1.2.3-beta.1"]}
+        self.assertTrue(sm.satisfies("1.2.3-beta.1", exact))
+        self.assertFalse(sm.satisfies("1.2.3-beta.2", exact))
+        self.assertFalse(sm.satisfies("1.2.3", exact))
+        self.assertTrue(sm.satisfies("1.2.3-beta.1", {"range": [{"lowerBound": "1.2.3-alpha", "upperBound": "2.0.0"}]}))
+        self.assertFalse(sm.satisfies("1.2.3-beta2", {"range": [{"lowerBound": "1.2.4", "upperBound": "2.0.0"}]}))
+        self.assertIsNone(sm.satisfies("not-a-version", exact))
+        self.assertIsNone(sm.satisfies("1.0.0", {"exact": ["v1"]}))
 
     def test_target_dir(self):
         self.assertEqual(sm.target_dir("Pkg", {"name": "A", "type": "regular"}), "Pkg/Sources/A")
@@ -104,6 +118,42 @@ class GraphTests(unittest.TestCase):
             links = sm.xcode_links(directory, ["App.xcodeproj/project.pbxproj"], {"Networking"})
         self.assertEqual(links, {"App.xcodeproj/project.pbxproj: App": {
             "internal": ["Networking"], "external": ["Alamofire"]}})
+
+
+LOCAL_PACKAGE = """\t\tE00000000000000000000001 /* XCLocalSwiftPackageReference "Packages/A" */ = {
+\t\t\tisa = XCLocalSwiftPackageReference;
+\t\t\trelativePath = Packages/A;
+\t\t};
+"""
+
+
+class LockfileScopeTests(unittest.TestCase):
+    def scope(self, resolved, files, contents=None):
+        with tempfile.TemporaryDirectory() as directory:
+            for path, text in (contents or {}).items():
+                (Path(directory) / path).parent.mkdir(parents=True, exist_ok=True)
+                (Path(directory) / path).write_text(text)
+            return sm.lockfile_manifests(directory, files, resolved)
+
+    def test_package_lockfile_checks_its_own_manifest(self):
+        files = ["Packages/A/Package.swift", "Packages/A/Package.resolved", "Packages/B/Package.swift"]
+        self.assertEqual(self.scope("Packages/A/Package.resolved", files), ["Packages/A/Package.swift"])
+        self.assertEqual(self.scope("Package.resolved", ["Package.swift"]), ["Package.swift"])
+        self.assertEqual(self.scope("Other/Package.resolved", files), [])
+
+    def test_xcode_lockfile_checks_the_local_packages_of_its_project(self):
+        pbxproj = PBXPROJ.replace("/* Begin XCRemoteSwiftPackageReference section */",
+                                  LOCAL_PACKAGE + "/* Begin XCRemoteSwiftPackageReference section */")
+        files = ["App.xcodeproj/project.pbxproj", "Packages/A/Package.swift", "Packages/B/Package.swift"]
+        contents = {"App.xcodeproj/project.pbxproj": pbxproj}
+        resolved = "App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+        self.assertEqual(self.scope(resolved, files, contents), ["Packages/A/Package.swift"])
+        workspace = "App.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+        data = '<Workspace version = "1.0">\n   <FileRef\n      location = "group:App.xcodeproj">\n   </FileRef>\n</Workspace>\n'
+        contents["App.xcworkspace/contents.xcworkspacedata"] = data
+        self.assertEqual(self.scope(workspace, files + ["App.xcworkspace/contents.xcworkspacedata"], contents),
+                         ["Packages/A/Package.swift"])
+        self.assertEqual(self.scope(workspace, files), [])  # no workspace data: skipped
 
 
 @requires_git
@@ -156,6 +206,33 @@ class EndToEndTests(RepoTestCase):
         self.assertEqual((violation["package"], violation["version"]), ("alamofire", "6.1.0"))
         self.assertEqual(self.result["xcode_links"]["App.xcodeproj/project.pbxproj: App"],
                          {"internal": ["Networking"], "external": ["Alamofire"]})
+
+
+def single_dependency_package(name, requirement):
+    return f"""// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "{name}",
+    dependencies: [.package(url: "https://github.com/Alamofire/Alamofire.git", {requirement})],
+    targets: [.target(name: "{name}", dependencies: [.product(name: "Alamofire", package: "Alamofire")])]
+)
+"""
+
+
+@requires_git
+@unittest.skipUnless(shutil.which("swift"), "swift is not installed")
+class LockfileScopeEndToEndTests(RepoTestCase):
+    def test_independent_packages_resolve_different_majors(self):
+        for name, requirement, version in (("A", 'from: "5.0.0"', "5.9.0"), ("B", 'from: "6.0.0"', "6.1.0")):
+            self.write(f"Packages/{name}/Package.swift", single_dependency_package(name, requirement))
+            self.write(f"Packages/{name}/Package.resolved", {"pins": [
+                {"identity": "alamofire", "state": {"version": version}}], "version": 2})
+            self.write(f"Packages/{name}/Sources/{name}/{name}.swift", "import Alamofire\n")
+        self.commit()
+        result = run_json(self, SCRIPT, "--repo", self.repo)
+        self.assertEqual(result["manifest_errors"], [])
+        self.assertEqual(result["resolved_outside_requirement"], [])
 
 
 if __name__ == "__main__":

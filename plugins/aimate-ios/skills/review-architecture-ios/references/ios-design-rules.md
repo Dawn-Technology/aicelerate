@@ -59,6 +59,7 @@ Replaces Supported Platform for apps. The deployment target is a floor, not a ru
 
 - Report deployment targets per Xcode target and package, from `scripts/ios_platform.py`.
 - The cost of an old minimum is the availability and backport code it forces: the count of `#available`/`@available` checks, backport modules, and packages that exist only for older systems. Medium when that code sits in hot spots or many files; Low otherwise. An old minimum alone is never High. Report it under Minimal Necessary Complexity, with the dead and still-needed counts from `ios_platform.py`.
+- A platform listed as "floor unknown" is built, but its deployment target is in neither the project file nor a tracked `.xcconfig`. Its checks are neither dead nor needed: find the floor before counting them, or say in "Method and limits" that they were not classified. Mac Catalyst counts as built only for targets with `SUPPORTS_MACCATALYST = YES`, and its checks use iOS version numbers.
 - Platforms declared in packages or Xcode targets that cannot build or are not shipped: Low, or Medium when shared schemes or test plans still include them.
 - Mixed Swift language modes or strict-concurrency settings between targets: Low, Medium when a hot spot sits on the less strict side.
 - The `swift-tools-version` and project format against the local Xcode: report only a mismatch.

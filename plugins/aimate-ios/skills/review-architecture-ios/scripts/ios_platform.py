@@ -10,7 +10,8 @@ Reports, from tracked files only:
 - availability code: #available, #unavailable, and @available counts per
   platform version, the files with the most checks, and which checks are dead
   (at or below the lowest deployment target, or for a platform no target builds
-  for);
+  for); a platform that is built but whose deployment target is not in the
+  project file or a tracked .xcconfig gets "floor unknown" instead;
 - which Package.resolved drives the app build (the one in the app workspace);
 - the local Xcode version, for comparison with what the project requires.
 
@@ -27,6 +28,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 if sys.version_info < (3, 9):
     sys.exit("Needs Python 3.9 or newer. Run it with Xcode's Python: xcrun python3 " + sys.argv[0])
@@ -37,13 +39,20 @@ SETTINGS = [
     "IPHONEOS_DEPLOYMENT_TARGET", "TVOS_DEPLOYMENT_TARGET", "WATCHOS_DEPLOYMENT_TARGET",
     "MACOSX_DEPLOYMENT_TARGET", "XROS_DEPLOYMENT_TARGET", "SWIFT_VERSION",
     "SWIFT_STRICT_CONCURRENCY", "SWIFT_APPROACHABLE_CONCURRENCY", "SWIFT_DEFAULT_ACTOR_ISOLATION",
-    "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY", "SDKROOT", "SUPPORTED_PLATFORMS",
+    "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY", "SDKROOT", "SUPPORTED_PLATFORMS", "SUPPORTS_MACCATALYST",
 ]
+# Mac Catalyst's own floor, when a target overrides the iOS one for the Mac SDK.
+CATALYST_FLOOR = "IPHONEOS_DEPLOYMENT_TARGET[sdk=macosx*]"
+CATALYST_MINIMUM = (13, 1, 0)
+# A build setting line in a project file: KEY = value; or "KEY[condition]" = "value";
+SETTING_RE = re.compile(r'^\s*"?(\w+)(\[[^\]\n]*\])?"?\s*=\s*"?([^";\n]+?)"?\s*;', re.M)
+XCCONFIG_RE = re.compile(r"^\s*(\w+)\s*=\s*(.*?)\s*(?://.*)?$")
 SDK_PLATFORM = {"iphoneos": "iOS", "iphonesimulator": "iOS", "macosx": "macOS", "appletvos": "tvOS",
                 "appletvsimulator": "tvOS", "watchos": "watchOS", "watchsimulator": "watchOS",
                 "xros": "visionOS", "xrsimulator": "visionOS"}
 AVAIL_RE = re.compile(r"(#available|#unavailable|@available)\s*\(([^)]*)\)")
-PLATFORM_VER_RE = re.compile(r"\b(iOS|tvOS|watchOS|macOS|visionOS|macCatalyst)\s+(\d+(?:\.\d+)?)")
+PLATFORM_VER_RE = re.compile(r"\b(iOS|tvOS|watchOS|macOS|visionOS|macCatalyst)\s+(\d+(?:\.\d+){0,2})")
+FLOOR_UNKNOWN = "floor unknown (deployment target not in the project file; check xcconfig)"
 
 
 def git_files(repo):
@@ -53,9 +62,46 @@ def git_files(repo):
 
 def read(repo, f):
     try:
-        return open(os.path.join(repo, f), encoding="utf-8", errors="replace").read()
+        return Path(repo, f).read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
+
+
+def setting_key(name, condition):
+    """The SETTINGS key a project-file line sets, or None. Of the conditional keys only the
+    Mac Catalyst override of the iOS floor counts; its exact spelling varies, so match loosely."""
+    if not condition:
+        return name if name in SETTINGS else None
+    if name == "IPHONEOS_DEPLOYMENT_TARGET" and "sdk=macosx" in condition.replace(" ", ""):
+        return CATALYST_FLOOR
+    return None
+
+
+def xcconfig_settings(repo, path, tracked, seen=()):
+    """SETTINGS in a tracked .xcconfig and the files it includes, as {key: (value, line)};
+    skips conditional keys and values that reference other settings, such as $(inherited)."""
+    vals = {}
+    for i, line in enumerate(read(repo, path).splitlines(), 1):
+        inc = re.match(r'\s*#include\??\s+"([^"]+)"', line)
+        if inc:
+            target = os.path.normpath(os.path.join(os.path.dirname(path), inc.group(1)))
+            if target in tracked and target not in seen:
+                vals.update(xcconfig_settings(repo, target, tracked, seen + (path,)))
+            continue
+        m = XCCONFIG_RE.match(line)
+        if m and m.group(1) in SETTINGS and m.group(2) and "$(" not in m.group(2):
+            vals[m.group(1)] = (m.group(2).strip('"'), f"{path}:{i}")
+    return vals
+
+
+def as_version(text):
+    """(major, minor, patch) from "17", "17.0.1", or ".v15"; None when there is no number."""
+    nums = re.findall(r"\d+", text.replace("_", "."))
+    return (tuple(int(n) for n in nums[:3]) + (0, 0))[:3] if nums else None
+
+
+def version_text(ver):
+    return ".".join(map(str, ver[:2] if ver[2] == 0 else ver))
 
 
 def main():
@@ -68,31 +114,56 @@ def main():
     result = {}
 
     xcode = defaultdict(lambda: defaultdict(list))
+    tracked = set(files)
+    xcconfigs = {f: xcconfig_settings(repo, f, tracked) for f in files if f.endswith(".xcconfig")}
+    for f, vals in xcconfigs.items():
+        for k, (v, loc) in vals.items():
+            if loc.startswith(f + ":"):
+                xcode[k][v].append(loc)
     for pbx in [f for f in files if f.endswith("project.pbxproj")]:
         for i, line in enumerate(read(repo, pbx).splitlines(), 1):
-            m = re.match(r"\s*(\w+) = \"?([^\";]+)\"?;", line)
-            if m and m.group(1) in SETTINGS:
-                xcode[m.group(1)][m.group(2)].append(f"{pbx}:{i}")
+            m = SETTING_RE.match(line)
+            key = m and setting_key(m.group(1), m.group(2))
+            if key:
+                xcode[key][m.group(3)].append(f"{pbx}:{i}")
+
+    def base_xcconfig(header):
+        """Settings of the .xcconfig a configuration is based on, matched by file name."""
+        ref = re.search(r"baseConfigurationReference = \w+ /\* ([^*]+?) \*/;", header) or \
+            re.search(r"baseConfigurationReferenceRelativePath = \"?([^\";]+)\"?;", header)
+        if not ref:
+            return {}
+        matches = [f for f in xcconfigs if os.path.basename(f) == os.path.basename(ref.group(1))]
+        return {k: v for k, (v, _) in xcconfigs[matches[0]].items()} if len(matches) == 1 else {}
+
     per_target = {}
     for pbx in [f for f in files if f.endswith("project.pbxproj")]:
         text = read(repo, pbx)
         configs = {}
-        for m in re.finditer(r"(\w{24}) /\* ([^*]+?) \*/ = \{\s*isa = XCBuildConfiguration;.*?buildSettings = \{(.*?)\n\t\t\t\};", text, re.S):
-            vals = dict(re.findall(r"\n\s*(\w+) = \"?([^\";\n]+)\"?;", m.group(3)))
-            configs[m.group(1)] = (m.group(2), {k: v for k, v in vals.items() if k in SETTINGS})
+        for m in re.finditer(r"(\w{24}) /\* ([^*]+?) \*/ = \{\s*isa = XCBuildConfiguration;(.*?)buildSettings = \{(.*?)\n\t\t\t\};", text, re.S):
+            vals = {}
+            for sm in SETTING_RE.finditer(m.group(4)):
+                key = setting_key(sm.group(1), sm.group(2))
+                if key:
+                    vals[key] = sm.group(3)
+            # Xcode applies a configuration's .xcconfig first and its own settings over it.
+            configs[m.group(1)] = (m.group(2), base_xcconfig(m.group(3)), vals)
         lists = {m.group(1): re.findall(r"(\w{24})", m.group(2)) for m in re.finditer(r"(\w{24}) /\*[^*]*\*/ = \{\s*isa = XCConfigurationList;\s*buildConfigurations = \((.*?)\);", text, re.S)}
         project_defaults = {}
         pm = re.search(r"isa = PBXProject;.*?buildConfigurationList = (\w{24})", text, re.S)
         if pm:
             for cid in lists.get(pm.group(1), []):
                 if cid in configs:
-                    project_defaults[configs[cid][0]] = configs[cid][1]
+                    name, base, vals = configs[cid]
+                    project_defaults[name] = dict(base, **vals)
         for m in re.finditer(r"\w{24} /\* ([^*]+?) \*/ = \{\s*isa = PBXNativeTarget;\s*buildConfigurationList = (\w{24})", text, re.S):
             merged = defaultdict(set)
             for cid in lists.get(m.group(2), []):
                 if cid in configs:
-                    effective = dict(project_defaults.get(configs[cid][0], {}))
-                    effective.update(configs[cid][1])
+                    name, base, vals = configs[cid]
+                    effective = dict(project_defaults.get(name, {}))
+                    effective.update(base)
+                    effective.update(vals)
                     for k, v in effective.items():
                         merged[k].add(v)
             per_target[f"{pbx}: {m.group(1)}"] = {k: sorted(v) for k, v in merged.items()}
@@ -171,70 +242,103 @@ def main():
             check_clauses.append(clauses)
             for p, v in clauses:
                 versions[f"{p} {v}"] += 1
-    # Lowest deployment target per platform, from Xcode targets and package manifests.
+    # Lowest deployment target per platform. With Xcode targets, only their settings count, and
+    # each platform is in one of three states: built with a known floor, built with a floor that
+    # is not in the project file (it may come from an untracked or unmatched .xcconfig, so its
+    # checks are neither dead nor needed), or not built. Without Xcode targets, the package
+    # manifests decide.
     setting_platform = {"IPHONEOS_DEPLOYMENT_TARGET": "iOS", "TVOS_DEPLOYMENT_TARGET": "tvOS",
                         "WATCHOS_DEPLOYMENT_TARGET": "watchOS", "MACOSX_DEPLOYMENT_TARGET": "macOS",
                         "XROS_DEPLOYMENT_TARGET": "visionOS"}
 
-    def as_version(text):
-        nums = re.findall(r"\d+", text.replace("_", "."))
-        return (tuple(int(n) for n in nums[:2]) + (0,))[:2] if nums else None
+    def lowest(values):
+        vers = [v for v in map(as_version, values) if v]
+        return min(vers) if vers else None
 
-    # Platforms the Xcode targets build for; the app's floor wins over a package's, which only
-    # applies when no Xcode target sets that platform (or the repository has no Xcode project).
     def target_platforms(vals):
-        return {SDK_PLATFORM[s] for value in vals.get("SUPPORTED_PLATFORMS", []) + vals.get("SDKROOT", [])
-                for s in value.split() if s in SDK_PLATFORM}
+        plats = {SDK_PLATFORM[s] for value in vals.get("SUPPORTED_PLATFORMS", []) + vals.get("SDKROOT", [])
+                 for s in value.split() if s in SDK_PLATFORM}
+        if "YES" in vals.get("SUPPORTS_MACCATALYST", []):
+            plats.add("macCatalyst")
+        return plats
 
+    def target_floor(vals, plat):
+        if plat == "macCatalyst":
+            # Catalyst uses iOS version numbers: its own override if set, else the iOS floor.
+            floor = lowest(vals.get(CATALYST_FLOOR) or vals.get("IPHONEOS_DEPLOYMENT_TARGET", []))
+            return max(floor, CATALYST_MINIMUM) if floor else None
+        key = next(k for k, p in setting_platform.items() if p == plat)
+        return lowest(vals.get(key, []))
+
+    targets = list(result["xcode_targets"].values())
     built = set()
-    for vals in result.get("xcode_targets", {}).values():
+    for vals in targets:
         built |= target_platforms(vals)
-    app_minimums, package_minimums = {}, {}
-    for vals in result.get("xcode_targets", {}).values():
+    # "Not built" needs SDKROOT or SUPPORTED_PLATFORMS for every target.
+    platforms_known = all(target_platforms(vals) - {"macCatalyst"} for vals in targets)
+    minimums, unknown = {}, set()
+    for vals in targets:
         # A target's deployment target only counts for the platforms it builds: a macOS target
         # often carries an inert IPHONEOS_DEPLOYMENT_TARGET that is not the app's iOS floor.
-        own = target_platforms(vals) or built
-        for key, values in vals.items():
-            if key in setting_platform:
-                for v in values:
-                    ver = as_version(v)
-                    plat = setting_platform[key]
-                    if ver and (not own or plat in own):
-                        app_minimums[plat] = min(app_minimums.get(plat, ver), ver)
-    for m in manifests:
-        for spec in m["platforms"]:
-            plat, _, rest = spec.partition("(")
-            ver = as_version(rest)
-            if ver:
-                package_minimums[plat] = min(package_minimums.get(plat, ver), ver)
-    if not built:
-        built = set(app_minimums) | set(package_minimums)
-    minimums = {p: app_minimums.get(p, package_minimums.get(p)) for p in built if p in app_minimums or p in package_minimums}
-    dead, live = Counter(), Counter()
-    for key, count in versions.items():
-        plat, ver = key.split(" ")
-        lowest = minimums.get(plat)
-        if lowest is None:
-            dead[f"{key} (platform not built)"] += count
-        elif as_version(ver) <= lowest:
-            dead[f"{key} (at or below {plat} {'.'.join(map(str, lowest))})"] += count
-        else:
-            live[key] += count
+        own = target_platforms(vals)
+        for plat in sorted(own or built or set(setting_platform.values())):
+            floor = target_floor(vals, plat)
+            if floor:
+                minimums[plat] = min(minimums.get(plat, floor), floor)
+                built.add(plat)
+            elif own:
+                unknown.add(plat)
+    if not targets:
+        for m in manifests:
+            declared = {}
+            for spec in m["platforms"]:
+                plat, _, rest = spec.partition("(")
+                ver = as_version(rest)
+                if ver:
+                    declared[plat] = ver
+            if "iOS" in declared and "macCatalyst" not in declared:
+                declared["macCatalyst"] = max(declared["iOS"], CATALYST_MINIMUM)
+            for plat, ver in declared.items():
+                minimums[plat] = min(minimums.get(plat, ver), ver)
+        built = set(minimums)
+    for plat in unknown:
+        minimums.pop(plat, None)
+
+    def floor_state(plat):
+        if plat in minimums:
+            return "known"
+        return "unknown" if plat in built or not platforms_known else "not built"
 
     def clause_dead(plat, ver):
-        return minimums.get(plat) is None or as_version(ver) <= minimums[plat]
+        state = floor_state(plat)
+        return state == "not built" or (state == "known" and as_version(ver) <= minimums[plat])
+
+    dead, live, floor_unknown = Counter(), Counter(), Counter()
+    for key, count in versions.items():
+        plat, ver = key.split(" ")
+        state = floor_state(plat)
+        if state == "unknown":
+            floor_unknown[key] += count
+        elif state == "not built":
+            dead[f"{key} (platform not built)"] += count
+        elif clause_dead(plat, ver):
+            dead[f"{key} (at or below {plat} {version_text(minimums[plat])})"] += count
+        else:
+            live[key] += count
 
     dead_check_count = sum(1 for clauses in check_clauses if any(clause_dead(p, v) for p, v in clauses))
     result["availability"] = {
         "total": sum(per_file.values()),
         "by_platform_version": dict(versions.most_common()),
         "platforms_built": sorted(built),
-        "minimum_deployment_targets": {k: ".".join(map(str, v)) for k, v in minimums.items()},
+        "minimum_deployment_targets": {k: version_text(v) for k, v in sorted(minimums.items())},
+        "platforms_with_unknown_floor": sorted(p for p in built | {k.split(" ")[0] for k in versions} if floor_state(p) == "unknown"),
         "platform_clauses": sum(versions.values()),
         "dead_checks": dict(dead.most_common()),
         "dead_platform_versions": sum(dead.values()),
         "checks_with_a_dead_platform_version": dead_check_count,
         "needed_checks": dict(live.most_common()),
+        "floor_unknown_checks": dict(floor_unknown.most_common()),
         "top_files": per_file.most_common(10),
     }
     result["app_resolved_files"] = [r for r in resolved if "xcshareddata/swiftpm/" in r]
@@ -276,10 +380,14 @@ def main():
     print("  platforms built by the Xcode targets:", ", ".join(a["platforms_built"]) or "none found")
     print("  by platform version:", ", ".join(f"{k} x{v}" for k, v in a["by_platform_version"].items()) or "none")
     print("  lowest deployment targets:", ", ".join(f"{k} {v}" for k, v in a["minimum_deployment_targets"].items()) or "none found")
+    if a["platforms_with_unknown_floor"]:
+        print("  built, lowest deployment target unknown:", ", ".join(a["platforms_with_unknown_floor"]))
     n = a["checks_with_a_dead_platform_version"]
     print(f"  dead: {a['dead_platform_versions']} platform versions in {n} check{'' if n == 1 else 's'}")
     print("  dead (always true, or platform not built):", ", ".join(f"{k} x{v}" for k, v in a["dead_checks"].items()) or "none")
     print("  still needed:", ", ".join(f"{k} x{v}" for k, v in a["needed_checks"].items()) or "none")
+    if a["floor_unknown_checks"]:
+        print(f"  {FLOOR_UNKNOWN}:", ", ".join(f"{k} x{v}" for k, v in a["floor_unknown_checks"].items()))
     print("  top files:", ", ".join(f"{f} ({n})" for f, n in a["top_files"]) or "none")
 
 

@@ -93,7 +93,7 @@ For iOS, fill the template's appendices as follows:
   - Months since the main lockfile last changed: the app's `Package.resolved`.
   - Large, complex, rarely changed files listed: the number reviewed in Appendix A. `hotspots.py` caps its list (`--stable-top`, 10 by default), so its count measures the setting, not the code.
   - Undeclared internal imports, replacing Domain leaks and hidden dependencies (hits): the count for production targets from `swift_modules.py`.
-  - Lowest deployment target per platform, and Dead availability checks, replacing Components past end of life / ending within 6 months. For dead checks, copy the "dead:" line of `ios_platform.py`, which counts both units, for example "2 platform versions in 1 check".
+  - Lowest deployment target per platform, and Dead availability checks, replacing Components past end of life / ending within 6 months. For dead checks, copy the "dead:" line of `ios_platform.py`, which counts both units, for example "2 platform versions in 1 check"; for a platform whose floor is unknown, write "unknown" instead of a version (see Platform in `ios-design-rules.md`).
   - Branch or revision pins, replacing Deprecated or abandoned direct packages.
   - Source targets without tests (added).
 

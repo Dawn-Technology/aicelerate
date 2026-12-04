@@ -31,12 +31,18 @@ if sys.version_info < (3, 9):
     sys.exit("Needs Python 3.9 or newer. Run it with Xcode's Python: xcrun python3 " + sys.argv[0])
 import tempfile
 from collections import defaultdict
+from pathlib import Path
 
 IMPORT_RE = re.compile(
     r"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:private|fileprivate|internal|package|public)\s+)?import\s+"
     r"(?:(?:struct|class|enum|protocol|typealias|func|var|let)\s+)?([A-Za-z_]\w*)"
 )
 SKIP_PARTS = {".build", "DerivedData", "checkouts", "Pods", "Carthage", "node_modules"}
+SEMVER_RE = re.compile(r"^(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$")
+
+
+def read(repo, f):
+    return Path(repo, f).read_text(encoding="utf-8", errors="replace")
 
 
 def git_files(repo):
@@ -82,25 +88,30 @@ def requirement(dep):
     return ident, req
 
 
-def version_tuple(v):
-    parts = []
-    for x in str(v).split("."):
-        num = "".join(ch for ch in x if ch.isdigit())
-        parts.append(int(num) if num else 0)
-    while len(parts) < 3:
-        parts.append(0)
-    return tuple(parts[:3])
+def version_key(v):
+    """SemVer sort key (build metadata dropped); a pre-release sorts before its release.
+    None when the text is not a version."""
+    m = SEMVER_RE.match(str(v).strip())
+    if not m:
+        return None
+    major, minor, patch, pre = m.groups()
+    ids = tuple((0, int(i)) if i.isdigit() else (1, i) for i in pre.split(".")) if pre else ()
+    return (int(major), int(minor or 0), int(patch or 0), 0 if pre else 1, ids)
 
 
 def satisfies(version, req):
+    """True or False when the requirement is a version range or exact version, None otherwise.
+    Plain SemVer order: SwiftPM's own rules for pre-releases inside a range differ a little."""
     if not version or not req:
         return None
-    v = version_tuple(version)
+    v = version_key(version)
     if "range" in req:
         r = req["range"][0]
-        return version_tuple(r["lowerBound"]) <= v < version_tuple(r["upperBound"])
+        low, high = version_key(r["lowerBound"]), version_key(r["upperBound"])
+        return None if None in (v, low, high) else low <= v < high
     if "exact" in req:
-        return v == version_tuple(req["exact"][0])
+        exact = version_key(req["exact"][0])
+        return None if None in (v, exact) else v == exact
     return None
 
 
@@ -155,10 +166,42 @@ def closure(graph, start):
     return seen
 
 
+def local_package_dirs(repo, pbx):
+    """Folders of the local packages an Xcode project references, relative to the repo."""
+    project_dir = os.path.dirname(os.path.dirname(pbx))
+    return [os.path.normpath(os.path.join(project_dir, path)) for path in re.findall(
+        r"isa = XCLocalSwiftPackageReference;\s*relativePath = \"?([^\";]+)\"?;", read(repo, pbx))]
+
+
+def lockfile_manifests(repo, files, resolved):
+    """The Package.swift files a Package.resolved resolves: the manifest next to it, or the local
+    packages of the Xcode project whose lockfile it is. Empty when neither matches."""
+    files = set(files)
+    folder = os.path.dirname(resolved)
+    manifest = os.path.join(folder, "Package.swift") if folder else "Package.swift"
+    if manifest in files:
+        return [manifest]
+    m = re.match(r"(.*?)([^/]+)\.(xcodeproj/project\.xcworkspace|xcworkspace)/xcshareddata/swiftpm/Package\.resolved$", resolved)
+    if not m:
+        return []
+    projects = [f"{m.group(1)}{m.group(2)}.xcodeproj/project.pbxproj"]
+    if m.group(3) == "xcworkspace":
+        # A workspace's lockfile: only a workspace with one project (multi-project ones are not handled).
+        data = f"{m.group(1)}{m.group(2)}.xcworkspace/contents.xcworkspacedata"
+        refs = re.findall(r'location\s*=\s*"group:([^"]+\.xcodeproj)"', read(repo, data)) if data in files else []
+        projects = [os.path.normpath(os.path.join(m.group(1), r, "project.pbxproj")) for r in refs]
+        if len(projects) != 1:
+            return []
+    if projects[0] not in files:
+        return []
+    found = [os.path.join(d, "Package.swift") if d != "." else "Package.swift" for d in local_package_dirs(repo, projects[0])]
+    return [f for f in found if f in files]
+
+
 def xcode_links(repo, files, internal_names):
     links = {}
     for pbx in [f for f in files if f.endswith("project.pbxproj")]:
-        text = open(os.path.join(repo, pbx), encoding="utf-8", errors="replace").read()
+        text = read(repo, pbx)
         products = dict(re.findall(r"(\w{24}) /\* ([^*]+?) \*/ = \{\s*isa = XCSwiftPackageProductDependency;", text))
         for m in re.finditer(r"\w{24} /\* ([^*]+?) \*/ = \{\s*isa = PBXNativeTarget;(.*?)\n\t\t\};", text, re.S):
             name, body = m.group(1), m.group(2)
@@ -239,7 +282,7 @@ def main():
             lines = 0
             for f in srcs:
                 try:
-                    content = open(os.path.join(repo, f), encoding="utf-8", errors="replace").read().splitlines()
+                    content = read(repo, f).splitlines()
                 except OSError:
                     continue
                 lines += len(content)
@@ -305,12 +348,14 @@ def main():
     violations = []
     for r in [f for f in files if os.path.basename(f) == "Package.resolved"]:
         try:
-            data = json.loads(open(os.path.join(repo, r), encoding="utf-8").read())
+            data = json.loads(read(repo, r))
         except (OSError, json.JSONDecodeError):
             continue
         pins = data.get("pins") or data.get("object", {}).get("pins", [])
         resolved_versions = {(p.get("identity") or p.get("package", "")).lower(): p.get("state", {}).get("version") for p in pins}
-        for pk in packages:
+        # Check a lockfile only against the manifests it resolves; skip a lockfile that matches none.
+        scope = lockfile_manifests(repo, files, r)
+        for pk in [p for p in packages if p["manifest"] in scope]:
             for ident, req in pk["requirements"].items():
                 ok = satisfies(resolved_versions.get(ident), req)
                 if ok is False:
