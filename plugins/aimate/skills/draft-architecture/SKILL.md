@@ -27,7 +27,7 @@ Two kinds of facts, and nothing else:
 Runtime exports and committed manifests both carry credentials in plain text: environment values in workload specs, connection strings, tokens.
 
 - Ask the user to redact exports before you read them, and say why. In a run where nobody can answer, proceed under the rules below and record the ask as an open question.
-- A secret **value** never appears in anything you write, whatever source it came from (export, manifest or config). Non-secret values remain citable facts: an endpoint, a host, a port, a database name prove an arrow. From a mixed value such as a connection string, keep the non-secret parts (host, port, database) and state that the credential is redacted.
+- A secret **value** never appears in anything you write, whatever source it came from (export, manifest or config). Non-secret values remain citable facts: a host, a port, a route, a database name prove an arrow. From a mixed value such as a connection string, keep the non-secret parts and state that the credential is redacted. Cite the line that defines an element, never a line that holds a credential.
 - Credentials found in plain text in the repo are a named oddity: an open question with the variable names only, never the values.
 - Exports are working material, not repo content. Never commit them, and never copy their contents into `docs/architecture/`.
 

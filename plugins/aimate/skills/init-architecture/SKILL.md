@@ -24,7 +24,7 @@ Copy the template into the repo root as it is: `AGENTS.md`, `CONTRIBUTING.md`, `
 
 ## Step 2 — Interview
 
-Ask in one round: what the project builds (one sentence, and one paragraph for `AGENTS.md`), the project name, the client name, the architect's git-host login (CODEOWNERS needs a login or team, not a person's name) and the lead developer's name, the repo layout so far (folder per container, for containers that are already decided), and which optional parts to delete now (`contracts/` when there is no external party yet).
+Ask in one round: what the project builds (one sentence, and one paragraph for `AGENTS.md`), the project name, the client name, the architect's git-host login (CODEOWNERS needs a login or team, not a person's name), the repo layout so far (folder per container, for containers that are already decided), and which optional parts to delete now (`contracts/` when there is no external party yet).
 
 When no containers are decided yet, the repo layout table keeps its placeholder row, the question goes into `open-questions.md`, and the level 3 component diagram is kept.
 
