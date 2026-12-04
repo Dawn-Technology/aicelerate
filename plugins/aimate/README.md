@@ -46,6 +46,36 @@ Starts from the git history instead of reading files at random: a bundled script
 
 ---
 
+### `draft-architecture`
+
+> Draft `docs/architecture/` for a system that already runs: a brownfield inventory with provenance, for an architect to curate into the design.
+
+Reads the repo's IaC and deployment configuration plus redacted runtime exports the user supplies, and drafts the C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR, following Dawn's Assured Delivery solution-architecture template where the project has one. Every element cites its source — a file and line, or the command that showed it — and an element without a source is not drawn but becomes an open question. The whole draft is marked proposed: the baseline ADR records the status quo on its date, and nothing is decided until an architect curates the draft and accepts it. Secret values from exports never appear in anything it writes, and exports are never committed. It changes no code and fixes nothing it finds; oddities become open questions for the architect.
+
+**Trigger phrases:** "draft the architecture from this repo", "no architecture docs for this existing system", "inventory what runs", "reverse-engineer the C4 model", "bootstrap docs/architecture"
+
+---
+
+### `check-architecture-drift`
+
+> Compare the written design with the running environment and report every difference as a ticket candidate with a proposed architecture-gate color.
+
+The architecture gate sees changes that come through pull requests; this skill finds what never did — a change made by hand in an environment, a configuration that grew outside the repo, a route opened and never drawn. It compares the tables in `c4/2-containers.md` and `c4/4-deployment.md` with the repo's IaC and redacted runtime exports, both directions: what runs but is not drawn, and what is drawn but does not run. Every difference becomes one finding with evidence and a proposed gate color — running undrawn is at least orange, a route newly reachable from outside is red — and a "drawn but not found" with possibly incomplete facts is reported with that caveat instead of a guess. It fixes nothing on the spot and edits neither the design nor the environment: a person decides which side changes. Meant for the sprint review and the moment before go live.
+
+**Trigger phrases:** "check for architecture drift", "does the design still match what runs", "compare the environment with the diagrams", "drift check before go live"
+
+---
+
+### `init-architecture`
+
+> Set up a new project repo from Dawn's Assured Delivery solution-architecture template: copy, fill placeholders by dictation, wire the agent rules.
+
+Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
+
+**Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
 ### `review-pr`
 
 > Review a GitLab Merge Request or GitHub Pull Request and provide findings, and post structured review comments with issue explanation plus code fixes.
@@ -416,6 +446,9 @@ Document key architectural decisions as ADRs — structured enough for a coding 
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `review-architecture` | aimate | Find where the current design hurts most, from git churn, import checks and design rules, and whether the runtime and frameworks are still supported, before deciding what to change |
+| `init-architecture` | aimate | On a new project, copy the solution-architecture template into the repo and fill it by dictation |
+| `draft-architecture` | aimate | On an existing system, draft `docs/architecture/` from the IaC and redacted runtime exports, every element with a source, for an architect to curate |
+| `check-architecture-drift` | aimate | Compare the design with the environment and turn every difference into a ticket candidate with a proposed gate color |
 | `grilling` | External | Stress-test architectural options before committing |
 | `adr-writing` | External | Write Architectural Decision Records in MADR format |
 
