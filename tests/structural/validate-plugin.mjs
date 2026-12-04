@@ -6,7 +6,8 @@
 //   1. marketplace.json parses, every plugin source path exists, versions match plugin.json
 //   2. plugin.json parses and its version matches the latest RELEASE_NOTES.md entry
 //   3. every skill directory has a SKILL.md with frontmatter name + description,
-//      and the frontmatter name matches the directory name
+//      and the frontmatter name matches the directory name; the frontmatter is
+//      read strictly, so YAML that js-yaml or PyYAML would reject fails here
 //   4. every relative markdown link in a skill's SKILL.md and references/ resolves
 //   5. no SKILL.md exceeds the line budget
 
@@ -34,7 +35,113 @@ function readJson(relPath) {
   }
 }
 
-// Minimal frontmatter parser: top-level `key: value` pairs between --- fences.
+// Frontmatter reader, strict for the YAML that skills use: top-level `key: value`
+// pairs with plain, quoted or `>`/`|` block scalar values, and nested blocks such
+// as `metadata:` made of `key: value` lines and `- item` lists. A value that a
+// strict parser (js-yaml, PyYAML safe_load) rejects or reads differently fails
+// here, without a YAML library, so the check stays dependency-free.
+const BLOCK_SCALAR = /^[>|](?:[1-9][+-]?|[+-][1-9]?)?(?:\s+#.*)?$/;
+const EMPTY_FLOW = /^(?:\[\s*\]|\{\s*\})(?:\s+#.*)?$/;
+const KEY_LINE = /^([A-Za-z_][\w.-]*):(?=\s|$)\s*(.*)$/;
+const DQ_HEX_ESCAPES = { x: 2, u: 4, U: 8 };
+const DQ_ESCAPES = new Set([..."0abt\tnvfre \"/\\N_LP"]);
+const QUOTE_HINT = "wrap the value in double quotes";
+
+// Reads the quoted scalar that `s` starts with. Returns { value, rest } or { error }.
+function readQuoted(s) {
+  const q = s[0];
+  let value = "";
+  for (let i = 1; i < s.length; i++) {
+    const c = s[i];
+    if (c === q && q === "'" && s[i + 1] === "'") {
+      value += "'";
+      i++;
+    } else if (c === q) {
+      return { value: value.replace(/[ \t]*\n[ \t]*/g, " "), rest: s.slice(i + 1) };
+    } else if (c === "\\" && q === '"') {
+      const e = s[i + 1];
+      const hexLen = Object.hasOwn(DQ_HEX_ESCAPES, e) ? DQ_HEX_ESCAPES[e] : 0;
+      if (hexLen) {
+        const hex = s.slice(i + 2, i + 2 + hexLen);
+        if (!new RegExp(`^[0-9A-Fa-f]{${hexLen}}$`).test(hex)) return { error: `has an invalid escape "\\${e}${hex}" in a double-quoted value` };
+        value += String.fromCodePoint(parseInt(hex, 16));
+        i += 1 + hexLen;
+      } else if (e === "\n" || DQ_ESCAPES.has(e)) {
+        value += e === "\n" ? "" : e;
+        i++;
+      } else {
+        return { error: `has an invalid escape "\\${e ?? ""}" in a double-quoted value; write a literal backslash as "\\\\"` };
+      }
+    } else {
+      value += c;
+    }
+  }
+  return { error: `opens a ${q === '"' ? "double" : "single"} quote that is never closed` };
+}
+
+// Why an unquoted (plain) scalar is unsafe, or null. Continuation lines of a
+// multi-line plain scalar only get the checks that apply mid-value.
+function plainProblem(v, firstLine) {
+  if (firstLine) {
+    if (/^[-?:](?:\s|$)/.test(v)) return `is an unquoted value starting with "${v[0]} ", a YAML indicator; ${QUOTE_HINT}`;
+    if ("[]{},#&*!|>%@`".includes(v[0])) return `is an unquoted value starting with "${v[0]}", a YAML indicator; ${QUOTE_HINT}`;
+  } else if (v.startsWith("#")) {
+    return `continues on a line starting with "#", which YAML reads as a comment; ${QUOTE_HINT}`;
+  }
+  if (/:(?:\s|$)/.test(v)) return `is an unquoted value containing ": ", which strict YAML parsers reject (mapping values are not allowed here); ${QUOTE_HINT}`;
+  if (/\s#/.test(v)) return `is an unquoted value containing " #", which YAML reads as the start of a comment; ${QUOTE_HINT}`;
+  return null;
+}
+
+// Checks one value. `more` holds the indented lines that follow it. Returns
+// { value } when it is fine, or { error }.
+function readValue(v, more) {
+  if (v[0] === '"' || v[0] === "'") {
+    const r = readQuoted([v, ...more.map((l) => l.trim())].join("\n"));
+    if (r.error) return r;
+    if (!/^(?:[ \t]+#.*)?\s*$/.test(r.rest)) return { error: `has text after its closing quote; quote the whole value` };
+    return { value: r.value };
+  }
+  if (EMPTY_FLOW.test(v)) return { value: "" };
+  const cont = more.map((l) => l.trim()).filter(Boolean);
+  for (const [n, part] of [v, ...cont].entries()) {
+    const why = plainProblem(part, n === 0);
+    if (why) return { error: why };
+  }
+  return { value: [v, ...cont].join(" ") };
+}
+
+// Checks a nested block (the indented lines under `parent:`).
+function checkNested(parent, block, bad) {
+  let skipDeeperThan = -1; // inside a nested block scalar: skip its content lines
+  let lastKey = parent;
+  for (const line of block) {
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    const indent = line.match(/^\s*/)[0].length;
+    if (skipDeeperThan >= 0 && indent > skipDeeperThan) continue;
+    skipDeeperThan = -1;
+    let body = line.trim();
+    let path = lastKey;
+    const item = body.match(/^-(?:\s+(.*)|$)/);
+    if (item) body = item[1] ?? "";
+    const kv = body.match(KEY_LINE);
+    if (kv) {
+      path = lastKey = `${parent}.${kv[1]}`;
+      body = kv[2];
+    } else if (!item) {
+      bad(parent, `has a line that is neither "key: value" nor "- item": ${JSON.stringify(line.trim())}`);
+      continue;
+    }
+    if (!body || body.startsWith("#")) continue; // opens a deeper nested block
+    if (BLOCK_SCALAR.test(body)) {
+      skipDeeperThan = indent;
+      continue;
+    }
+    const r = readValue(body, []);
+    if (r.error) bad(path, r.error);
+  }
+}
+
 function parseFrontmatter(text, relPath) {
   if (!text.startsWith("---")) {
     fail(`${relPath}: missing frontmatter`);
@@ -45,10 +152,33 @@ function parseFrontmatter(text, relPath) {
     fail(`${relPath}: unterminated frontmatter`);
     return {};
   }
+  const bad = (key, why) => fail(`${relPath}: frontmatter "${key}" ${why}`);
+  const lines = text.slice(3, end).split(/\r?\n/).slice(1);
   const fields = {};
-  for (const line of text.slice(3, end).split("\n")) {
-    const m = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
-    if (m) fields[m[1]] = m[2].replace(/^["']|["']$/g, "").trim();
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim() || line.startsWith("#")) continue;
+    // The indented and blank lines after a key belong to its value.
+    const more = [];
+    while (i + 1 < lines.length && (!lines[i + 1].trim() || /^\s/.test(lines[i + 1]))) more.push(lines[++i]);
+    const m = line.match(KEY_LINE);
+    if (!m || /^\s/.test(line)) {
+      fail(`${relPath}: frontmatter line ${JSON.stringify(line.trim())} is not a top-level "key: value" pair`);
+      continue;
+    }
+    const [, key, raw] = m;
+    if (Object.hasOwn(fields, key)) bad(key, `appears twice; strict YAML parsers reject duplicate keys`);
+    const v = raw.trimEnd();
+    if (!v || v.startsWith("#")) {
+      checkNested(key, more, bad);
+      fields[key] = more.some((l) => l.trim()) ? {} : "";
+    } else if (BLOCK_SCALAR.test(v)) {
+      fields[key] = more.map((l) => l.trim()).filter(Boolean).join(" ");
+    } else {
+      const r = readValue(v, more);
+      if (r.error) bad(key, r.error);
+      fields[key] = r.value ?? v; // already reported; don't also report it missing
+    }
   }
   return fields;
 }
