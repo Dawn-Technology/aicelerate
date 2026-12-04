@@ -20,7 +20,7 @@ Read when code touches lists or other scrolling screens, images, custom layouts,
 
 ## Custom Layouts
 
-- A `Layout` that measures its subviews in both `sizeThatFits` and `placeSubviews` measures once, in `makeCache`, and reuses the result.
+- Cache repeated expensive layout calculations when useful. Only proposal-independent measurements belong in `makeCache`; compute proposal-dependent measurements in `sizeThatFits` or `placeSubviews`, key cached results by the relevant proposal/bounds, and invalidate them when subviews change.
 
 ## Main Actor
 
