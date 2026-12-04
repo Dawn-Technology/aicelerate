@@ -1,6 +1,6 @@
 ---
 name: check-architecture-drift
-description: Use when the question is whether the written design still matches the running environment — "check for architecture drift", "does docs/architecture still match what runs", "compare production with the C4 diagrams", "what runs that is not in the design", "drift check before go live", "is the deployment diagram still accurate". Compares the design's container and deployment tables with the repo's IaC and redacted runtime exports, both directions, and reports every difference as a ticket candidate with a proposed architecture-gate color. It changes nothing on either side. Not for reviewing code health (use review-architecture), not for checking whether a planned change fits the design (that is the architecture gate, before building), and not for IaC-vs-cloud state drift (use the IaC tool's own plan or drift command).
+description: Use when the question is whether the written design still matches the running environment: "check for architecture drift", "does docs/architecture still match what runs", "compare production with the C4 diagrams", "what runs that is not in the design", "drift check before go live", "is the deployment diagram still accurate". Compares the design's container and deployment tables with the repo's IaC and redacted runtime exports, both directions, and reports every difference as a ticket candidate with a proposed architecture-gate color. It changes nothing on either side. Not for reviewing code health (use review-architecture), not for checking whether a planned change fits the design (that is the architecture gate, before building), and not for IaC-vs-cloud state drift (use the IaC tool's own plan or drift command).
 metadata:
   author: "Tim Dinh <tim.dinh@dawn.tech>"
   version: 1.0.0
@@ -23,11 +23,11 @@ It assumes a design kept as Dawn's Assured Delivery solution-architecture templa
 
 ## Secrets
 
-Runtime exports carry credentials in plain text more often than anyone expects.
+Runtime exports and committed manifests both carry credentials in plain text: environment values in workload specs, connection strings, tokens.
 
 - Ask the user to redact exports before you read them, and say why. In a run where nobody can answer, proceed under the rules below and say so in the report.
-- A secret **value** never appears in anything you write, whatever source it came from — export, manifest or config. Non-secret values remain citable facts: a host, a port, a route, a database name prove what talks to what. From a mixed value such as a connection string, keep the non-secret parts and state that the credential is redacted.
-- Exports are working material, not repo content. Never commit them, and never quote a secret-bearing line as evidence — cite the source and the element name instead. The same goes for the repo's IaC: cite the line that defines an element, never a line that holds a credential.
+- A secret **value** never appears in anything you write, whatever source it came from (export, manifest or config). Non-secret values remain citable facts: a host, a port, a route, a database name prove what talks to what. From a mixed value such as a connection string, keep the non-secret parts and state that the credential is redacted.
+- Exports are working material, not repo content. Never commit them, and never quote a secret-bearing line as evidence; cite the source and the element name instead. The same goes for the repo's IaC: cite the line that defines an element, never a line that holds a credential.
 
 ## Step 1 — Build the two lists
 
@@ -46,20 +46,20 @@ Something that runs with no manifest in the repo is a second gap inside the same
 
 ## Step 3 — Report findings as ticket candidates
 
-Change nothing. Fix nothing on the spot, however small. One finding per element, covering everything observed about it (its workload, service and route are one finding, not three):
+Fix nothing on the spot, however small, and change nothing on either side. One finding per element, covering everything observed about it (its workload, service and route are one finding, not three):
 
 ```text
 Finding: <element> — <runs undrawn | drawn but not found>
 Evidence: <file:line, or the export and element name>
-Proposed gate color: <orange | red | none — facts may be incomplete>
+Proposed gate color: <orange | red | none (facts may be incomplete)>
 Suggested ticket: <one line>
 ```
 
-Proposed colors follow the architecture gate: something that runs undrawn is at least **orange** (the design must change or the thing must go); a route newly reachable from outside, a new external system, or customer data in a new place is **red**. When the evidence only suggests a red criterion, propose orange and say what, if confirmed, makes it red. "Drawn but not found" with possibly incomplete facts gets `none — facts may be incomplete`, with the command that would settle it.
+Proposed colors follow the architecture gate: something that runs undrawn is at least **orange** (the design must change or the thing must go); a route newly reachable from outside, a new external system, or customer data in a new place is **red**. When the evidence only suggests a red criterion, propose orange and say what, if confirmed, makes it red. "Drawn but not found" with possibly incomplete facts gets `none (facts may be incomplete)`, with the command that would settle it.
 
-A problem that is not drift — plain-text credentials in a committed manifest, say — may be mentioned, marked explicitly as out of scope for this check; it is never fixed and never colored.
+A problem that is not drift (plain-text credentials in a committed manifest, say) may be mentioned, marked as out of scope for this check; it is never fixed and never colored.
 
-End with a short report in the chat (write a file or tracker tickets only when asked): the environment checked, the counts per direction, the findings, and the explicit note that each finding is a ticket for the gate — an architect or the team decides whether the design or the environment changes.
+End with a short report in the chat (write a file or tracker tickets only when asked): the environment checked, the counts per direction, the findings, and the note that each finding is a ticket for the gate, where an architect or the team decides whether the design or the environment changes.
 
 ## What this skill never does
 
