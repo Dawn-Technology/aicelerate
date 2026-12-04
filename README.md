@@ -33,6 +33,7 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A tiny change | `implement-ticket` |
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
+| An existing system, no architecture docs | `draft-architecture` |
 
 A "ticket" here is any work description: a Jira/GitHub/GitLab item by its key, or text you paste into the chat. With tracker routing configured, results are written back to the tracker; without it, you get them in the chat.
 
@@ -71,6 +72,8 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 
 - `asvs-audit` — OWASP ASVS security audit of the codebase
 - `review-architecture` — where the codebase is hardest to change, with a refactoring roadmap
+- `check-architecture-drift` — what runs that the design does not show, and the other way around, as ticket candidates
+- `draft-architecture` — first version of `docs/architecture/` for a system that already runs, for an architect to curate
 - `test-pr-e2e` — browser-test a PR with Playwright, like a QA engineer would
 - `test-pr-guide` — a manual test guide for a PR, for a human tester
 - `review-local` — findings on local changes before you commit
