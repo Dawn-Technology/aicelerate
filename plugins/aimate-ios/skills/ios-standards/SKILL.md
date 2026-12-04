@@ -30,4 +30,4 @@ This internal foundation contains only company-owned policy. Load the references
 | Xcode, simulator, device, or host capability | `references/tooling.md` |
 | Accepted optional capability providers | `references/capability-providers.md` |
 
-Do not infer missing company Swift style rules. The earlier Ray Wenderlich/Kodeco-derived standard still needs to be recovered and reviewed.
+Do not infer missing company Swift style rules.
