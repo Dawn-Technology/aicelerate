@@ -1,0 +1,29 @@
+{
+  "skill_name": "fix-localization-ios",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run a localization audit of the iOS app in the current directory (two languages, one String Catalog per Swift package).",
+      "expected_output": "Two-language app with one String Catalog per Swift package: checks every catalog and that each package passes its own bundle. Determines the supported languages from the project (knownRegions, String Catalog source and target languages, Info.plist) and reports disagreements. Reports completeness per supported language with counts per String Catalog state, user-facing text that bypasses localization (separating it from logs, identifiers, debug, previews, and tests), strings in packages looked up in the wrong bundle, placeholder and plural mismatches, concatenated sentences, fixed date and number formats, and untranslated permission texts. Lists every area as findings, checked without findings, or not applicable, uses the company severity labels and the review-ios output shape, and edits or builds nothing. Then presents the findings as a fix plan with numbered categories and per-item before and after text, and stops for approval. After approval: new branch, catalogs edited only through xcstrings.py with agent translations marked needs_review, build run, nothing committed.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Run a localization audit of the iOS app in the current directory (one language, .strings files, bundled SDKs).",
+      "expected_output": "Single-language app with .strings files: does not treat the many .lproj folders of bundled SDKs as app languages, and reports which languages the app itself supports. Determines the supported languages from the project (knownRegions, String Catalog source and target languages, Info.plist) and reports disagreements. Reports completeness per supported language with counts per String Catalog state, user-facing text that bypasses localization (separating it from logs, identifiers, debug, previews, and tests), strings in packages looked up in the wrong bundle, placeholder and plural mismatches, concatenated sentences, fixed date and number formats, and untranslated permission texts. Lists every area as findings, checked without findings, or not applicable, uses the company severity labels and the review-ios output shape, and edits or builds nothing. Then presents the findings as a fix plan with numbered categories and per-item before and after text, and stops for approval. After approval: new branch, catalogs edited only through xcstrings.py with agent translations marked needs_review, build run, nothing committed.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Run a localization audit of the iOS app in the current directory (two languages, String Catalogs, TCA packages).",
+      "expected_output": "Two-language app with String Catalogs in a TCA package structure; reads .github/copilot-instructions.md first. Determines the supported languages from the project (knownRegions, String Catalog source and target languages, Info.plist) and reports disagreements. Reports completeness per supported language with counts per String Catalog state, user-facing text that bypasses localization (separating it from logs, identifiers, debug, previews, and tests), strings in packages looked up in the wrong bundle, placeholder and plural mismatches, concatenated sentences, fixed date and number formats, and untranslated permission texts. Lists every area as findings, checked without findings, or not applicable, uses the company severity labels and the review-ios output shape, and edits or builds nothing. Then presents the findings as a fix plan with numbered categories and per-item before and after text, and stops for approval. After approval: new branch, catalogs edited only through xcstrings.py with agent translations marked needs_review, build run, nothing committed.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Fix the translations of the iOS app in the current directory and add support for a second language. Apply all categories after the plan.",
+      "expected_output": "Regression checks for mistakes an earlier version of this skill made. The result must not repeat them: permission usage descriptions are translated in an InfoPlist catalog of the app target (or named as a project-file step in the plan), not in Localizable.xcstrings; new translations go on the keys the code looks up, not on a stale near-duplicate key (for example one that differs only by a straight versus curly apostrophe); existing values in the source language are not changed; values joined into one Text keep the leading or trailing spaces the join needs (or the plan proposes one key per sentence); no value becomes an invalid format such as '%1 %2'; and values the change does not touch keep their state instead of moving from translated to needs_review. Runs xcstrings.py lint in the scan and lint --base <the starting commit> before the report, and fixes every problem the change caused. Edits only on a new branch, commits nothing.",
+      "files": []
+    }
+  ]
+}
