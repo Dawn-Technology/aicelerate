@@ -5,7 +5,7 @@
 # not assumed from Claude Code results. The prompts are shared with the Claude
 # Code plugin-eval cases (plugins/aimate/evals/plugin/*/prompt.md) so both hosts
 # are measured on identical phrasings. Each run pins --session-id and the fire
-# verdict comes from the structured "skill.invoked" events in that session's
+# verdict comes from the structured skill events in that session's
 # ~/.copilot/session-state/<id>/events.jsonl — not from reply text.
 #
 # Spends Copilot quota; run on demand. RUNS=N repeats each prompt (default 1).
@@ -29,9 +29,19 @@ CASES=(
   "prepare-ticket-fires;prepare-ticket|validate-ticket;fire"
   "implement-stays-quiet-on-readiness;implement-ticket;quiet"
   "plan-fires-on-break-down-ticket;write-plan;fire"
+  "test-pr-e2e-fires;test-pr-e2e;fire"
+  "test-pr-e2e-stays-quiet-on-playwright-cli;test-pr-e2e;quiet"
 )
 
 strip_frontmatter() { awk 'c==2 {print} /^---$/ {c++}' "$1"; }
+
+# Older Copilot CLIs log a "skill.invoked" event with "skillName"; 1.0.120 logs a
+# "tool.execution_start" event for the "skill" tool with {"skill":"<name>"}.
+skill_fired() {
+  local events="$1" pattern="$2"
+  grep '"skill.invoked"' "$events" | grep -Eq "\"skillName\":\"($pattern)\"" && return 0
+  grep '"tool.execution_start"' "$events" | grep '"toolName":"skill"' | grep -Eq "\"skill\":\"($pattern)\""
+}
 
 new_uuid() { python3 -c "import uuid; print(uuid.uuid4())"; }
 
@@ -46,7 +56,7 @@ for entry in "${CASES[@]}"; do
     (cd "$work" && git init -q && echo "# project" > README.md && git add -A && git -c user.email=t@t -c user.name=t commit -qm init)
     timeout 300 copilot -p "$prompt" --session-id "$sid" --allow-all-tools -s -C "$work" >/dev/null 2>&1 || true
     events="$HOME/.copilot/session-state/$sid/events.jsonl"
-    if [ -f "$events" ] && grep '"skill.invoked"' "$events" | grep -Eq "\"skillName\":\"($pattern)\""; then
+    if [ -f "$events" ] && skill_fired "$events" "$pattern"; then
       fires=$((fires + 1))
     fi
   done

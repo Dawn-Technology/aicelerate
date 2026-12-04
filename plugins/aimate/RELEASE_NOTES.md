@@ -1,5 +1,10 @@
 # Release notes
 
+## 4.9.1 (2026-12-04)
+
+- `test-pr-e2e`: the description no longer names a browser backend or screenshots, and says the skill is not for one-off browser tasks without a PR or branch. A plain request like "invoke playwright-cli" was reported to start the PR QA skill in Copilot (#55), and the routing check ranked test-pr-e2e first for it. The routing check now has that prompt and "invoke playwright-cli" as negatives, plus "QA this PR with playwright-cli" as a positive, because that is how a user picks the CLI backend for one run. New plugin evals `test-pr-e2e-fires` and `test-pr-e2e-stays-quiet-on-playwright-cli` run on Claude Code and in the Copilot routing test. "run Playwright on this branch" is dropped from the trigger phrases in the description and the plugin README.
+- `tests/copilot-cli/test-routing.sh` counted a skill as fired only on a `skill.invoked` event. Copilot CLI 1.0.120 no longer writes that event and logs a call to the `skill` tool instead, so no skill ever counted as fired: every quiet case passed and every fire case failed. The script now checks both formats.
+
 ## 4.9.0 (2026-11-13)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

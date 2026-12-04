@@ -129,10 +129,13 @@
       "positive": [
         "test this PR with Playwright",
         "browser-test this MR end to end",
-        "QA this PR automatically in a real browser"
+        "QA this PR automatically in a real browser",
+        "QA this PR with playwright-cli"
       ],
       "negative": [
-        "how do I manually test this PR?"
+        "how do I manually test this PR?",
+        "use playwright-cli to open example.com and take a screenshot",
+        "invoke playwright-cli"
       ]
     },
     "test-pr-guide": {
