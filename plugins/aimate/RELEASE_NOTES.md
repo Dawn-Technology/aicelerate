@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.9.0 (2026-12-02)
+
+- New skill `wcag-audit`: static source-code accessibility audit supporting **WCAG 2.1 Level AA** by default (50 criteria) and **WCAG 2.2 Level AA** on request (`--standard 2.2`, 55 criteria). Combines a deterministic source inventory scanner (`scripts/scan.py`), dual small-model evaluators returning JSON inline, coordinator arbitration and verification, and a deterministic report builder/validator (`scripts/report.py`) that enforces static-analyzability gates, verifies file:line citations, and outputs a compliance-style report without claiming certified conformance.
+
 ## 4.8.0 (2026-11-11)
 
 - New skill `fix-ci`: give it a PR/MR number or URL and it watches the CI, and when it is red makes small fixes that never change behavior (formatting, lint autofixes, type and API updates), reviews them with `review-local`, commits, pushes, and watches again until green. A partly applied version bump is completed (the other pins of that package move to the version the PR/MR itself chose, the lockfile is regenerated; a major move only when the PR/MR itself crossed that major) and reported in the chat. Changes that would alter behavior, test expectations, or lint, type, coverage, or CI settings are refused and reported instead. It stops when two rounds in a row make no progress, and reruns infrastructure failures once. Waiting is done by `scripts/wait-for-ci.sh`, one script for GitHub and GitLab. Every run first brings the branch up to date with its target by merging it in, resolving conflicts only when nothing has to be chosen (keep both sides, regenerate a lockfile), reviewing the resolutions with `review-local`, and ending the run with a report when a conflict needs a decision.
