@@ -44,6 +44,7 @@ For Codex and other Agent Skills hosts, install or symlink the skill folders int
 | `review-architecture-ios` | Review architecture and design quality: `aimate`'s `review-architecture` plus Swift module and platform checks | One report file in `docs/` |
 | `summarize-project-ios` | Get an overview, gotchas, and risks of a project | Nothing |
 | `security-audit-ios` | Audit a whole project for security problems: `aimate`'s ASVS audit plus OWASP MASVS | Two report files in `docs/` |
+| `accessibility-audit-ios` | Validate a whole app's accessibility against WCAG 2.2 A and AA, with Appt code samples | One report file in `docs/`; a temporary UI test only after confirmation |
 | `ios-standards` | Shared company iOS policy the other skills read | — |
 
 Ask for a skill by name, for example "run security-audit-ios on this project". In Claude Code you can also use `/aimate-ios:<skill>`.
