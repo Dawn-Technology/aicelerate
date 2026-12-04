@@ -51,7 +51,7 @@ When checking each worker file, also check that the three keys exist and that `m
 After `asvs-audit`'s Phase 3, verify the MASVS part in `masvs-mastg.md`'s control order:
 
 1. Collect both workers' `masvs_findings` and failing `masvs_tests` per control. A candidate with the same vulnerability as a verified ASVS FAIL becomes a reference to that item.
-2. Verify each candidate with `asvs-audit`'s Verification checks 1–5. For check 3, name who can reach it: another app, a website, a network attacker, a person with the unlocked device, anyone with the IPA, or an insider with CI access. A problem that exists only if the server behaves a certain way is a residual gap; a weakness that exists whatever the server does (a check enforced only in the app, a secret in the bundle) is a finding that names what the server would need to do. Do not report default-redacted `Logger` interpolation, values public by design (such as a restricted Firebase API key), or debug-only code compiled out of release.
+2. Verify each candidate with `asvs-audit`'s Verification checks 1–5. For check 2, a CI workflow, fastlane lane, or build script that runs on shared or release branches or builds the shipped app is production; reject only a local script nothing in CI or the release build runs. For check 3, name who can reach it: another app, a website, a network attacker, a person with the unlocked device, anyone with the IPA, or an insider with CI access. A problem that exists only if the server behaves a certain way is a residual gap; a weakness that exists whatever the server does (a check enforced only in the app, a secret in the bundle) is a finding that names what the server would need to do. Do not report default-redacted `Logger` interpolation, values public by design (such as a restricted Firebase API key), or debug-only code compiled out of release.
 3. Set severity with `asvs-audit`'s guidance for other findings; `security.md` describes each area's risk.
 4. Give every control one status with `masvs-mastg.md`'s Statuses table, and every `security.md` area its result.
 5. Write each control as a section of `masvs-verdicts.md` in the working folder, so a resume skips finished controls:
@@ -59,7 +59,7 @@ After `asvs-audit`'s Phase 3, verify the MASVS part in `masvs-mastg.md`'s contro
    ```
    ## MASVS-<control>
    Status: <status>. Tests: <test>=<result>, ... Candidates: <checked> checked, <rejected> rejected.
-   <the full `### M<n>` finding blocks of this control, in the template's format, or "See ASVS #<n>.">
+   <the full `### M<n>` finding blocks this control owns, in the template's format, or "See M<n>." or "See ASVS #<n>.">
    <one "Rejected: <location>: <reason>" line per rejected candidate>
    <!-- end MASVS-<control> -->
    ```
@@ -68,10 +68,10 @@ Count candidates as `asvs-audit` does, separately: one unique failing location f
 
 ### Phase 4: Write the report
 
-After `asvs-audit`'s step 3 publishes the ASVS report, and before its step 4 deletes the working folder, write the MASVS supplement to `<target>/docs/<project-name>-MASVS-audit-<YYYY-MM-DD>.md`, with the same project name and date (add `-2`, `-3` instead of overwriting). Fill [`references/MASVS-SUPPLEMENT-TEMPLATE.md`](references/MASVS-SUPPLEMENT-TEMPLATE.md); before publishing, check that all 24 controls appear once with one status, every `security.md` area appears once, every in-scope runtime and binary test is under `Not checked`, and the summary counts match the rows. Findings list app findings first, then CI and build findings with "CI:" in the title. `Not checked` lists every in-scope `runtime` and `binary` MASTG test by ID and title, tests whose advisory lookup or SBOM was unavailable, policy questions, and server-side behavior. The header carries the commit and fingerprint from `profile.md` and the path of the ASVS report. This supplement is the only file besides the ASVS report that the skill writes to the repository, and a reference that could not be read is named in both reports.
+After `asvs-audit`'s step 3 publishes the ASVS report, and before its step 4 deletes the working folder, write the MASVS supplement as `masvs-supplement.md` in the working folder, then publish it by copying it in one step to `<target>/docs/<project-name>-MASVS-audit-<YYYY-MM-DD>.md`, with the same project name and date (add `-2`, `-3` instead of overwriting). Fill [`references/MASVS-SUPPLEMENT-TEMPLATE.md`](references/MASVS-SUPPLEMENT-TEMPLATE.md); before publishing, check that all 24 controls appear once with one status, every `security.md` area appears once, every in-scope runtime and binary test is under `Not checked`, and the summary counts match the rows. Findings list app findings first, then CI and build findings with "CI:" in the title. `Not checked` lists every in-scope `runtime` and `binary` MASTG test by ID and title, tests whose advisory lookup or SBOM was unavailable, policy questions, and server-side behavior. The header carries the commit and fingerprint from `profile.md` and the path of the ASVS report. This supplement is the only file besides the ASVS report that the skill writes to the repository, and a reference that could not be read is named in both reports.
 
 Check it for correctness and redaction as `asvs-audit` does. In the final message, also give the supplement's path and its status counts per control.
 
 ### Resuming
 
-Follow `asvs-audit`'s resume steps. When its report is already published, continue at the first control without a finished section in `masvs-verdicts.md`.
+Follow `asvs-audit`'s resume steps. `fingerprint.py` leaves out only ASVS reports, so a published supplement changes the fingerprint: when `docs/` already holds a supplement whose header has the commit and fingerprint from `profile.md`, both reports are published, so skip the fingerprint check, delete the working folder, and give the final message. When only the ASVS report is published, continue at the first control without a finished section in `masvs-verdicts.md`.

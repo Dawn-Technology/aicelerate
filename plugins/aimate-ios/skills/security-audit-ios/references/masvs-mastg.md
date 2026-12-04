@@ -33,13 +33,13 @@ Give every MASVS control one status for the profiles in scope:
 
 | Status | When |
 | --- | --- |
-| `fail` | At least one in-scope test or `security.md` check for the control has a verified, reachable finding of severity Medium or higher (`asvs-audit`'s levels). |
+| `fail` | A verified, reachable finding of severity Medium or higher (`asvs-audit`'s levels) is labeled with the control or failed one of its in-scope tests. |
 | `accepted` | Every reachable finding for the control is a risk the project's instructions accept; name the instruction. |
 | `pass` | Every in-scope test checked from the repository passed, or only Low findings remain (list them). Runtime and binary tests for the control are still listed under `Not checked`. |
 | `not checked` | Every in-scope test for the control needs a running app, the IPA, or an advisory lookup that was not allowed; or the deciding policy is missing (CODE-1 without a supported iOS range). Put the question under `Not checked`. |
 | `not applicable` | The app has no such feature (for example no web views for PLATFORM-2), with the evidence, or no in-scope profile has tests for it. |
 
-A test's own result uses the same words. A finding fails only the one control it is labeled with: the control of the MASTG test that found it, or, without a test, the first control `security.md` lists for its area. For CODE-1, judge the deployment target against the oldest iOS version the project's instructions or company policy support; when neither names one, report the minimum and ask, without a status of `fail`. Reading a MASTG test page or Apple documentation sends nothing about the project and is allowed, unless the user forbids all outside access; then a claim that needs it becomes a residual gap. The `security.md` areas of a control count toward it too, including controls without an iOS test (AUTH-1, AUTH-3, CODE-1, PRIVACY-2, PRIVACY-4).
+A test's own result uses the same words. Write and count each finding once, under the control it is labeled with: the first control in the table below that lists the MASTG test that found it, or, without a test, the first control `security.md` lists for its area. The test's result counts for every control that lists it, and those controls refer to the finding (`See M<n>.`) instead of repeating it. For CODE-1, judge the deployment target against the oldest iOS version the project's instructions or company policy support; when neither names one, report the minimum and ask, without a status of `fail`. Reading a MASTG test page or Apple documentation sends nothing about the project and is allowed, unless the user forbids all outside access; then a claim that needs it becomes a residual gap. The `security.md` areas of a control count toward it too, including controls without an iOS test (AUTH-1, AUTH-3, CODE-1, PRIVACY-2, PRIVACY-4).
 
 ## Controls
 

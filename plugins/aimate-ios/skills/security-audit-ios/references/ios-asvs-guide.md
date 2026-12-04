@@ -25,7 +25,7 @@ SwiftPM, CocoaPods, and Carthage have no read-only audit command. For each lock 
 When `masvs-mastg.md` allows the advisory lookup (the project's instructions or the user allow it), look up each SwiftPM package in the GitHub Advisory Database, one command per package:
 
 ```bash
-gh api -X GET /advisories -f ecosystem=swift -f affects=github.com/<owner>/<repo>@<version>
+gh api --paginate -X GET /advisories -f per_page=100 -f ecosystem=swift -f affects=github.com/<owner>/<repo>@<version>
 ```
 
 Append the output to the same `deps-<n>.txt` and record the command, the advisory counts per severity, and per advisory the package, installed version, GHSA ID, severity, `published_at`, and fixed version. CocoaPods and Carthage are not ecosystems in that database: record them as not covered. When the lookup is not allowed or `gh` is unavailable, the audit did not run for that lock file and #69 follows `requirements-guide.md`, with "advisory lookup not allowed" or the error in its question.
@@ -34,7 +34,7 @@ Append the output to the same `deps-<n>.txt` and record the command, the advisor
 
 | Items | On iOS |
 | --- | --- |
-| #1, #14 | Applies when the app builds HTML for a web view (`loadHTMLString(` with interpolated data) or renders server text as HTML (`NSAttributedString` with `.documentType: .html`). `Text`, `UILabel.text`, and `AttributedString(markdown:)` show text as text, so they do not make #1 or #14 apply: without HTML building or HTML rendering both items are N/A. |
+| #1, #14 | HTML applies when the app builds HTML for a web view (`loadHTMLString(` with interpolated data) or renders server text as HTML (`NSAttributedString` with `.documentType: .html`). `Text`, `UILabel.text`, and `AttributedString(markdown:)` show text as text, so they do not make #1 or #14 apply. #1 also covers the other outputs `requirements-guide.md` names: XML or SOAP bodies built by string interpolation instead of `XMLDocument` or an encoder, CSV exports, HTML mail bodies (`setMessageBody(_:isHTML: true)`), and header values set from untrusted data. #14 is N/A without HTML building or rendering; #1 is N/A only without all of these. |
 | #2 | URLs built from untrusted data with `URL(string:)` and interpolation instead of `URLComponents` and `URLQueryItem`. `addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)` does not encode `&`, `=`, or `+` in a value. Untrusted URLs opened with `UIApplication.open`, `openURL`, `Link`, `SFSafariViewController`, or `WKWebView.load` need a scheme and host check. #2 covers URLs from deep links, universal links, push payloads, the pasteboard, other apps, or user input. URLs from the app's own backend, CMS, or remote config are server-supplied content: report them in the MASVS supplement under Server-supplied links and content (MASVS-CODE-4), not under #2. |
 | #3 | JavaScript built as text for `evaluateJavaScript(` with interpolated data; JSON built by string concatenation instead of `JSONEncoder`. `callAsyncJavaScript(_:arguments:...)` passes arguments safely. |
 | #4 | Local databases: `NSPredicate(format:` whose format string is built with interpolation, `+`, or `String(format:)`; `sqlite3_exec` or `sqlite3_prepare_v2` with interpolated SQL; FMDB `executeQuery`/`executeUpdate` with interpolated strings; GRDB `execute(sql:)` or `fetchAll(_:sql:)` with interpolated `String` (GRDB's `SQL` literal interpolation binds values); Realm `filter("...\(x)")`. |
