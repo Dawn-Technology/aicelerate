@@ -1,6 +1,6 @@
 ---
 name: check-architecture-drift
-description: Use when the question is whether the written design still matches the running environment: "check for architecture drift", "does docs/architecture still match what runs", "compare production with the C4 diagrams", "what runs that is not in the design", "drift check before go live", "is the deployment diagram still accurate". Compares the design's container and deployment tables with the repo's IaC and redacted runtime exports, both directions, and reports every difference as a ticket candidate with a proposed architecture-gate color. It changes nothing on either side. Not for reviewing code health (use review-architecture), not for checking whether a planned change fits the design (that is the architecture gate, before building), and not for IaC-vs-cloud state drift (use the IaC tool's own plan or drift command).
+description: "Use when the question is whether the written design still matches the running environment: \"check for architecture drift\", \"does docs/architecture still match what runs\", \"compare production with the C4 diagrams\", \"what runs that is not in the design\", \"drift check before go live\", \"is the deployment diagram still accurate\". Compares the design's container and deployment tables with the repo's IaC and redacted runtime exports, both directions, and reports every difference as a ticket candidate with a proposed architecture-gate color. It changes nothing on either side. Not for reviewing code health (use review-architecture), not for checking whether a planned change fits the design (that is the architecture gate, before building), and not for IaC-vs-cloud state drift (use the IaC tool's own plan or drift command)."
 metadata:
   author: "Tim Dinh <tim.dinh@dawn.tech>"
   version: 1.0.0
@@ -67,5 +67,3 @@ End with a short report in the chat (write a file or tracker tickets only when a
 - Decide which side is wrong.
 - Commit runtime exports, or write a secret value anywhere.
 - Judge code health, review a PR, or gate a planned change.
-
-**Trigger phrases:** "check for architecture drift", "does the design still match what runs", "compare the environment with the diagrams", "drift check before go live", "is docs/architecture still accurate"

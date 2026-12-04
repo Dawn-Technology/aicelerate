@@ -1,6 +1,6 @@
 ---
 name: draft-architecture
-description: Use when a project starts on a system that already runs and the architecture documentation has to be written from what exists: "draft the architecture from this repo", "we have no architecture docs for this existing system", "inventory what runs", "reverse-engineer the C4 model from the manifests", "bootstrap docs/architecture for a brownfield project", "document the architecture we inherited". Reads the repo's IaC and deployment configuration plus redacted exports from the running environment and drafts C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR, every element citing its source and the whole draft marked proposed for an architect to curate. Not for designing something new that does not run yet (that is the architect's design work, with write-prd for the product side), and not for judging code health (use review-architecture).
+description: "Use when a project starts on a system that already runs and the architecture documentation has to be written from what exists: \"draft the architecture from this repo\", \"we have no architecture docs for this existing system\", \"inventory what runs\", \"reverse-engineer the C4 model from the manifests\", \"bootstrap docs/architecture for a brownfield project\", \"document the architecture we inherited\". Reads the repo's IaC and deployment configuration plus redacted exports from the running environment and drafts C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR, every element citing its source and the whole draft marked proposed for an architect to curate. Not for designing something new that does not run yet (that is the architect's design work, with write-prd for the product side), and not for judging code health (use review-architecture)."
 metadata:
   author: "Tim Dinh <tim.dinh@dawn.tech>"
   version: 1.0.0
@@ -78,5 +78,3 @@ End with a report in the chat:
 - Commit runtime exports, or write a secret value anywhere.
 - Draw an element without a source, however plausible.
 - Change code, open tickets, or fix what the inventory finds.
-
-**Trigger phrases:** "draft the architecture from this repo", "no architecture docs for this existing system", "inventory what runs", "reverse-engineer the C4 model", "bootstrap docs/architecture", "document the inherited system"

@@ -66,6 +66,16 @@ The architecture gate sees changes that come through pull requests; this skill f
 
 ---
 
+### `init-architecture`
+
+> Set up a new project repo from Dawn's Assured Delivery solution-architecture template: copy, fill placeholders by dictation, wire the agent rules.
+
+Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
+
+**Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
 ### `review-pr`
 
 > Review a GitLab Merge Request or GitHub Pull Request and provide findings, and post structured review comments with issue explanation plus code fixes.
@@ -436,6 +446,7 @@ Document key architectural decisions as ADRs — structured enough for a coding 
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `review-architecture` | aimate | Find where the current design hurts most, from git churn, import checks and design rules, and whether the runtime and frameworks are still supported, before deciding what to change |
+| `init-architecture` | aimate | On a new project, copy the solution-architecture template into the repo and fill it by dictation |
 | `draft-architecture` | aimate | On an existing system, draft `docs/architecture/` from the IaC and redacted runtime exports, every element with a source, for an architect to curate |
 | `check-architecture-drift` | aimate | Compare the design with the environment and turn every difference into a ticket candidate with a proposed gate color |
 | `grilling` | External | Stress-test architectural options before committing |

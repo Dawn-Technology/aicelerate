@@ -34,6 +34,7 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
 | An existing system, no architecture docs | `draft-architecture` |
+| A new repo that needs the architecture template | `init-architecture` |
 
 A "ticket" here is any work description: a Jira/GitHub/GitLab item by its key, or text you paste into the chat. With tracker routing configured, results are written back to the tracker; without it, you get them in the chat.
 

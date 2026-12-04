@@ -2,10 +2,11 @@
 
 ## 4.9.0 (2026-12-04)
 
-Two skills for the solution-architecture part of Assured Delivery, where the design lives in `docs/architecture/` and changes through PRs behind the architecture gate.
+Three skills for the solution-architecture part of Assured Delivery, where the design lives in `docs/architecture/` and changes through PRs behind the architecture gate.
 
 - New skill `draft-architecture`: for a project that starts on a system that already runs, drafts the first `docs/architecture/` from the repo's IaC and redacted runtime exports — C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR. Every element cites its source (a file and line, or the command that showed it); an element without a source becomes an open question instead of a drawn box. The whole draft is proposed, for an architect to curate; secret values from exports never appear in anything it writes, and exports are never committed.
 - New skill `check-architecture-drift`: compares the design's container and deployment tables with the repo's IaC and redacted runtime exports, both directions — what runs but is not drawn, and what is drawn but does not run. Every difference is reported as a ticket candidate with evidence and a proposed architecture-gate color (running undrawn at least orange, newly reachable from outside red); nothing is fixed on the spot and neither side is edited. Meant for the sprint review and the moment before go live, where the gate itself cannot see changes that never came through a PR.
+- New skill `init-architecture`: sets up a new project repo from the Assured Delivery solution-architecture template — copies it in, fills every placeholder from a one-round interview, wires CODEOWNERS and the PR template, and records unanswered placeholders as open questions with owners. It takes dictation and decides nothing; branch protection is reported as a manual admin step. Fills the measured routing gap where greenfield setup requests ranked `draft-architecture` first.
 
 ## 4.8.0 (2026-11-11)
 

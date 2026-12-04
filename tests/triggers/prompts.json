@@ -240,7 +240,21 @@
       ],
       "negative": [
         "give me an architecture review of this codebase, where is it hardest to change",
-        "write a PRD for the new dashboard feature"
+        "write a PRD for the new dashboard feature",
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in"
+      ]
+    },
+    "init-architecture": {
+      "positive": [
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in",
+        "initialize the architecture docs and agent rules for this project",
+        "scaffold the solution architecture template for a new project"
+      ],
+      "negative": [
+        "draft the architecture docs from what already runs in this repo",
+        "we have no architecture documentation for this existing system, inventory it"
       ]
     },
     "check-architecture-drift": {

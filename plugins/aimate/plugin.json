@@ -44,7 +44,10 @@
     "check-architecture-drift",
     "architecture-drift",
     "c4",
-    "brownfield"
+    "brownfield",
+    "init-architecture",
+    "architecture-template",
+    "greenfield"
   ],
   "skills": "./skills/",
   "experimental": {
