@@ -230,6 +230,10 @@
         "address the review comments on my PR",
         "run the tests locally and tell me what fails"
       ]
+    },
+    "ios-standards": {
+      "positive": [],
+      "negative": []
     }
   },
   "collision_allow": [
