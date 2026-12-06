@@ -180,11 +180,11 @@ Analyzes the diff, identifies what changed, and writes a guide a real person can
 
 ### `test-pr-e2e`
 
-> Test a PR or MR like a human QA engineer using Playwright MCP.
+> Test a PR or MR like a human QA engineer using Playwright MCP or playwright-cli.
 
 Analyzes the diff to generate a browser test scenario list (Phase 1), then executes each scenario live in a Playwright-controlled browser with inline step logging, automatic screenshot capture on failure, and a structured inline report. Supports GitHub and GitLab PR/MR URLs and local branches, as well as multi-service features spanning several PRs across different repos (e.g. a microservice architecture where a frontend PR and one or more backend-service PRs must run together) — with a pre-flight reachability check for each service before browser execution starts. Runs against whatever is already running at the `entry_url` you give it — it never checks out a branch or creates a worktree, so the app under test must already be running the PR's code.
 
-Requires Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools). Run `configure-mcp` and select **Playwright** to add it — see [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md) for the pinned version and template.
+Requires either Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools) or `playwright-cli` (`npm install -g @playwright/cli@0.1.22`, the version pinned in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md)). With `playwright-cli` a scenario can also be recorded as a video or a trace, kept for failures. When both are installed the backend follows the project's `aimate:tool-routing` block like the other skills: the request, then the **Live browser automation** row's preferred route and fallback, then the default, the MCP. Name `playwright-cli` in your request (e.g. "QA this PR with playwright-cli") for a single run, or run `configure-mcp`, select **Playwright** and choose **Prefer CLI** to save it in `AGENTS.md`. The block is read from the checkout the skill runs in, never from the PR under test. The skill installs neither backend and asks its questions interactively, so in a pipeline preinstall one backend and supply the answers up front; with neither present it stops at the start and says what to install.
 
 **Trigger phrases:** "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", "test this feature across these PRs/services"
 
