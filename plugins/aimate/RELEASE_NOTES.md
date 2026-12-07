@@ -1,5 +1,11 @@
 # Release notes
 
+## 4.11.0 (2026-12-07)
+
+- New skill `write-test-cases`: turns a ticket, story, bug or use case into Gherkin test scenarios for the feature it changes. It maps the ticket to a feature, searches existing scenarios and preconditions first and shows a coverage table, then only adds what is new and edits what changed, keeping IDs stable. Every scenario carries a priority, a smoke or regression tag and its platforms; anything the ticket leaves open becomes a question for a role instead of an invented step. The project's own test-plan rules and feature files override the defaults.
+- `write-test-cases` always delivers a Tuskr CSV import file with the scenarios. The rules live in `references/tuskr-csv.md`: Type on every row, Gherkin in Description with bold keywords on separate lines, tickets only in the ticket field, smoke and regression values, and multi-value fields one value per line in a quoted cell. Column names and dropdown options come from the project's own Tuskr export.
+- `write-test-cases` keeps personal data out of test cases: test data is synthetic only, and names, email addresses, IDs and locations from a ticket, bug report or production data are replaced with roles or generated values before they reach a scenario, a precondition or the CSV.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

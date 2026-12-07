@@ -178,6 +178,16 @@ Analyzes the diff, identifies what changed, and writes a guide a real person can
 
 ---
 
+### `write-test-cases`
+
+> Turn a ticket into Gherkin test scenarios for the feature it changes, with a Tuskr CSV import file.
+
+Maps the ticket to its feature, searches the existing scenarios and preconditions first, and shows a coverage table before writing: new behavior gets a new scenario with the next free ID, changed behavior is edited in place, covered behavior is left alone. Every scenario gets a stable ID, a priority, a smoke or regression tag and its platforms. Anything the ticket does not decide becomes an open question for a role, never an invented step. The project's own test-plan rules and existing feature files win over the skill's defaults. Test data is synthetic only: personal data from a ticket, a bug report or production never ends up in a scenario or the CSV. A Tuskr CSV always comes with the scenarios, with Gherkin in Description, one value per line for multi-value fields, and the column names and options of the project's own Tuskr export.
+
+**Trigger phrases:** "write test cases for this ticket", "turn this story into Gherkin scenarios", "create BDD scenarios", "make a Tuskr import file"
+
+---
+
 ### `test-pr-e2e`
 
 > Test a PR or MR like a human QA engineer using Playwright MCP or playwright-cli.
@@ -504,6 +514,7 @@ Produce a manual test guide and open the merge request. Local Git handles branch
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `test-pr-guide` | aimate | Step-by-step manual testing guide for a branch or MR |
+| `write-test-cases` | aimate | Gherkin test scenarios from a ticket, without duplicates, plus a Tuskr CSV import file |
 | `write-commit-message` | aimate | Draft the commit message from the staged diff — triggers automatically on every commit |
 | `glab` | Installed and authenticated locally | Open the MR with description and labels after local Git pushes the branch |
 
