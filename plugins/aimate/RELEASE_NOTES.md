@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.11.0 (2026-12-07)
+
+- New skill `security-verify` (beta): a white-box security check of the application running in your local dev environment, the live counterpart to the static `asvs-audit`. It reads the code to find which controls matter (authorization and tenant isolation, session and token lifecycle, input validation, schema allowlisting, concurrency and state invariants, headers, CORS and cookies), writes one QA script that checks them against the running app, and reports confirmed findings with a severity count in the summary. Dev-mode artifacts are separated from findings that carry over to production. State is kept per repository in the git directory, so later runs only re-check what changed. The bundled Python helpers (stdlib only) refuse every host that is not loopback, ignore proxy settings, never follow redirects, and redact tokens and cookies. Destructive checks are allowed because the target is a disposable dev environment. Beta: some model providers' cyber safeguards may still block individual requests; please report which model and step.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

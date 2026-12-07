@@ -36,6 +36,16 @@ Reads the code and configuration in a repository and checks them against all 70 
 
 ---
 
+### `security-verify` (beta)
+
+> Live security check of the application running in your local dev environment.
+
+Complements the static `asvs-audit`. It reads the code to decide which controls matter, then writes and runs one QA script against the running dev app to confirm they hold: authorization and tenant isolation, session and token lifecycle, input validation, schema allowlisting, concurrency and state invariants, headers, CORS and cookies. Findings carry a severity, and dev-mode artifacts are separated from issues that carry over to production. Later runs only re-check what changed, using state kept in the git directory. The helpers only talk to loopback hosts, ignore proxy settings, never follow redirects, and redact tokens and cookies. Destructive checks are allowed because the target is disposable. Beta: some model providers' safeguards may still block individual steps.
+
+**Trigger phrases:** "verify security controls", "check the running dev app for security issues", "live security check on localhost"
+
+---
+
 ### `review-architecture`
 
 > Architecture and design-quality review of an existing codebase, aimed at the places that change most.
@@ -478,6 +488,7 @@ For work tracked as a ticket — Jira, GitHub, or GitLab — `implement-ticket` 
 | `implement-ticket` | aimate | Critique a Jira, GitHub, or GitLab ticket against the code, build it in an isolated worktree, verify it, open the PR/MR, and report deviations from the ticket |
 | Context7 MCP | Recommended MCP | Pull in up-to-date, version-specific library docs to prevent hallucinated APIs |
 | Figma MCP | Project-configured via `configure-mcp` | Reference component specs and design tokens when generating UI code |
+| `security-verify` | aimate | Beta: live check of security controls against the app running in your local dev environment |
 | `glab`, `gh`, or GitHub MCP | Project-configured via `configure-mcp` | Create pull requests for changed code; GitLab always uses `glab` |
 
 ---
