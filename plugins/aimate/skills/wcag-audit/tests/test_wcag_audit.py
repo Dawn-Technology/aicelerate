@@ -213,6 +213,36 @@ class T02_Scan(Base):
         self.assertEqual(inv["counts"]["files_scanned"], 1)
         self.assertEqual(inv["counts"]["skipped_sensitive"], 1)
 
+    def test_drupal_third_party_dirs_only_skipped_for_drupal_or_composer(self):
+        # React app with src/core/ and src/libraries/ must NOT lose those folders.
+        react_dir = os.path.join(self.tmp, "react-app")
+        os.makedirs(os.path.join(react_dir, "src", "core"))
+        os.makedirs(os.path.join(react_dir, "src", "libraries"))
+        open(os.path.join(react_dir, "package.json"), "w").write('{"dependencies":{"react":"19.0.0"}}')
+        open(os.path.join(react_dir, "src", "core", "Button.tsx"), "w").write('<img src="a.png" />')
+        open(os.path.join(react_dir, "src", "libraries", "Icon.tsx"), "w").write('<img src="b.png" alt="ok" />')
+        p, inv = self.scan(react_dir)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(inv["counts"]["files_scanned"], 2)
+        self.assertEqual(inv["counts"]["skipped_third_party_dirs"], [])
+        self.assertIn("src/core/Button.tsx", inv["files"]["markup"])
+
+        # Drupal/Composer app skips core/, contrib/, libraries/, vendor/ and reports them in counts.
+        drupal_dir = os.path.join(self.tmp, "drupal-app")
+        os.makedirs(os.path.join(drupal_dir, "web", "core"))
+        os.makedirs(os.path.join(drupal_dir, "web", "modules", "contrib", "foo"))
+        os.makedirs(os.path.join(drupal_dir, "web", "themes", "custom", "mytheme"))
+        os.makedirs(os.path.join(drupal_dir, "vendor", "pkg"))
+        open(os.path.join(drupal_dir, "composer.json"), "w").write('{"require":{"drupal/core":"^10"}}')
+        open(os.path.join(drupal_dir, "web", "core", "page.html.twig"), "w").write('<img src="a.png">')
+        open(os.path.join(drupal_dir, "web", "modules", "contrib", "foo", "mod.twig"), "w").write('<img src="b.png">')
+        open(os.path.join(drupal_dir, "vendor", "pkg", "v.php"), "w").write('<img src="c.png">')
+        open(os.path.join(drupal_dir, "web", "themes", "custom", "mytheme", "page.html.twig"), "w").write('<html lang="en"><title>t</title></html>')
+        p, inv = self.scan(drupal_dir)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(inv["counts"]["files_scanned"], 1)
+        self.assertEqual(inv["counts"]["skipped_third_party_dirs"], ["vendor", "web/core", "web/modules/contrib"])
+
     def test_max_files_bound(self):
         d = os.path.join(self.tmp, "many")
         os.makedirs(d)

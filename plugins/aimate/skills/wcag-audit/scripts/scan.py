@@ -22,8 +22,10 @@ EXCLUDED_DIRS = {
     "__tests__", "__mocks__", "test", "tests", "spec", "e2e", "cypress", "fixtures",
     "cache", "tmp", "var", "bower_components",
 }
-# Third-party or generated trees identified by path (Composer vendor, Drupal core/contrib/libraries, CMS files).
-THIRD_PARTY_PATH = re.compile(r"(^|/)(vendor|core|contrib|libraries|sites/[^/]+/files)(/|$)|(^|/)files/(cache|php|css|js|styles)(/|$)")
+# Third-party trees always skipped (e.g. Composer/Go vendor).
+THIRD_PARTY_PATH = re.compile(r"(^|/)vendor(/|$)")
+# Drupal/Composer-specific third-party and generated trees — only applied when a Drupal/Composer stack is detected.
+DRUPAL_THIRD_PARTY_PATH = re.compile(r"(^|/)(core|contrib|libraries|sites/[^/]+/files)(/|$)|(^|/)files/(cache|php|css|js|styles)(/|$)")
 SENSITIVE = re.compile(r"(^\.env(\..*)?$|^secrets\.json$|^credentials\.json$|\.(pem|key|pub|p12|pfx)$)", re.I)
 SKIP_NAME = re.compile(r"(\.min\.(js|css)$|\.bundle\.js$|\.map$|\.(test|spec|stories|story)\.[a-z]+$|"
                        r"^(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer\.lock)$)", re.I)
@@ -198,6 +200,15 @@ def manifests(root, name):
     return [p for p in found if os.path.isfile(p)][:3]
 
 
+def is_drupal_or_composer(root):
+    if manifests(root, "composer.json"):
+        return True
+    return any(
+        os.path.isfile(os.path.join(root, rel))
+        for rel in ("core/lib/Drupal.php", "web/core/lib/Drupal.php", "docroot/core/lib/Drupal.php")
+    )
+
+
 def detect_stack(root, exts):
     stack = []
     for pkg in manifests(root, "package.json"):
@@ -255,13 +266,19 @@ def main():
 
     files = {"markup": [], "script": [], "style": []}
     exts, skipped_sensitive, skipped_large, truncated = {}, 0, 0, False
+    drupal_or_composer = is_drupal_or_composer(root)
+    skipped_third_party_dirs = []
     features = {k: {"count": 0, "files": [], "governs": v[1]} for k, v in active_features.items()}
     feat_re = {k: re.compile(v[0], re.I) for k, v in active_features.items()}
     leads, seen, markup_texts = [], 0, []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in EXCLUDED_DIRS and not d.startswith("."))
-        rel_dir = os.path.relpath(dirpath, root)
-        if THIRD_PARTY_PATH.search(rel_dir):
+        rel_dir = os.path.relpath(dirpath, root).replace(os.sep, "/")
+        if rel_dir != "." and (
+            THIRD_PARTY_PATH.search(rel_dir)
+            or (drupal_or_composer and DRUPAL_THIRD_PARTY_PATH.search(rel_dir))
+        ):
+            skipped_third_party_dirs.append(rel_dir)
             dirnames[:] = []
             continue
         for fn in sorted(filenames):
@@ -319,7 +336,8 @@ def main():
         "git": git_meta(root),
         "stack": detect_stack(root, exts),
         "counts": {"files_scanned": seen, "by_extension": exts, "skipped_sensitive": skipped_sensitive,
-                   "skipped_over_1MB": skipped_large, "truncated_at_max_files": truncated},
+                   "skipped_over_1MB": skipped_large, "skipped_third_party_dirs": skipped_third_party_dirs,
+                   "truncated_at_max_files": truncated},
         "files": files,
         "features": features,
         "lead_groups": lead_groups,
