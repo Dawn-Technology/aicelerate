@@ -2,7 +2,7 @@
 
 ## 4.11.0 (2026-12-07)
 
-- New skill `wcag-audit`: static source-code accessibility audit supporting **WCAG 2.1 Level AA** by default (50 criteria) and **WCAG 2.2 Level AA** on request (`--standard 2.2`, 55 criteria). Combines a deterministic source inventory scanner (`scripts/scan.py`), dual small-model evaluators returning JSON inline, coordinator arbitration and verification, and a deterministic report builder/validator (`scripts/report.py`) that enforces static-analyzability gates, verifies file:line citations, and outputs a compliance-style report without claiming certified conformance.
+- New skill `wcag-audit`: static source-code web accessibility audit supporting **WCAG 2.1 Level AA** by default (50 criteria) and **WCAG 2.2 Level AA** on request (`--standard 2.2`, 55 criteria). Combines a deterministic source inventory scanner (`scripts/scan.py`), dual-model evaluators returning JSON inline, coordinator arbitration and verification, and a deterministic report builder/validator (`scripts/report.py`) that enforces static-analyzability gates, verifies file:line citations, and outputs a compliance-style report without claiming certified conformance.
 
 ## 4.10.0 (2026-12-05)
 
