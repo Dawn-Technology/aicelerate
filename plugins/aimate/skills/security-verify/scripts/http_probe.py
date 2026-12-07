@@ -144,7 +144,7 @@ def load_header_file(path):
     return parse_header_lines(Path(path).read_text(encoding="utf-8").splitlines())
 
 
-def send_request(base_url, method, path, headers=None, body=None, timeout=10.0, preview_bytes=512):
+def _send_request_raw(base_url, method, path, headers=None, body=None, timeout=10.0, preview_bytes=512):
     validate_local_url(base_url)
     target = urllib.parse.urljoin(base_url.rstrip("/") + "/", path.lstrip("/"))
     validate_local_url(target)
@@ -182,7 +182,7 @@ def send_request(base_url, method, path, headers=None, body=None, timeout=10.0, 
     preview = redact_text(raw_body[:preview_bytes].decode("utf-8", errors="replace"))
     body_hash = hashlib.sha256(raw_body).hexdigest()[:16] if status is not None else None
 
-    return {
+    resp_dict = {
         "method": method.upper(),
         "path": path,
         "status": status,
@@ -195,6 +195,14 @@ def send_request(base_url, method, path, headers=None, body=None, timeout=10.0, 
         "body_preview": preview,
         "error": error,
     }
+    return resp_dict, raw_body
+
+
+def send_request(base_url, method, path, headers=None, body=None, timeout=10.0, preview_bytes=512):
+    resp, _ = _send_request_raw(
+        base_url, method, path, headers=headers, body=body, timeout=timeout, preview_bytes=preview_bytes
+    )
+    return resp
 
 
 def send_json(base_url, method, path, payload=None, headers=None, timeout=10.0):
@@ -203,9 +211,11 @@ def send_json(base_url, method, path, payload=None, headers=None, timeout=10.0):
     if payload is not None:
         body = json.dumps(payload)
         req_headers.setdefault("Content-Type", "application/json")
-    resp = send_request(base_url, method, path, headers=req_headers, body=body, timeout=timeout, preview_bytes=4096)
+    resp, raw_body = _send_request_raw(
+        base_url, method, path, headers=req_headers, body=body, timeout=timeout, preview_bytes=4096
+    )
     try:
-        resp["json"] = json.loads(resp["body_preview"]) if resp["body_preview"] else None
+        resp["json"] = json.loads(raw_body.decode("utf-8", errors="replace")) if raw_body else None
     except ValueError:
         resp["json"] = None
     return resp

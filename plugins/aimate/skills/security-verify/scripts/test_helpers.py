@@ -44,6 +44,15 @@ class _TestAppHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(b'{"openapi":"3.0.0"}')
+        elif self.path == "/api/large-json":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            payload = {
+                "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLWEifQ.sig987654",
+                "items": [{"id": i, "pad": "x" * 60} for i in range(100)],
+            }
+            self.wfile.write(json.dumps(payload).encode("utf-8"))
         elif self.path == "/redirect-out":
             self.send_response(302)
             self.send_header("Location", "https://example.com/steal")
@@ -156,6 +165,19 @@ class HttpAndBurstProbeTests(unittest.TestCase):
         res = http_probe.send_json(self.base_url, "GET", "/openapi.json")
         self.assertEqual(res["status"], 200)
         self.assertEqual(res["json"], {"openapi": "3.0.0"})
+
+    def test_send_json_parses_large_and_unredacted_body(self):
+        res = http_probe.send_json(self.base_url, "GET", "/api/large-json")
+        self.assertEqual(res["status"], 200)
+        self.assertGreater(res["content_length"], 4096)
+        self.assertIsInstance(res["json"], dict)
+        self.assertEqual(len(res["json"]["items"]), 100)
+        self.assertEqual(
+            res["json"]["token"],
+            "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyLWEifQ.sig987654",
+        )
+        self.assertIn("<REDACTED_JWT>", res["body_preview"])
+        self.assertNotIn("sig987654", res["body_preview"])
 
     def test_burst_probe_detects_race_condition(self):
         _TestAppHandler.redeemed_count = 0
