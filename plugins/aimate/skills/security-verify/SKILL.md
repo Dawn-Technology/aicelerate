@@ -49,7 +49,7 @@ Before sending any active request:
    - Verify the target is reachable via `python3 "<skill dir>/scripts/http_probe.py" request --base-url "<url>" --method GET --path "/"`. If unreachable, stop and tell the user to start the local dev server first.
 2. **Collect test identities (for AuthN/AuthZ verification).**
    - Ask the user (or check dev seed scripts/docs) for test accounts—ideally **two non-admin accounts** (`user_a`, `user_b`) and optionally an `admin` account, plus how to authenticate (login endpoint or dev tokens).
-   - Store session tokens/cookies **only** in a private temp folder outside the repo (`mktemp -d "${TMPDIR:-/tmp}/security-verify-XXXXXX"` with mode `0700`, or `<session-folder>/files/security-verify-<project>`). Never save credentials inside the repository.
+   - Create a private working folder outside the repo (`<working-dir>`): `mktemp -d "${TMPDIR:-/tmp}/security-verify-XXXXXX"` with mode `0700`, or `<session-folder>/files/security-verify-<project>` if `/tmp` is unavailable. Store auth tokens/cookies, the generated `verify_controls.py` script, and intermediate JSON files **only** in `<working-dir>`—never inside the repository.
 3. **Check incremental state.**
    - Run `python3 "<skill dir>/scripts/state.py" diff "<repo>"`.
    - Unless the user passed `--full`, use incremental mode when prior state exists:
@@ -132,6 +132,6 @@ Instead of sending interactive requests turn-by-turn, generate **one self-contai
    ```
    python3 "<skill dir>/scripts/state.py" save "<repo>" --input "<working-dir>/state-update.json"
    ```
-5. **Delete the private working folder** (which held auth headers/tokens and intermediate specs).
+5. **Delete `<working-dir>`** (which held auth headers/tokens, `verify_controls.py`, and intermediate JSON files).
 6. **Summarize to the user** using explicit non-zero severity counts first—for example:
    `1 High finding (0 Critical, 0 Medium, 0 Low)` (or `0 confirmed findings` if none), plus: report path, run mode (`full` or `incremental`), total checks run, dev-mode artifacts filtered, and top finding titles.
