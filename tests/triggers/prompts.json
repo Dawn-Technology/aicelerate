@@ -240,6 +240,44 @@
         "address the review comments on my PR",
         "run the tests locally and tell me what fails"
       ]
+    },
+    "draft-architecture": {
+      "positive": [
+        "draft the architecture docs from what already runs in this repo",
+        "we have no architecture documentation for this existing system, inventory it",
+        "reverse-engineer the C4 model from the kubernetes manifests",
+        "bootstrap docs/architecture for this brownfield project"
+      ],
+      "negative": [
+        "give me an architecture review of this codebase, where is it hardest to change",
+        "write a PRD for the new dashboard feature",
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in"
+      ]
+    },
+    "init-architecture": {
+      "positive": [
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in",
+        "initialize the architecture docs and agent rules for this project",
+        "scaffold the solution architecture template for a new project"
+      ],
+      "negative": [
+        "draft the architecture docs from what already runs in this repo",
+        "we have no architecture documentation for this existing system, inventory it"
+      ]
+    },
+    "check-architecture-drift": {
+      "positive": [
+        "check for architecture drift between the design and what runs",
+        "does docs/architecture still match the deployed environment?",
+        "compare production with the C4 diagrams before go live",
+        "what runs in acceptance that is not in the design?"
+      ],
+      "negative": [
+        "give me an architecture review of this codebase, where is it hardest to change",
+        "review this PR and post findings"
+      ]
     }
   },
   "collision_allow": [

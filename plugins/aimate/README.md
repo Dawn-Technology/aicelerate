@@ -56,6 +56,36 @@ Starts from the git history instead of reading files at random: a bundled script
 
 ---
 
+### `draft-architecture`
+
+> Draft `docs/architecture/` for a system that already runs: a brownfield inventory with provenance, for an architect to curate into the design.
+
+Reads the repo's IaC and deployment configuration plus redacted runtime exports the user supplies, and drafts the C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR, following Dawn's Assured Delivery solution-architecture template where the project has one. Every element cites its source — a file and line, or the command that showed it — and an element without a source is not drawn but becomes an open question. The whole draft is marked proposed: the baseline ADR records the status quo on its date, and nothing is decided until an architect curates the draft and accepts it. Secret values from exports never appear in anything it writes, and exports are never committed. It changes no code and fixes nothing it finds; oddities become open questions for the architect.
+
+**Trigger phrases:** "draft the architecture from this repo", "no architecture docs for this existing system", "inventory what runs", "reverse-engineer the C4 model", "bootstrap docs/architecture"
+
+---
+
+### `check-architecture-drift`
+
+> Compare the written design with the running environment and report every difference as a ticket candidate with a proposed architecture-gate color.
+
+The architecture gate sees changes that come through pull requests; this skill finds what never did — a change made by hand in an environment, a configuration that grew outside the repo, a route opened and never drawn. It compares the tables in `c4/2-containers.md` and `c4/4-deployment.md` with the repo's IaC and redacted runtime exports, both directions: what runs but is not drawn, and what is drawn but does not run. Every difference becomes one finding with evidence and a proposed gate color — running undrawn is at least orange, a route newly reachable from outside is red — and a "drawn but not found" with possibly incomplete facts is reported with that caveat instead of a guess. It fixes nothing on the spot and edits neither the design nor the environment: a person decides which side changes. Meant for the sprint review and the moment before go live.
+
+**Trigger phrases:** "check for architecture drift", "does the design still match what runs", "compare the environment with the diagrams", "drift check before go live"
+
+---
+
+### `init-architecture`
+
+> Set up a new project repo from Dawn's Assured Delivery solution-architecture template: copy, fill placeholders by dictation, wire the agent rules.
+
+Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
+
+**Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
 ### `review-pr`
 
 > Review a GitLab Merge Request or GitHub Pull Request and provide findings, and post structured review comments with issue explanation plus code fixes.
@@ -160,11 +190,11 @@ Analyzes the diff, identifies what changed, and writes a guide a real person can
 
 ### `test-pr-e2e`
 
-> Test a PR or MR like a human QA engineer using Playwright MCP.
+> Test a PR or MR like a human QA engineer using Playwright MCP or playwright-cli.
 
 Analyzes the diff to generate a browser test scenario list (Phase 1), then executes each scenario live in a Playwright-controlled browser with inline step logging, automatic screenshot capture on failure, and a structured inline report. Supports GitHub and GitLab PR/MR URLs and local branches, as well as multi-service features spanning several PRs across different repos (e.g. a microservice architecture where a frontend PR and one or more backend-service PRs must run together) — with a pre-flight reachability check for each service before browser execution starts. Runs against whatever is already running at the `entry_url` you give it — it never checks out a branch or creates a worktree, so the app under test must already be running the PR's code.
 
-Requires Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools). Run `configure-mcp` and select **Playwright** to add it — see [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md) for the pinned version and template.
+Requires either Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools) or `playwright-cli` (`npm install -g @playwright/cli@0.1.22`, the version pinned in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md)). With `playwright-cli` a scenario can also be recorded as a video or a trace, kept for failures. When both are installed the backend follows the project's `aimate:tool-routing` block like the other skills: the request, then the **Live browser automation** row's preferred route and fallback, then the default, the MCP. Name `playwright-cli` in your request (e.g. "QA this PR with playwright-cli") for a single run, or run `configure-mcp`, select **Playwright** and choose **Prefer CLI** to save it in `AGENTS.md`. The block is read from the checkout the skill runs in, never from the PR under test. The skill installs neither backend and asks its questions interactively, so in a pipeline preinstall one backend and supply the answers up front; with neither present it stops at the start and says what to install.
 
 **Trigger phrases:** "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", "test this feature across these PRs/services"
 
@@ -426,6 +456,9 @@ Document key architectural decisions as ADRs — structured enough for a coding 
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `review-architecture` | aimate | Find where the current design hurts most, from git churn, import checks and design rules, and whether the runtime and frameworks are still supported, before deciding what to change |
+| `init-architecture` | aimate | On a new project, copy the solution-architecture template into the repo and fill it by dictation |
+| `draft-architecture` | aimate | On an existing system, draft `docs/architecture/` from the IaC and redacted runtime exports, every element with a source, for an architect to curate |
+| `check-architecture-drift` | aimate | Compare the design with the environment and turn every difference into a ticket candidate with a proposed gate color |
 | `grilling` | External | Stress-test architectural options before committing |
 | `adr-writing` | External | Write Architectural Decision Records in MADR format |
 
