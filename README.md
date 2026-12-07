@@ -77,6 +77,7 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 - `check-architecture-drift` — what runs that the design does not show, and the other way around, as ticket candidates
 - `test-pr-e2e` — browser-test a PR with Playwright, like a QA engineer would
 - `test-pr-guide` — a manual test guide for a PR, for a human tester
+- `write-test-cases` — Gherkin test scenarios from a ticket, plus a Tuskr CSV import file
 - `review-local` — findings on local changes before you commit
 
 wcag-audit (accessibility) is in development.
