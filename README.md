@@ -33,6 +33,7 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A tiny change | `implement-ticket` |
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
+| A large PR or MR you need to understand and challenge on fit (WIP) | `understand-pr` |
 | An existing system, no architecture docs | `draft-architecture` |
 | A new repo that needs the architecture template | `init-architecture` |
 | Doubt whether the design still matches what runs | `check-architecture-drift` |
@@ -66,6 +67,7 @@ The loop itself is two steps: `prepare-ticket` makes the ticket buildable, `impl
 implement-ticket reviews its own work before the PR opens. These run on the open PR or MR, as often as needed:
 
 - `review-pr` — a second look, findings as inline comments
+- `understand-pr` *(WIP)* — plain-English design and system-fit walkthrough for large single- or multi-repo PRs/MRs, without reading diffs line by line
 - `resolve-pr-feedback` — turns review threads (from a colleague or an agent) into pushed fixes and per-thread replies
 - `review-and-resolve-pr` — both in one autonomous pass
 - `fix-ci` — watches the PR's CI and, when it is red, pushes small fixes that never change behavior, until it is green; first brings the branch up to date with its target, resolving mechanical conflicts
