@@ -115,7 +115,9 @@ class T01_Checklist(unittest.TestCase):
         fm = text.split("---")[1]
         self.assertRegex(fm, r"\nname: wcag-audit\n")
         self.assertIn("[FRONTIER REASONING MODEL REQUIRED]", fm)
-        self.assertNotRegex(text, r"Opus 4\.6|GPT-5\.5")
+        self.assertNotRegex(text, r"Opus 4\.6|GPT-5\.5|Gemini 4 Hydrogen|GPT-6 Luna|Gemini 3\.8 Flash|Claude Haiku")
+        self.assertRegex(fm, r"\n  version: 1\.0\.0\n")
+        self.assertIn("web", fm.lower())
         self.assertRegex(fm, r'wcag-version: "2\.1\.0 \(default\), 2\.2\.0"')
         self.assertIn("argument-hint:", fm)
         for link in re.findall(r"\]\(\./([^)]+)\)", text):

@@ -1,9 +1,9 @@
 ---
 name: wcag-audit
-description: "[FRONTIER REASONING MODEL REQUIRED] WCAG 2.1 Level AA (default) or WCAG 2.2 Level AA accessibility audit with deterministic, evidence-based findings. Use this when asked for an accessibility audit, a11y audit, WCAG audit, or accessibility compliance review."
+description: "[FRONTIER REASONING MODEL REQUIRED] Web accessibility audit against WCAG 2.1 Level AA (default) or WCAG 2.2 Level AA with deterministic, evidence-based findings from web source code. Use this when asked for a web accessibility audit, accessibility audit, a11y audit, WCAG audit, WCAG check, or web accessibility compliance review."
 metadata:
   author: "Piotr Ramotowski <piotr.ramotowski@dawn.tech>"
-  version: 4.2.0
+  version: 1.0.0
   wcag-version: "2.1.0 (default), 2.2.0"
 argument-hint: "Use a frontier reasoning model, then provide the target repository path, optional scope, and optional standard (2.1 default, or 2.2)"
 ---
@@ -16,7 +16,7 @@ Deterministic parts (file inventory, applicability signals, candidate leads, ver
 
 ## Pre-flight model check
 
-This check applies only to the coordinator, the agent that loaded this skill. Evaluator subagents skip it: they are intentionally small models.
+This check applies only to the coordinator, the agent that loaded this skill. Evaluator subagents skip it.
 
 Run on the most capable reasoning model available (a current Claude Opus/Sonnet, GPT, or Gemini Pro class model). If your runtime identifies you as a small or fast tier model ("mini", "flash", "haiku", "nano" or similar), STOP and reply only: "⚠️ **Model Mismatch:** This WCAG audit needs a frontier reasoning model. Switch models and try again." Run no tools. If the runtime does not expose your model ID, proceed and record `coordinator_model: "unknown (not exposed by runtime)"` in `final.json` and note this in the final reply.
 
@@ -82,18 +82,7 @@ Read `inventory.json`: stack, file counts, `features` (applicability), and `lead
 
 ### Phase 2 — Dual evaluation (exactly 2 subagent calls, in parallel)
 
-Call two subagents with distinct, explicit `model` values. Use small/fast models (mini, flash, haiku class), preferably from different vendors: they do the bulk reading, and the coordinator re-checks every consequential verdict in Phase 3. Never omit `model` and never reuse one. Record the exact model IDs used. If only one model is available, stop and ask the user. Continue in single-model mode only with explicit authorization, and record `single_model_authorized: true`.
-
-**Recommended pair:** `Gemini 4 Hydrogen` + `GPT-6 Luna`. Earlier benchmark on a 655-file Drupal repo (2026-10-09, WCAG 2.2), counting matches with the coordinator's final verdicts:
-
-| Model | Matched |
-|---|---|
-| Gemini 3.8 Flash | 50–54/55 |
-| GPT-6 Luna | 45/55 |
-| Claude Haiku 5.5 | 41/55 |
-| Claude Haiku 4.5 | 26/55 |
-
-Claude Haiku 4.5 is not recommended (it returned PASS on rendering-only criteria). Claude Haiku 5.5 is an acceptable fallback when a preferred model is unavailable, though it tends to hedge more on NEEDS_REVIEW and assert FAILs without settling exceptions, so Phase 3 coordinator verification remains essential. If a recommended model is unavailable, use the closest small model from the same vendor and record it.
+Call two subagents in parallel with distinct, explicit `model` values — a second evaluator on the same model tends to repeat the first one's mistakes. Pick the two most capable distinct models from the list this host currently lets you assign to a subagent; when unsure which is more capable, take them in the order the host lists them. Do not rely on model names remembered from earlier runs; models get retired. Never omit `model` and never reuse one. Record the exact model IDs used. If only one model is available, stop and ask the user. Continue in single-model mode only with explicit authorization, and record `single_model_authorized: true`.
 
 Give both evaluators the same prompt:
 
