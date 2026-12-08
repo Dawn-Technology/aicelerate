@@ -212,7 +212,9 @@ Works on Jira work items, GitHub Issues, GitLab Issues, and pasted tickets. The 
 
 Reads the description and every comment through `fetch-ticket`, checks material claims against evidence, and follows questions until outcome decisions are settled or blocked. A final handoff challenge checks whether two developers could satisfy the wording but deliver materially different results. Internal implementation choices remain the developer's; assumptions cannot decide acceptance outcomes.
 
-The twelve-criterion rubric returns `ready`, `ready-with-assumptions`, or `not-ready`, with one next action and owner. The verdict concerns the proposed specification until it is saved and re-read. The ticket holds the specification by default; an explicit project convention may instead make a pinned, accessible repository spec authoritative.
+The description opens with **What you'll get**: one plain-language checkbox per requirement, at most six, that the client signs off before work starts and ticks off at acceptance.
+
+The thirteen-criterion rubric returns `ready`, `ready-with-assumptions`, or `not-ready`, with one next action and owner. The verdict concerns the proposed specification until it is saved and re-read. The ticket holds the specification by default; an explicit project convention may instead make a pinned, accessible repository spec authoritative.
 
 Every tracker write needs approval naming it. Description-only approval changes no title and posts no comments; overwriting also requires verified edit history or an approved preservation comment. The skill creates no repository files and never transitions, assigns, closes, or re-labels the ticket.
 

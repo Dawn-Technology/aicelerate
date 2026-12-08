@@ -6,9 +6,9 @@ Authoritative template, rules, and examples for rewriting ticket descriptions in
 
 ## Description Rules
 
-1. **Write for the reviewer first, then the implementer.** Above the horizontal rule are Why, Goal, What changes, Out of scope, unresolved gaps on a not-ready ticket, Decisions and assumptions to check, and Definition of done. Optional repository landmarks and References go below it. Necessary behaviour and constraints belong in the reviewer-facing contract, not hidden in technical notes.
+1. **Write for the client first, the reviewer next, then the implementer.** The description opens with What you'll get, the client's checklist under [Client Summary Rules](#client-summary-rules). Above the horizontal rule are What you'll get, Why, Goal, What changes, Out of scope, unresolved gaps on a not-ready ticket, Decisions and assumptions to check, and Definition of done. Optional repository landmarks and References go below it. Necessary behaviour and constraints belong in the reviewer-facing contract, not hidden in technical notes.
 2. **Keep the overview brief, not the contract incomplete.** Why and Goal should scan on one screen; there is no word limit for required behaviour, acceptance criteria, boundaries, or completion checks. Remove repetition and unnecessary evidence before shortening requirements. Split by independently deliverable outcomes or a necessary discovery step, never by screen length or technical surface count.
-3. **Intent first, always.** The description opens with the why. An implementer who knows the goal recovers from the ambiguity the instructions did not anticipate; one who only has steps cannot. Only the one-line not-ready banner goes above it: no context block, question list, or metadata header.
+3. **Intent first, always.** After the client's checklist, the description continues with the why. An implementer who knows the goal recovers from the ambiguity the instructions did not anticipate; one who only has steps cannot. Only the one-line not-ready banner and What you'll get go above Why: no context block, question list, or metadata header.
 4. **Follow the skill voice above the rule.** Keep technical identifiers out of Why, Goal, What changes, Out of scope, and the bold line of each decision, so the person who owns the outcome can read and confirm them without opening the code. A criterion names a technical detail only when the outcome itself is technical, such as an API response or an exit code. Definition of done may name commands and paths, because it is a checklist for whoever does the work.
 5. **Separate the problem from the result.** Why states the supported problem and its consequence, with a brief source. A human-stated reason is valid without a numerical measurement; never invent costs, impact, or proof. Goal states the observable end state and ends with **How to check:** one outside observation that demonstrates it. Repeating the task in either leaves the implementer with steps and no way to judge a trade-off.
 6. **Give behaviour one list: requirements, each with its acceptance criteria under it.** Use short numbered headings and testable criteria, in Given/When/Then where useful, covering the primary flow, known material edge cases, and failures. Every criterion belongs to one requirement. In explicit repository-spec mode, each heading instead points to its exact criteria section under [Spec Files vs. Tickets](#spec-files-vs-tickets). Do not maintain competing lists of the same behaviour.
@@ -24,6 +24,24 @@ Authoritative template, rules, and examples for rewriting ticket descriptions in
 16. **Add one concrete example when behaviour is format-sensitive**, under the requirement it belongs to. A payload, an error string, or a rendered value settles in one line what a paragraph of description leaves open to interpretation.
 17. **Define validation outcomes, not a frozen test plan.** Definition of done names the behaviour to demonstrate, required regression checks, documentation obligations, and migration or rollout conditions where relevant. The implementer selects appropriate coverage and discovers current commands from the repository. A missing runner command is not a readiness gap; do not prohibit E2E coverage merely because the original ticket did not request it.
 18. **Preserve valid obligations, not superseded instructions.** Map original requirements and constraints to the active contract. Record accepted corrections and superseded wording in the report and preserved history; do not append contradictions verbatim. Obtain agreement before dropping an obligation or changing scope, and leave disputed material obligations open.
+
+---
+
+## Client Summary Rules
+
+What you'll get is the part of the ticket the client reads, signs off before work starts, and ticks off at acceptance. It is a plain-language view of the contract below it, never a second contract.
+
+- **Write one checkbox per requirement, at most six**, each one line, each starting with what the client can do, see, or no longer suffers. Use the client's own words: no code names, no engineering terms, no Given/When/Then.
+- **Map checkbox N to requirement N under What changes,** so a reviewer can trace each one. A requirement the client would never notice, such as a preserved internal contract, still gets a checkbox, phrased as what stays the same for them.
+- **Add nothing the requirements do not say.** A checkbox may be broader than its criteria in wording, never in promise. If writing a checkbox reveals an outcome the criteria do not cover, the contract has a gap: return to Decide, not to the summary.
+- **Make each checkbox checkable by the client without help:** something they could try or look at in the product. "Reports load faster" is not checkable; "The monthly report opens in under 5 seconds" is.
+- **Follow with two lines:** **Not included** — the adjacent work the client is most likely to assume is in, taken from Out of scope; **Still to decide** — the open gaps' questions in a few words each, with who answers, or "nothing".
+- **Keep it under about 80 words.** If it needs more than six checkboxes, the ticket probably holds more than one outcome; consider a split.
+- On a `not-ready` ticket, a checkbox whose requirement waits on an open gap ends with "(waits on decision N)" rather than guessing the outcome.
+
+> ❌ `- [ ] PayoutCalculator filters order_lines with status REFUNDED` — code names; the client cannot check it.
+> ❌ `- [ ] Payouts are correct` — not checkable; says nothing about what changes.
+> ✅ `- [ ] An order refunded before the payout run is no longer in that payout's total`
 
 ---
 
@@ -78,6 +96,15 @@ Omit **Decisions and assumptions to check** when it adds nothing beyond the sour
 
 ```markdown
 > ⚠️ **Not ready for development** — [N] unresolved gaps remain, under Open gaps below.
+
+## What you'll get
+
+- [ ] [1. What the client can do, see, or no longer suffers — one line, checkable in the product]
+- [ ] [2. Next outcome, matching requirement 2]
+- [ ] [3. Outcome that waits on an open gap] (waits on decision 1)
+
+**Not included:** [the adjacent work the client is most likely to assume is in].
+**Still to decide:** [open question in a few words — who answers], or "nothing".
 
 ## Why
 
@@ -178,6 +205,13 @@ The finance owner confirms that payouts must exclude full refunds and subtract o
 
 > **Stop refunded orders inflating the merchant payout**
 >
+> **What you'll get**
+>
+> - [ ] An order refunded before the payout run is no longer in that payout's total, and a partly refunded order counts only the amount the merchant kept.
+>
+> **Not included:** changes to how refunds are made, or to payouts already sent.
+> **Still to decide:** nothing.
+>
 > **Why** — Refunded amounts currently remain in payout totals, so the totals include money the merchant did not keep. Finance wants payouts to exclude those amounts; the current calculation confirms the problem.
 >
 > **Goal** — Payouts count only the amount retained after refunds.
@@ -193,12 +227,13 @@ The finance owner confirms that payouts must exclude full refunds and subtract o
 >
 > **Out of scope** — The refund flow and payouts already sent, as agreed by the finance owner. This change affects future payout calculations only.
 
-Five things changed:
+Six things changed:
 
-1. The title names what somebody sees rather than the class that changes.
-2. The why states the supported problem and consequence, not the task restated or invented impact.
-3. The goal is something a finance person could check without reading code, and says how.
-4. What will be built is a short heading a reviewer can approve, with the criteria the implementer tests against under it.
-5. Out of scope names the adjacent work a reader would otherwise assume was included.
+1. The client can sign off the one checkbox at the top without reading further, and tick it at acceptance.
+2. The title names what somebody sees rather than the class that changes.
+3. The why states the supported problem and consequence, not the task restated or invented impact.
+4. The goal is something a finance person could check without reading code, and says how.
+5. What will be built is a short heading a reviewer can approve, with the criteria the implementer tests against under it.
+6. Out of scope names the adjacent work a reader would otherwise assume was included.
 
 The implementation hint remains in the preserved original, not as an obligation to use a particular filter or file. A useful code landmark may appear in optional Implementation notes. Verification belongs in Definition of done. The full ticket records the finance owner's decision, date, and source; partial refunds are not an assumption. If that decision had not been supplied, the ticket would retain a blocking question instead.

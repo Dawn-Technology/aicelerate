@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+- `prepare-ticket` opens every rewritten description with **What you'll get**, a client checklist with one plain-language checkbox per requirement, at most six, followed by one line on what is not included and one on what is still to decide. Clients found the full brief too wordy to check against their needs; the checklist is the part they read, sign off, and tick off at acceptance, while the detailed contract below it stays for the developer. Each checkbox maps to exactly one requirement and promises nothing its criteria do not, so a build that passes the criteria lets the client tick every box. The handoff challenge checks that mapping, the terminal report prints the checklist in full, and the rubric gains a thirteenth criterion, **Client summary**.
+- The `prepare-ticket` evals test the checklist: a new case checks that it mirrors a ready contract one checkbox per requirement without code names or extra promises, another that a wish in the ticket with no requirement behind it (faster order history) becomes a scope question rather than a checkbox, and two existing cases now check that an undecided outcome shows as waiting and that the six-checkbox limit never drops a requirement.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.
