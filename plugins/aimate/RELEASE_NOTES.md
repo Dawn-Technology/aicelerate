@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.11.0 (2026-12-07)
+
+- New WIP skill `understand-pr`: interactive, plain-English design and fit walkthrough for large single-repo or linked multi-repo PRs/MRs (GitHub or GitLab). Separates human comprehension from line-by-line code review (`review-pr`): explains what was built with zero code jargon, elicits unwritten project/client rules and the review bar up front, walks through architectural and operational tensions one at a time while verifying claims against code behind the scenes, and attaches verified `path:line` citations only when drafting or posting PR/MR comments on request. Research foundations and roadmap live in `docs/research/decision-layer-review.md`.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

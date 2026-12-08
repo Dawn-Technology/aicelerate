@@ -86,6 +86,16 @@ Checks requested behavior, correctness, security, and concrete maintenance costs
 
 ---
 
+### `understand-pr` *(WIP)*
+
+> Interactive plain-English walkthrough of one or more linked PRs/MRs to understand what was built, why responsibilities landed where they did, and whether the design fits the system and client — without reading the diff line by line.
+
+Complements `review-pr`: while `review-pr` checks code correctness, bugs, and security, `understand-pr` builds human comprehension on large AI-assisted or multi-repo changes. It reads diffs, commits, lockfiles, and existing repo docs silently behind the scenes, presents the big picture with zero code references, elicits your unwritten project/client rules and review bar (POC vs. production), and walks through design tensions one at a time. Verified `path:line` citations are added only when you ask to draft or post a PR/MR comment.
+
+**Trigger phrases:** "help me understand this PR", "walk me through this MR", "explain why this PR is built this way", "does this PR fit our architecture?", "grasp this large pull request"
+
+---
+
 ### `resolve-pr-feedback`
 
 > Resolve review feedback on a GitLab Merge Request or GitHub Pull Request — validate each comment, fix what holds up, push, and close the threads.
