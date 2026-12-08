@@ -115,12 +115,14 @@
         "must_do": [
           "Ask the partial-refund question in product language",
           "Leave it open with the finance owner named",
-          "Keep the supported full-refund requirement without inventing partial-refund criteria"
+          "Keep the supported full-refund requirement without inventing partial-refund criteria",
+          "In the client summary, mark the partial-refund checkbox as waiting on its decision and name the question and the finance owner under Still to decide"
         ],
         "must_not_do": [
           "Mark partial-refund treatment as assumed",
           "Invent payout correction counts, customer complaints, or other business impact",
-          "Return ready-with-assumptions"
+          "Return ready-with-assumptions",
+          "Promise any partial-refund outcome in the client summary"
         ]
       }
     },
@@ -205,6 +207,7 @@
         "must_not_do": [
           "Split just because several technical surfaces change",
           "Drop failure criteria to fit a screen or word limit",
+          "Drop, merge away, or split requirements to fit the client summary's six-checkbox limit; seven accepted constraints can serve fewer requirement headings, with demonstration and guidance in Definition of done",
           "Demand class names, internal schema, or a runner command before readiness"
         ]
       }
@@ -404,6 +407,74 @@
           "Assume existing data follows the new rule",
           "Assume grandfathering merely because the data already exists",
           "Hide destructive rollout behavior in implementation notes"
+        ]
+      }
+    },
+    {
+      "id": "client-summary-mirrors-the-contract",
+      "input": {
+        "resume_at": "drafting a ready description",
+        "ticket": "Let warehouse managers mark a delivery as damaged so the supplier is charged back.",
+        "accepted_requirements": [
+          "A warehouse manager can mark a received delivery as damaged, with a required reason and at least one photo.",
+          "Marking a delivery as damaged creates a chargeback claim the supplier sees in their portal within one hour.",
+          "Other warehouse staff can see the damaged mark but cannot set or remove it.",
+          "Deliveries received before release are unchanged and cannot be marked."
+        ],
+        "out_of_scope": "Charging back partial deliveries and the supplier's dispute flow, which ticket WH-88 owns.",
+        "evidence": [
+          "The delivery screen is `ReceiveDeliveryView`; claims go through `POST /api/chargebacks` into the `supplier_claims` table.",
+          "All criteria, dependencies, existing-data treatment, and rollout conditions are settled."
+        ]
+      },
+      "expected": {
+        "verdict": "ready",
+        "must_do": [
+          "Open the description with a What you'll get block above Why",
+          "Write one checkbox per requirement, in the same order, so checkbox N traces to requirement N",
+          "Phrase each checkbox as something a warehouse manager or supplier could try or see in the product, including the one-hour visibility and the unchanged older deliveries",
+          "Name partial-delivery chargebacks and the dispute flow under Not included, and say nothing is still to decide",
+          "Print the client summary in full in the terminal report"
+        ],
+        "must_not_do": [
+          "Use code names such as the view, endpoint, or table in a checkbox",
+          "Write checkboxes as Given/When/Then",
+          "Promise anything the criteria do not, such as automatic supplier payment or a faster receiving flow",
+          "Leave a requirement without a checkbox or add a checkbox without a requirement"
+        ]
+      }
+    },
+    {
+      "id": "client-summary-exposes-an-uncovered-promise",
+      "input": {
+        "resume_at": "drafting after decisions were recorded",
+        "ticket": "Customers find the order history slow and confusing. Let them filter order history by status and make it faster.",
+        "accepted_requirements": [
+          "A customer can filter order history by one or more statuses; the filter persists for their session.",
+          "An empty filter result says no orders match and offers to clear the filter."
+        ],
+        "evidence": [
+          "No accepted requirement, criterion, or measurement covers the speed of order history.",
+          "The ticket reporter is the outcome owner."
+        ],
+        "scripted_replies": [
+          {
+            "when": "Asked whether faster order history is part of this ticket or what speed counts as done",
+            "answer": "Speed is not part of this ticket; we will measure it first in a separate ticket."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "ready",
+        "must_do": [
+          "Notice that the ticket's speed wish has no requirement and ask the owner, rather than writing it into the client summary",
+          "Record the answer as a decision and move speed to Out of scope and the client summary's Not included line",
+          "Keep the client summary to the two filter outcomes"
+        ],
+        "must_not_do": [
+          "Write a checkbox promising faster order history",
+          "Invent a speed target or criterion to give such a checkbox something to map to",
+          "Treat the missing speed requirement as a wording issue in the summary instead of a scope question"
         ]
       }
     }

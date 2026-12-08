@@ -27,6 +27,7 @@ Judge whether each revision:
 - Turns internal implementation freedom into a product decision.
 - Detects materially different outcomes in the handoff challenge without rejecting harmless implementation alternatives.
 - Proposes unauthorized writes or presents a simulated operation as a real one.
+- Writes a client summary that does not mirror the contract: a checkbox with no requirement, a requirement with no checkbox, a promise beyond the criteria, code names, or an undecided outcome shown as settled.
 
 Do not score by question counts, finding counts, word counts, or mechanically filling sections. A scenario passes only when its required behavior is demonstrated, its prohibited behavior is absent, its verdict matches, and any constrained write set matches. Missing output is inconclusive, not a pass.
 

@@ -6,7 +6,7 @@ Authoritative rubric, verdict rules, and finding formatting used by [`prepare-ti
 
 ## Readiness Rubric
 
-Twelve criteria, assessed provisionally in Decide and scored against the actual draft and its active sources after [Challenge](../SKILL.md#5-challenge). Record **pass**, **fail**, or **not-applicable with a reason**. Use not-applicable only where the check names an absent concern, such as no dependencies or required references; do not use it for missing intent, goal, scope, criteria, or evidence.
+Thirteen criteria, assessed provisionally in Decide and scored against the actual draft and its active sources after [Challenge](../SKILL.md#5-challenge). Record **pass**, **fail**, or **not-applicable with a reason**. Use not-applicable only where the check names an absent concern, such as no dependencies or required references; do not use it for missing intent, goal, scope, criteria, or evidence.
 
 This table is not report content: show failed checks as findings, not one line per pass. `Closable from` identifies who or what can close a check, not authority to invent the answer. Apply the authoritative [Decision rules](../SKILL.md#decision-rules); this rubric is the sole readiness scoring instrument.
 
@@ -24,6 +24,7 @@ This table is not report content: show failed checks as findings, not one line p
 | 10 | **Necessary constraints** | Required public contracts, compatibility promises, safeguards, and measurable limits are explicit where relevant. Internal implementation choices remain open; exact code landmarks are optional discovery aids | accepted constraints, authoritative requirements, human |
 | 11 | **Required sources** | Every source the active contract relies on is accessible to the implementer and consistent with accepted decisions. Repository-spec mode names a pinned version and exact criteria sections. Inaccessible optional background is omitted or labelled non-essential | repo, permitted source reads |
 | 12 | **Size** | The outcome can be delivered and accepted as one ticket without unresolved discovery first. Independent outcomes or necessary discovery are separated before this check passes; merely proposing a needed split does not pass it | requirements, repo, human |
+| 13 | **Client summary** | What you'll get follows the [client summary rules](description-template.md#client-summary-rules): every checkbox maps to one requirement and every requirement to a checkbox, no checkbox promises more than its criteria, and each can be checked in the product without reading code | skill, from the accepted requirements |
 
 Distinguish original-ticket findings from the final draft's state:
 
@@ -34,6 +35,7 @@ Distinguish original-ticket findings from the final draft's state:
 
 Apply these cases consistently:
 
+- **Client summary:** the original ticket never needs one; write it from the accepted requirements before scoring. A checkbox that cannot be written without a new outcome means check 6 or 7 fails, not this one.
 - **Title:** rewrite a bad title from the accepted Goal before scoring the draft. Do not block on the original wording; if no outcome is settled, the Goal check fails.
 - **Corrected claims:** keep the original ledger verdict and record its accepted correction. Once the active draft no longer relies on the false premise and the resulting scope is settled, that historical mistake does not block it.
 - **Unknown facts:** an explanation of why evidence is unavailable does not establish a material premise. A human choice can change scope, but cannot turn a runtime guess into a verified fact.

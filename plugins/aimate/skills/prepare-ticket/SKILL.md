@@ -3,7 +3,7 @@ name: prepare-ticket
 description: Use when asked whether a ticket or issue is ready for development or to be picked up, or to prepare, validate, refine, challenge, or sanity-check a Jira work item, GitHub Issue, or GitLab Issue before building it — "is this ticket ready?", "can a developer pick this up?", "check this ticket before we build it", "challenge this ticket against the codebase". Apply it even when the ticket text is pasted inline in the chat and you could simply answer from reading it; the point of the skill is the evidence check and the verdict, not a summary. Checks material claims against evidence, follows questions until outcome decisions are settled, rewrites the ticket's title and description as an intent-driven, development-ready brief without prescribing implementation, and reports final-draft readiness with the next action it demands.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 3.0.0
+  version: 3.1.0
   dependencies:
     - fetch-ticket
 ---
@@ -14,11 +14,12 @@ metadata:
 
 Decide whether one ticket is ready for development, and leave behind a description an agent can build from without unresolved material questions about the intended result. Internal implementation choices remain the developer's; preparation cannot guarantee that building reveals nothing new.
 
-Four deliverables:
+Five deliverables:
 
 - **A claim ledger** — the factual assertions the work depends on, checked against appropriate evidence, each with a verdict and its evidence. Code facts come from the checkout.
 - **A closed design tree** — the material facts, accepted constraints, and decisions the outcome depends on, recorded under [Decision rules](#decision-rules). Leave internal design choices to planning.
 - **An agent-ready description** — the ticket rewritten under a title that states the outcome in plain language, with the why, the goal, what will be built and how to check it, the scope boundary, the decisions, and the definition of done made explicit. Explicit is not the same as dense: a human reviews it before anyone builds it, so what will be built comes first and the code detail comes last.
+- **A client summary** — the description's opening What you'll get block: one plain-language checkbox per requirement, at most six, that the client can sign off before work starts and tick off at acceptance, each mapped to one requirement, under the [client summary rules](references/description-template.md#client-summary-rules). It is a view of the contract, never a second one.
 - **A verdict** — `ready`, `ready-with-assumptions`, or `not-ready`, scored against the final draft using the fixed rubric in [references/readiness-rubric.md](references/readiness-rubric.md). Say whether the draft is proposed or saved; a ready draft does not make an unchanged ticket ready.
 
 The verdict and the description are what the reader gets; the ledger and the tree are the working behind them, summarized in a line and shown in full on request. The durable record is **the ticket itself**, with an evidence comment only when posting one is authorized. Choose its active contract under the [specification-source rules](references/description-template.md#spec-files-vs-tickets). Write no separate specification file.
@@ -216,6 +217,7 @@ Ask: **Could two reasonable developers satisfy this wording while producing mate
 - For a suspected gap, describe two results that both fit the wording, who would notice the difference, and the missing decision, evidence, or constraint. Reject the counterexample if a stated criterion or accessible required source already rules one result out.
 - Then reconcile each candidate with the evidence and decision records. If an accepted answer is missing from the draft, repair it without asking again. If the outcome is genuinely undecided, return to Decide; if its premise lacks evidence, return to Investigate. Revisit dependent branches, then challenge the revised contract again.
 - Different helpers, internal schemas, buffering strategies, or test commands are not counterexamples when they preserve every material outcome and constraint. Leave that freedom with the developer.
+- Read What you'll get as the client would at acceptance. Check that every checkbox maps to a requirement and every requirement to a checkbox, and that no checkbox promises more than its criteria. A build that passes every criterion must let the client tick every box; a box that could stay unticked is a gap in the criteria, not in the wording.
 
 Keep this working concise and internal. A delegated fresh-reader check, if useful, receives only the proposed contract and its required sources, never permission to decide missing outcomes or to write the tracker.
 
@@ -231,13 +233,15 @@ In order:
 
 **1. The findings** — grouped and written as [Finding format rules](references/readiness-rubric.md#finding-format-rules) describes, Blocking first, with a count on each heading. Start with them: no preamble, no ticket header, no restating what was asked.
 
-**2. What the rewrite changes** — three or four lines, *not* the rewritten body: which sections are new, what is explicit now that was not, and anything from the original that was dropped and why. When the title is being replaced, print old and new in full on one line; it is short enough to show and the piece most likely to be argued with. Offer the full description rather than printing it, except with `provider = none`, where there is no tracker to read it in.
+**2. What you'll get** — print the client summary block in full. It is short, it is what the client will sign off, and it is the fastest way for the reader to see whether the rewrite captured their intent.
 
-**3. One line of working** — enough for the reader to trust the verdict without reading the trace:
+**3. What the rewrite changes** — three or four lines, *not* the rewritten body: which sections are new, what is explicit now that was not, and anything from the original that was dropped and why. When the title is being replaced, print old and new in full on one line; it is short enough to show and the piece most likely to be argued with. Offer the full description rather than printing it, except with `provider = none`, where there is no tracker to read it in.
+
+**4. One line of working** — enough for the reader to trust the verdict without reading the trace:
 
 > Traced 9 claims against `a1b2c3d` (7 verified, 1 contradicted, 1 unverifiable) and closed 12 design branches — 9 from the code, 1 decided here, 2 assumed. Ask for the ledger, the tree, or the rubric if you want the detail.
 
-**4. The verdict, the next action, and the approval question, last**, set off by a rule so the eye lands on it:
+**5. The verdict, the next action, and the approval question, last**, set off by a rule so the eye lands on it:
 
 > ---
 > **ABC-123 — Proposed draft: not-ready.** Nobody has decided what a provider timeout does.
@@ -284,6 +288,7 @@ Hand the saved ready contract to a planning or estimation skill only when the us
 Before ending a run, confirm:
 
 - The active contract follows the description rules, preserves valid obligations, and makes unresolved gaps visible.
+- What you'll get maps one-to-one onto the requirements, promises nothing the criteria do not, and a client could check every box in the product.
 - Its last material revision underwent Challenge; counterexamples were resolved or retained as owned gaps, and the verdict comes from the readiness rubric.
 - The claim ledger and decision tree follow Decision rules, including authority and visible assumptions.
 - Every actual write followed the approval and provider-operation rules, and the report distinguishes proposed from saved.
