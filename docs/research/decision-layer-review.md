@@ -97,6 +97,16 @@ Two live test-drives — one on a coupled two-repository migration (~19,200 LOC,
 5. **Check dependency pins, lockfiles, and existing repo docs in Stage 1.** Comparing lockfiles across coupled PRs surfaced cross-repo version drift in seconds; reading existing `docs/` plans on a single-repo MR surfaced an architectural clash against an agreed resilience strategy that no diff-only review would see.
 6. **Treat evidence-backed author questions as a valid Stage 3 outcome.** When Stage 2 was skipped, turning thousands of lines of diff into three to five sharp, file-cited questions the reviewer genuinely understands and owns is itself a successful comprehension outcome.
 
+### Follow-Up Test-Drive Refinements (Four Live Skill Runs)
+
+Four subsequent runs of the shipped WIP skill — one ~600-file frontend modernization MR on GitLab and three individual commits / sub-PRs inside a private multi-issue security advisory fork on GitHub (including a side-by-side run with `review-pr` on the same 63-line commit) — validated the two-pass split and surfaced five concrete refinements now folded into `SKILL.md`:
+
+- **Complexity, not just diff size, triggers value.** On a 63-line security commit, `review-pr` reported zero blockers and one optional test nit, while `understand-pr` uncovered upfront stage registration leaving consent protected only by accident, inconsistent session cleanup, and an unverified cross-service trust boundary. Supporting individual commits and sub-PRs makes the skill useful for slicing combined PRs and reviewing stateful security changes too.
+- **Keep messages short and never repeat the Big Picture.** Reprinting the overview on top of Tension 1 after framing questions created ~3,500–4,000 character walls of text that broke comprehension; jumping straight to a concise (~150–250 word) Tension 1 and pausing cleanly after any clarifying question kept the pace working.
+- **One tension = one decision.** Bundling three or four unrelated build or UX sub-issues under one numbered tension reintroduces the overload the skill is meant to remove.
+- **Only ask unwritten questions.** Asking factual topology questions that can be verified from locally available sibling repos or configs creates avoidable friction; framing questions must stay focused on review bar, ownership, and release rules.
+- **Separate comment prose from placement anchors and support pending reviews.** Reviewers preferred concise plain-English review comments (without inline class/method clutter) paired with an explicit `file:line` anchor outside the quote — labeled with the merge-target PR when reviewing a sub-PR or commit — plus the option to open a pending (draft) review with inline suggestions.
+
 ## 6. Scoping Decision for `aimate` (Ship v1 Standalone, Defer Stages 2 and 4)
 
 Building all four stages up front would introduce untested ceremony. Both test-drives demonstrated that Stages 1 and 3 deliver immediate value completely standalone — even when no author decision ledger exists yet.
