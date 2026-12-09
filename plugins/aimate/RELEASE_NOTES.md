@@ -1,6 +1,6 @@
 # Release notes
 
-## 4.11.1 (2026-12-09)
+## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.
 
