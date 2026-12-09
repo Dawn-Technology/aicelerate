@@ -20,6 +20,8 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 
 The flow: criteria → plan → test design → writing, rendering or placement → execution and evidence.
 
+No layer redoes the work of the one before it. The plan takes its criteria and its scope from `prepare-ticket` when that skill prepared the ticket, and traces only what is missing; it does not re-check whether the criteria are testable or search again for what the change touches. `prepare-ticket` already traces dependents on its own, which is why a separate Definition of Ready was not needed.
+
 A renderer can take its cases from the plan or from the test-design scan, so that coverage does not depend on one author's list of techniques.
 
 Why test design is not part of `gherkin`: deciding which techniques apply is the same work whether the cases end up as Gherkin or as the manual steps of a test document. Gherkin is one output format. Keeping them apart also removes the plan and traceability claims from the `gherkin` description, which collide with `plan-tests` in routing.
