@@ -1,0 +1,32 @@
+{
+  "near_tie_ratio": 0.1,
+  "note": "Routing matrix across the skills that turn a ticket into tests and run them. Each prompt lists the skills that are an acceptable first answer. A skill that is not in the plugin yet is ignored; a prompt with no acceptable skill present is skipped, so the matrix works before and after any skill lands.",
+  "prompts": [
+    { "intent": "plan from a ticket", "prompt": "make a test plan for ABC-123", "expect": ["plan-tests"] },
+    { "intent": "plan from a ticket", "prompt": "which acceptance criteria of this ticket have no test yet", "expect": ["plan-tests"] },
+    { "intent": "plan from a ticket", "prompt": "trace the acceptance criteria to test cases", "expect": ["plan-tests"] },
+
+    { "intent": "manual scenarios for a ticket", "prompt": "write test scenarios for ABC-123", "expect": ["write-test-scenarios", "plan-tests"] },
+    { "intent": "manual scenarios for a ticket", "prompt": "create QA scenarios for ABC-123 that I can hand to a tester", "expect": ["write-test-scenarios"] },
+    { "intent": "manual scenarios for a ticket", "prompt": "write manual test cases for this ticket", "expect": ["write-test-scenarios", "write-test-cases", "plan-tests"] },
+
+    { "intent": "cases into a library", "prompt": "write test cases for this story and add them to our feature files", "expect": ["write-test-cases"] },
+    { "intent": "cases into a library", "prompt": "create a Tuskr import file for these test cases", "expect": ["write-test-cases"] },
+    { "intent": "cases into a library", "prompt": "add scenarios for this ticket to the existing test plan without duplicating what is there", "expect": ["write-test-cases"] },
+
+    { "intent": "write Gherkin", "prompt": "rewrite these scenarios in proper Given When Then style", "expect": ["gherkin"] },
+    { "intent": "write Gherkin", "prompt": "review my feature file against our Gherkin rules", "expect": ["gherkin"] },
+    { "intent": "write Gherkin", "prompt": "turn this scenario into an outline with an examples table", "expect": ["gherkin"] },
+
+    { "intent": "which techniques apply", "prompt": "which test techniques apply to these acceptance criteria", "expect": ["test-design"] },
+    { "intent": "which techniques apply", "prompt": "what boundary and rights cases are missing for this story", "expect": ["test-design"] },
+    { "intent": "which techniques apply", "prompt": "what are we missing in these test cases", "expect": ["test-design", "plan-tests"] },
+
+    { "intent": "test a change from a diff", "prompt": "how do I test this PR manually", "expect": ["test-pr-guide"] },
+    { "intent": "test a change from a diff", "prompt": "write a QA checklist for this branch", "expect": ["test-pr-guide"] },
+    { "intent": "test a change from a diff", "prompt": "browser test this pull request with Playwright", "expect": ["test-pr-e2e"] },
+
+    { "intent": "ticket readiness", "prompt": "is ABC-123 ready for development", "expect": ["prepare-ticket"] },
+    { "intent": "ticket readiness", "prompt": "prepare ticket ABC-123 before we build it", "expect": ["prepare-ticket"] }
+  ]
+}

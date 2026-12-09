@@ -14,6 +14,9 @@
 //   node tests/triggers/run-triggers.mjs                 # report + exit 1 on violations
 //   node tests/triggers/run-triggers.mjs --min-rank1 90  # enforce a positive-prompt floor (%)
 //   node tests/triggers/run-triggers.mjs --verbose       # show top-3 ranking per prompt
+//   node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json [--strict]
+//                                                        # routing matrix across skills: report only,
+//                                                        # --strict exits 1 on a wrong first answer
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -101,6 +104,29 @@ function rank(prompt) {
       return { name: d.name, score: dot / (Math.sqrt(norm) || 1) };
     })
     .sort((a, b) => b.score - a.score);
+}
+
+// --- routing matrix (advisory): which skill ranks first for crossed prompts ---
+if (args.includes("--matrix")) {
+  const file = resolve(repoRoot, args[args.indexOf("--matrix") + 1]);
+  const m = JSON.parse(readFileSync(file, "utf8"));
+  const ratio = m.near_tie_ratio ?? 0.1;
+  const rows = [];
+  for (const { intent, prompt, expect } of m.prompts) {
+    const present = expect.filter((n) => n in skills);
+    if (!present.length) { rows.push({ intent, prompt, status: "SKIPPED", detail: `none of ${expect.join(", ")} in the plugin` }); continue; }
+    const ranked = rank(prompt);
+    const [a, b] = ranked;
+    const ok = present.includes(a.name) && a.score > 0;
+    const gap = a.score ? (a.score - b.score) / a.score : 0;
+    const status = !ok ? "WRONG" : gap < ratio ? "NEAR-TIE" : "OK";
+    rows.push({ intent, prompt, status, detail: ranked.slice(0, 3).map((r) => `${r.name}:${r.score.toFixed(2)}`).join("  ") + `   expected ${present.join(" | ")}` });
+  }
+  const count = (st) => rows.filter((r) => r.status === st).length;
+  for (const r of rows) console.log(`${r.status.padEnd(8)} [${r.intent}] "${r.prompt}"\n         ${r.detail}`);
+  console.log(`\nMatrix: ${count("OK")} ok, ${count("NEAR-TIE")} near-tie (top two within ${Math.round(ratio * 100)}%), ${count("WRONG")} wrong, ${count("SKIPPED")} skipped.`);
+  if (args.includes("--strict") && count("WRONG")) { console.error("FAIL — wrong first answer in the routing matrix."); process.exit(1); }
+  process.exit(0);
 }
 
 // --- run the prompt suite ---
