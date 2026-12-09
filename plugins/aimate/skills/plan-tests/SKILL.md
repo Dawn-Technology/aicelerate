@@ -28,14 +28,14 @@ Turns acceptance criteria into a traced test plan, so that "tested" can be answe
 
 1. **Read the ticket** through the project's tracker route (the same one `fetch-ticket` uses). Note its type: epic, story or bug. For an epic, plan per child ticket and keep one criteria register.
 2. **Inventory.** Number every criterion `AC1…` and every given scenario `S1…` exactly as written, with the ticket's own wording and a source for each (ticket, parent, comment).
-3. **Normalise.** Split compound criteria into single statements. Flag vague terms ("fast", "works", "all", "always") and criteria that conflict with a scenario as open questions with an owner.
+3. **Normalise.** Split compound criteria into single statements. Flag vague terms ("fast", "works", "all", "always") and criteria that conflict with a scenario as open questions with an owner. Making criteria testable is `prepare-ticket`'s job, not this skill's: when the ticket reached Ready there, take its criteria as given; otherwise flag and send them back, do not rewrite them.
 4. **Map both ways.** Every criterion needs at least one case; every case traces to a criterion. A gap in either direction is a finding, never silently fixed.
 5. **Scope the change.** Name what the change touches (the code graph or search from the checkout, or the PR diff when there is one) and cite the source. State what the trace could not reach.
 6. **Find existing coverage.** Search the repository for tests that already cover a criterion and link them per case instead of duplicating. A code graph misses many tests; search for them too.
-7. **Derive, with a basis.** For behaviour the criteria imply but do not state, derive cases with a technique (boundary, state, rights, error handling, path variant). A derived case needs a quoted basis from the source, a named technique, and an expected result that needs no decision; otherwise it is `@to-confirm`. Mark them `@derived`.
+7. **Derive, with a basis.** For behaviour the criteria imply but do not state, derive cases with a technique. Which techniques exist and when each applies is decided by the `gherkin` skill, not by a list here; take its applicability result as the input to this step. A derived case needs a quoted basis from the source, the name of the technique, and an expected result that needs no decision; otherwise it is `@to-confirm`. Mark them `@derived`.
 8. **Add risk-based cases** only from a named risk and its source (a regression the change could cause, a known gap). Mark them `@risk-based`. They are real scope, but they do not count as criteria coverage.
 9. **Choose the layer per case**: unit, API, browser, device or manual. Not every case is end to end; a case already covered lower in the pyramid is linked, not duplicated.
-10. **Write the plan** in the format below. If the company `gherkin` skill is available, use it for the scenario wording; if it is not, say so rather than inventing its rules.
+10. **Write the plan** in the format below. Scenario wording, tags and test data tables follow the `gherkin` skill; this skill does not restate them.
 
 ## Output
 
