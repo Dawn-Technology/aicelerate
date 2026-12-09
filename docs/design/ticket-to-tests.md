@@ -14,7 +14,7 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 | Writing | `gherkin` | how a scenario is written: style, Background, Outline, tags syntax, test data tables, language, files | planned (move) |
 | Rendering | `write-test-scenarios` | a manual test document for a ticket | #43 |
 | Placement | `write-test-cases` | cases into an existing scenario library, IDs, priority tags | #92 |
-| Export | an optional export skill | a test-management import file, split from `write-test-cases` | planned |
+| Export | inside `write-test-cases` today | a test-management import file | #92 |
 | Evidence | `test-pr-guide/references/evidence-rules.md` | pass, fail, not tested; evidence per result | #97 |
 | Execution | `test-pr-guide`, `test-pr-e2e`, platform runners such as `test-ios` | running the cases and reporting | #85 |
 
