@@ -76,6 +76,7 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 - `wcag-audit` — static WCAG 2.1/2.2 AA web accessibility audit of the codebase
 - `review-architecture` — where the codebase is hardest to change, with a refactoring roadmap
 - `check-architecture-drift` — what runs that the design does not show, and the other way around, as ticket candidates
+- `plan-tests` — a ticket's acceptance criteria become a test plan, with every case traced to a criterion and gaps shown
 - `test-pr-e2e` — browser-test a PR with Playwright, like a QA engineer would
 - `test-pr-guide` — a manual test guide for a PR, for a human tester
 - `review-local` — findings on local changes before you commit

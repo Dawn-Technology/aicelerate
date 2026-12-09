@@ -180,6 +180,16 @@ Parses the identifier, resolves the project's saved route, and returns one provi
 
 ---
 
+### `plan-tests`
+
+> Turn a ticket's acceptance criteria into a traced test plan.
+
+Numbers the criteria as written, maps each to test cases in both directions, derives extra cases only with a quoted basis, names the layer that should run each case and links existing tests instead of duplicating them. The plan shows which criteria have no case. It plans and never runs a test or posts to the tracker.
+
+**Trigger phrases:** "make a test plan for ABC-123", "which acceptance criteria have no test", "derive test cases from these criteria"
+
+---
+
 ### `test-pr-guide`
 
 > Produce a step-by-step manual testing guide for a branch or PR.

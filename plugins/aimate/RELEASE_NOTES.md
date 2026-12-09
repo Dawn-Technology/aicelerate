@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.12.0 (2026-12-09)
+
+- New skill `plan-tests`: turns a ticket's acceptance criteria, and any Gherkin it carries, into a test plan with every case traced to a criterion. It numbers criteria and scenarios as written, maps them in both directions so a criterion with no case shows as a gap, derives extra cases only with a quoted basis and a named technique (an expected result that needs a decision is marked `@to-confirm`, not guessed), names the layer that should run each case, and links existing tests instead of duplicating them. Contract, derived and risk-based cases are reported as three groups; only contract cases count as criteria coverage. It is read-only toward the tracker, writes a plan and never a test, and offers `test-pr-guide` or `test-pr-e2e` as the next step. It fills the gap between `prepare-ticket` (which makes the criteria) and the PR test skills (which start from a diff).
+
 ## 4.11.1 (2026-12-09)
 
 - `test-pr-e2e` no longer matches plain browser requests such as "use playwright-cli to open example.com and take a screenshot". Its description now says it is for QA of a named PR, MR or branch, and drops the generic Playwright MCP and playwright-cli wording. It stays model-invocable.
