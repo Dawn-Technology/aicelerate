@@ -4,7 +4,7 @@ description: >
   Turn a ticket's acceptance criteria (and any Gherkin it carries) into a test
   plan: numbered criteria, test cases each traced to a criterion, the test layer
   that should run each case, existing coverage, open questions and exit criteria.
-  Use when asked to make a test plan or test cases for a ticket, epic, story or
+  Use when asked to make a test plan, test cases or test scenarios for a ticket, epic, story or
   bug, to check which criteria have no test, or to trace criteria to cases.
   Works from the prepared ticket that prepare-ticket produces, or an equivalent
   ticket with criteria. Writes a plan, never tests, and never posts anywhere.
