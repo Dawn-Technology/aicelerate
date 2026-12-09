@@ -278,6 +278,15 @@
       "negative": [
         "write the commit message for my staged changes"
       ]
+    },
+    "test-design": {
+      "positive": [
+        "which test design techniques apply to these acceptance criteria",
+        "what boundary and rights cases are missing from these scenarios"
+      ],
+      "negative": [
+        "write the commit message for my staged changes"
+      ]
     }
   },
   "collision_allow": [
