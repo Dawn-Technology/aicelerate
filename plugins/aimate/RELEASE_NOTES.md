@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.11.0 (2026-12-09)
+
+- `prepare-ticket` applies a Definition of Ready on top of its rubric. New `references/definition-of-ready.md` holds the ingredients per ticket type (user story, change from an issue or incident, maintenance), the three stages (Intake, Preparation, Ready) and how blast radius and risks are established. The verdict now names the stage the ticket reached, and the rubric gains a thirteenth check, **Impact and risks**: the blast radius is traced from the checkout with its limits stated, identifiable risks are named, and criteria and test outcomes cover every affected area the trace found. The description template gains an optional **Risks** section and a **Blast radius** note under Implementation notes. The rubric stays the only scoring instrument, and an ingredient that does not apply is not-applicable with a reason, never a gap. Anything the skill adds is marked proposed until the product owner accepts it.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.

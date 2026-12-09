@@ -45,6 +45,7 @@ Load these reference files from the skill directory as needed:
 - [references/provider-operations.md](references/provider-operations.md) — Posting a comment, updating the title and the description, Jira description formatting, write failure reconciliation.
 - [`fetch-ticket`'s provider operations](../fetch-ticket/references/provider-operations.md) — Identifier parsing, route resolution, canonical ticket model, and every read, owned by `fetch-ticket`.
 - [references/readiness-rubric.md](references/readiness-rubric.md) — The authoritative readiness checks, verdict rules, and finding format.
+- [references/definition-of-ready.md](references/definition-of-ready.md) — The team's Definition of Ready: which ingredients each ticket type needs, the preparation stages, and how blast radius and risks are established.
 - [references/description-template.md](references/description-template.md) — Agent-ready description template, title rules, description rules, and concrete examples. The [title rules](references/description-template.md#title-rules) are the only definition of a good title.
 
 ## Voice
@@ -140,7 +141,7 @@ If the accepted outcome is already implemented, recommend verifying and closing 
 
 #### Internal investigation prompts
 
-Consider all eleven areas, but investigate only what this work touches. Mark the rest not applicable internally. These are prompts for gaps, not eleven sections to print or implementation designs to complete:
+Consider all twelve areas, but investigate only what this work touches. Mark the rest not applicable internally. These are prompts for gaps, not twelve sections to print or implementation designs to complete:
 
 1. **User flows** — the primary path, and who walks it.
 2. **UX and interface dependencies** — screens, copy, states, and anything a designer owns.
@@ -153,6 +154,7 @@ Consider all eleven areas, but investigate only what this work touches. Mark the
 9. **Rollout** — flag, phased, or direct, and what reverting it looks like.
 10. **Verification** — observable checks and production evidence for the outcome and failures; leave runner and harness discovery to implementation.
 11. **Security, performance, and cost** — untrusted input, secrets, and personal data the change touches; the load, latency, or query volume it adds; and any paid service or resource it uses more of.
+12. **Impact and risks** — what the change affects where code is added, changed, or removed, and the risks that follow. Trace it from the checkout as [Blast radius](references/definition-of-ready.md#blast-radius) describes, and check the ticket type's ingredients in the [Definition of Ready](references/definition-of-ready.md).
 
 ---
 
@@ -240,12 +242,12 @@ In order:
 **4. The verdict, the next action, and the approval question, last**, set off by a rule so the eye lands on it:
 
 > ---
-> **ABC-123 — Proposed draft: not-ready.** Nobody has decided what a provider timeout does.
+> **ABC-123 — Proposed draft: not-ready, at intake.** Nobody has decided what a provider timeout does.
 > **Next:** settle that behaviour, then reassess its dependent criteria. *Payment product owner.*
 >
 > **Post this question and rewrite the title and description?** yes / no
 
-Three lines: the ticket, the call, and the one thing that decided it; then the single action and its owner; then the question that asks to carry it out. If the verdict needs a paragraph, the findings above it did not do their job.
+Name the [stage](references/definition-of-ready.md#stages) the ticket has reached next to the verdict. Three lines: the ticket, the call, and the one thing that decided it; then the single action and its owner; then the question that asks to carry it out. If the verdict needs a paragraph, the findings above it did not do their job.
 
 #### The approval question
 

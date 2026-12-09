@@ -6,7 +6,7 @@ Authoritative rubric, verdict rules, and finding formatting used by [`prepare-ti
 
 ## Readiness Rubric
 
-Twelve criteria, assessed provisionally in Decide and scored against the actual draft and its active sources after [Challenge](../SKILL.md#5-challenge). Record **pass**, **fail**, or **not-applicable with a reason**. Use not-applicable only where the check names an absent concern, such as no dependencies or required references; do not use it for missing intent, goal, scope, criteria, or evidence.
+Thirteen criteria, assessed provisionally in Decide and scored against the actual draft and its active sources after [Challenge](../SKILL.md#5-challenge). Record **pass**, **fail**, or **not-applicable with a reason**. Use not-applicable only where the check names an absent concern, such as no dependencies or required references; do not use it for missing intent, goal, scope, criteria, or evidence.
 
 This table is not report content: show failed checks as findings, not one line per pass. `Closable from` identifies who or what can close a check, not authority to invent the answer. Apply the authoritative [Decision rules](../SKILL.md#decision-rules); this rubric is the sole readiness scoring instrument.
 
@@ -24,6 +24,7 @@ This table is not report content: show failed checks as findings, not one line p
 | 10 | **Necessary constraints** | Required public contracts, compatibility promises, safeguards, and measurable limits are explicit where relevant. Internal implementation choices remain open; exact code landmarks are optional discovery aids | accepted constraints, authoritative requirements, human |
 | 11 | **Required sources** | Every source the active contract relies on is accessible to the implementer and consistent with accepted decisions. Repository-spec mode names a pinned version and exact criteria sections. Inaccessible optional background is omitted or labelled non-essential | repo, permitted source reads |
 | 12 | **Size** | The outcome can be delivered and accepted as one ticket without unresolved discovery first. Independent outcomes or necessary discovery are separated before this check passes; merely proposing a needed split does not pass it | requirements, repo, human |
+| 13 | **Impact and risks** | The blast radius is traced from the checkout and its limits are stated. Identifiable risks are named with who would notice and what limits them. The ingredients the [Definition of Ready](definition-of-ready.md#ingredients-by-ticket-type) requires for this ticket type are present or justified not-applicable. Criteria and test outcomes cover every affected area the trace found | repo, human; skill proposes the wording |
 
 Distinguish original-ticket findings from the final draft's state:
 

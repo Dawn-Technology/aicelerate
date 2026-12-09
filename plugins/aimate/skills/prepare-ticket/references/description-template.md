@@ -74,7 +74,7 @@ Fixed section order. The title is not part of this body: it goes in the tracker'
 
 On a `not-ready` write-back, add the one-line banner above Why and **Open gaps — blocking** directly after Out of scope. Include unanswered decisions, missing evidence, unsatisfied prerequisites, and other failed required checks, not only questions. Omit both on either ready verdict.
 
-Omit **Decisions and assumptions to check** when it adds nothing beyond the sourced requirements, **Implementation notes** when there are no useful landmarks, and **References** when there are no required or useful sources. Everything else is required. Repository-spec mode uses exact section references instead of embedded criteria under each requirement.
+Omit **Risks** when none is identifiable, **Decisions and assumptions to check** when it adds nothing beyond the sourced requirements, **Implementation notes** when there are no useful landmarks, and **References** when there are no required or useful sources. Everything else is required. Repository-spec mode uses exact section references instead of embedded criteria under each requirement.
 
 ```markdown
 > ⚠️ **Not ready for development** — [N] unresolved gaps remain, under Open gaps below.
@@ -128,6 +128,10 @@ Waits on open gap 1.
 - **[What was chosen, in plain words]** — Decision, [authorized owner, when, and source]. [Why, if it is not obvious.]
 - **[Non-material supporting default]** — Assumption. [Why it is useful and why alternatives do not change an acceptance outcome or material constraint.]
 
+## Risks
+
+- **[The risk, in product terms]** — [who would notice, and what limits it]. *[Owner, when it is not the reader.]*
+
 ## Definition of done
 
 - [ ] Demonstrate [the required primary, edge, and failure outcomes] and preserve [relevant existing behaviour].
@@ -145,6 +149,10 @@ Optional discovery aids, not an edit plan. Facts as of commit `[evidence_sha]`; 
 
 - `path/to/entry-point.ext` (`SymbolName`) — [what it does today, one line]
 - `path/to/related.ext` (`OtherSymbol`) — [what it does today, one line]
+
+**Blast radius**
+
+- [Area affected, and how the trace reached it; areas the trace could not reach, stated as limits]
 
 **Evidence for constraints stated above**
 
