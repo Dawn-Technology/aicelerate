@@ -4,6 +4,10 @@
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.
 
+## 4.11.1 (2026-12-09)
+
+- `test-pr-e2e` no longer matches plain browser requests such as "use playwright-cli to open example.com and take a screenshot". Its description now says it is for QA of a named PR, MR or branch, and drops the generic Playwright MCP and playwright-cli wording. It stays model-invocable.
+
 ## 4.11.0 (2026-12-07)
 
 - New skill `wcag-audit`: static source-code web accessibility audit supporting **WCAG 2.1 Level AA** by default (50 criteria) and **WCAG 2.2 Level AA** on request (`--standard 2.2`, 55 criteria). Combines a deterministic source inventory scanner (`scripts/scan.py`), dual-model evaluators returning JSON inline, coordinator arbitration and verification, and a deterministic report builder/validator (`scripts/report.py`) that enforces static-analyzability gates, verifies file:line citations, and outputs a compliance-style report without claiming certified conformance.
