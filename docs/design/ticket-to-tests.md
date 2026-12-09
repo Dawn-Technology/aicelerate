@@ -55,6 +55,22 @@ None of the other open PRs has to change for this to work. Each already does one
 
 Where two descriptions still claim the same request after merge (for example "test cases for a ticket"), the routing matrix below will show it, and the maintainers can narrow a description then, with evidence.
 
+## Where the skills still overlap, and where each overlap lives
+
+Read from the open PRs. None of this asks an author to change anything now; it says where the shared part lives once the pieces are in.
+
+| Overlap | Where it shows | Lives in |
+|---|---|---|
+| Deciding which cases exist (happy path, edge, negative, regression, plus the other techniques) | #43 derives its own four categories; `test-design` has them as technique cards among others | `test-design`. A renderer or a placer says "derive with `test-design`" and keeps its own layout. |
+| Finding what is already covered | #43 reads existing code tests; #92 searches existing scenarios; `plan-tests` step 6 does both | `plan-tests` step 6, for code tests. #92 searching a scenario library is the library case of the same step. |
+| Whether the criteria are testable | `plan-tests` and #43 both flag vague criteria | `prepare-ticket` (rubric check 7). Planners and renderers take its criteria as given and send back what is unclear. |
+| What the change touches | `plan-tests` scope step and `prepare-ticket`'s own trace | `prepare-ticket`. The plan takes its Implementation notes and traces only what is missing. |
+| Tag and ID syntax | #92 teaches `@<PREFIX>-<NN>`; `gherkin` teaches `PR01` without a hyphen so an ID is never mistaken for a ticket key | `gherkin`. A project's priority and smoke tags (#92) are a convention on top of it. |
+| What a result may claim | `test-pr-guide`, `test-pr-e2e`, `test-ios` each report results | `test-pr-guide/references/evidence-rules.md` (#97). The `test-pr-e2e` skipped scenario is reported as not tested. |
+| Security and accessibility cases | #78 and #32 are audits; the techniques could also write cases | The audits. A technique card delegates to them. |
+
+A Definition of Ready was proposed for `prepare-ticket` and withdrawn: the skill already traces dependents and already checks the ingredients, and a with-and-without comparison on six tickets found no difference.
+
 ## Checks that go with it
 
 - A routing matrix in `tests/triggers` (`matrix.json`, added in this PR): crossed prompts across the skills above, reported as OK, NEAR-TIE, WRONG or SKIPPED. A skill that is not in the plugin yet is ignored, so it works before and after any skill lands. It is advisory in CI and does not block a PR; `--strict` makes a wrong first answer fail.
