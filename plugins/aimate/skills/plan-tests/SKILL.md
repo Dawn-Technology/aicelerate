@@ -62,7 +62,7 @@ Report coverage per criterion: covered, partly covered (say which cases), or not
 
 ## After the plan
 
-Offer the next step, do not start it: `test-pr-guide` for a manual guide for a PR, or `test-pr-e2e` for browser tests of it. The case ids from this plan are the names those results are reported against.
+Offer the next step, do not start it: `test-pr-guide` for a manual guide for a PR, or `test-pr-e2e` for browser tests of it. The case ids from this plan are the names those results are reported against. When the project keeps its plans in a store, [references/plan-store.md](references/plan-store.md) lists what the store must keep.
 
 ## Not this skill
 
