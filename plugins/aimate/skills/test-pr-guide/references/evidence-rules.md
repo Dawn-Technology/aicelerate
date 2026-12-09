@@ -12,6 +12,7 @@ Shared by [`test-pr-guide`](../SKILL.md) and [`test-pr-e2e`](../../test-pr-e2e/S
 
 - A result is **pass**, **fail** or **not tested**. There is no softer word ("looks fine", "mostly works", "passed with observations").
 - **Not tested** is used where no verdict could be made (missing data, no access, a platform not available), and it always carries the reason. It is a result, not an omission.
+- In the `test-pr-e2e` report, `⏭ skipped` means not tested: it names the reason the same way.
 - A scenario that died, timed out or was skipped without recording a verdict is listed as not tested, with the reason. Never leave it out so the report reads cleaner than the run was.
 - The overall verdict follows the data: **fail** if any scenario failed; **pass** only if every scenario passed; otherwise **incomplete**, naming what was not tested. Failures come first in the report.
 
@@ -24,6 +25,7 @@ Shared by [`test-pr-guide`](../SKILL.md) and [`test-pr-e2e`](../../test-pr-e2e/S
 ## Repeated runs
 
 - Keep the runner's own summary (passed, failed, skipped) next to the report and compare the counts. A difference means some tests ended without recording a result.
+- `test-pr-e2e` has its own narrower rule for corrupted form data (one clean re-run shows tooling flakiness, not a defect); it stays as it is. This rule covers every other failure.
 - Re-run only the failures, once, to separate a glitch from a real failure. One passing re-run does not prove a glitch: a timing problem passes now and then. When a failure looks timing-related, run it several times and report the rate.
 - When the content under test was picked at run time (the first article, a random record), write down which one.
 - Do not work around the page to get a green result (hiding a popup, skipping an overlay the user would see). Report what was blocked and let a person decide.
@@ -34,4 +36,4 @@ Some outcomes can only be proved where the tester has no access (logs, a databas
 
 ## Secrets
 
-Credentials never appear in a report, screenshot, trace or command output. Show that a value is present or its length, never the value.
+This widens the password-field rule in `test-pr-e2e` to the whole report. Credentials never appear in a report, screenshot, trace or command output. Show that a value is present or its length, never the value.
