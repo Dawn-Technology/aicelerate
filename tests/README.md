@@ -30,6 +30,15 @@ Validates, with no dependencies and no network:
 
 Exit code 0 means all checks passed; any violation prints one line per finding and exits 1. A failure here means the plugin is broken as shipped. Fix the finding, don't loosen the check.
 
+## Routing matrix
+
+```bash
+node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json          # report only
+node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json --strict # exit 1 on a wrong first answer
+```
+
+Crossed prompts for the skills that turn a ticket into tests and run them (`tests/triggers/matrix.json`): each prompt lists the skills that are an acceptable first answer. The report marks each prompt `OK`, `NEAR-TIE` (the top two scores are within 10%, so a small wording change elsewhere can flip it), `WRONG` (another skill ranks first) or `SKIPPED` (none of the acceptable skills is in the plugin yet). A skill that is not in the plugin is ignored, so the matrix works before and after any skill lands. It is advisory in CI: it shows overlaps without blocking a PR. Like the rest of this tier it is a lexical proxy for routing, not the behavioral tier.
+
 ## When which check runs
 
 ```mermaid
