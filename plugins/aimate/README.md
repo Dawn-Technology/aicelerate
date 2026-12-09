@@ -2,7 +2,7 @@
 
 AI Automation Teamate.
 
-AI Acceleration supporting SDLC — reusable skills for security auditing, architecture review, repository workflows, project integration setup, and development planning.
+AI Acceleration supporting SDLC — reusable skills for security and accessibility auditing, architecture review, repository workflows, project integration setup, and development planning.
 
 See [release notes](RELEASE_NOTES.md) for changes and migration instructions.
 
@@ -73,6 +73,18 @@ The architecture gate sees changes that come through pull requests; this skill f
 Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
 
 **Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
+### `wcag-audit`
+
+> WCAG 2.1 Level AA (default, 50 criteria) and WCAG 2.2 Level AA (55 criteria) static source-code web accessibility audit with complete criterion accounting and evidence-backed findings.
+
+Reviews web application source against every WCAG 2.1 A/AA (default) or WCAG 2.2 A/AA success criterion, distinguishes definite failures from rendering-dependent manual review, and writes a compliance-style report without claiming certified conformance.
+
+A deterministic scanner (`scripts/scan.py`) inventories the source and emits candidate leads. Two evaluator subagents on distinct models (exactly two calls) decide verdicts, and the coordinator arbitrates disagreements. `scripts/report.py` merges the outputs, enforces the verdict gates (rendering-dependent criteria can only be NEEDS_REVIEW or N/A), verifies citations, and renders and checks the report. Pass `--standard 2.2` to audit against WCAG 2.2 instead of the default 2.1. Python 3.8+ is required. Run the self-tests with `python3 -m unittest discover -s plugins/aimate/skills/wcag-audit/tests`.
+
+**Trigger phrases:** "web accessibility audit", "accessibility audit", "a11y audit", "WCAG audit", "WCAG check", "web accessibility compliance review"
 
 ---
 
