@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.13.0 (2026-12-09)
+
+- `test-pr-guide` and `test-pr-e2e` share one set of evidence rules (`test-pr-guide/references/evidence-rules.md`). Every result names what was done, expected and seen, with evidence, and belongs to a commit. A result is pass, fail or not tested with its reason; nothing softer. A scenario that died or was skipped without a verdict is listed, not left out. Scenarios assert the outcome the change delivers rather than a nearby proxy, and a failure is re-checked from a second angle before it is reported. Repeated runs reconcile the runner's summary with the report and separate a glitch from a real failure with an isolated re-run, not a single lucky pass. Outcomes the tester cannot reach get a proof request instead of a guess. The `test-pr-e2e` report's overall verdict gains INCOMPLETE, so a run with untested scenarios no longer reads as PASS.
+
 ## 4.10.0 (2026-12-05)
 
 - `test-pr-e2e` also runs on Microsoft's `playwright-cli`, so agents with shell access no longer need the Playwright MCP server. Step 0 picks the backend: MCP when its tools are present, otherwise `playwright-cli` when it is on the PATH, otherwise a hard stop that names both installs. The skill body still names the MCP tools; the new `references/playwright-cli.md` maps each one to its CLI command, runs the browser in its own named session, and covers the two tools the CLI lacks (`browser_fill_form` becomes one `fill` per field with the field read-back always on; `browser_wait_for` becomes a `run-code` wait). The mapping was checked against `@playwright/cli` 0.1.22, including that `console` and `requests` reset on every navigation the way the MCP tools do.
