@@ -20,7 +20,7 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 
 The flow: criteria → plan → test design → writing, rendering or placement → execution and evidence.
 
-A renderer takes its cases from the plan, or from the test-design scan when run alone. It does not derive cases from a list of its own.
+A renderer can take its cases from the plan or from the test-design scan, so that coverage does not depend on one author's list of techniques.
 
 Why test design is not part of `gherkin`: deciding which techniques apply is the same work whether the cases end up as Gherkin or as the manual steps of a test document. Gherkin is one output format. Keeping them apart also removes the plan and traceability claims from the `gherkin` description, which collide with `plan-tests` in routing.
 
@@ -39,14 +39,19 @@ The proposal is one card per technique, and a scan step that never names a techn
 
 Adding a technique is then one file. The scan is repeatable and auditable; it is not guaranteed to give identical answers on every run, because a model answers the questions.
 
-## What each open PR is asked to do
+## Where each open PR fits
 
-- **#95, #97:** nothing; they are upstream or independent. #95 and #94 both edit `prepare-ticket` and need one rebase between them.
-- **#96:** leaves the choice of technique to `test-design` and the scenario rules to `gherkin`, and says that making criteria testable is `prepare-ticket`'s job. It links to both once they are merged.
-- **#43:** narrows its description to a manual test document for a ticket, takes its cases from the plan or the scan, and asks for approval of the exact text before posting to a tracker.
-- **#92:** follows the `gherkin` rules instead of its own copy of them, keeps the search-before-writing steps, IDs and privacy rules, and moves the Tuskr CSV into a separate optional export.
-- **#85 and the platform stack:** reuse the shared evidence rules rather than restating them; decide where shared rules live so a platform plugin can reach them.
-- **#56:** skills with side effects, such as browser runs, are explicit-only; planners and renderers are routed automatically. This shrinks the routing matrix.
+None of the other open PRs has to change for this to work. Each already does one of these jobs; the note shows which, so the pieces can be read together.
+
+- **#43 `write-test-scenarios`:** the rendering layer for a person. It reads the ticket through the tracker route, derives manual scenarios per criterion, flags what is unclear instead of inventing it, and writes a manual test document. Its own derivation (happy, edge, negative, regression) is one way to do the design step; when `test-design` exists it can use it, and nothing breaks if it does not.
+- **#92 `write-test-cases`:** the placement layer. Its strength is searching the existing scenario library first, adding only what is new, and keeping IDs stable. Its Tuskr CSV is the export layer; it can stay in the same skill, and a separate export skill is an option later, not a precondition.
+- **#85 and the platform stack:** the execution layer for iOS. They already follow the pattern used here: platform skills load the base skills and add the platform on top. The shared evidence rules (#97) are what their results are reported against.
+- **#56:** explicit-only invocation fits the layers: skills that run things are explicit, planners and renderers are routed automatically.
+- **#78 and #32:** audits that a technique card can delegate to (security controls, accessibility) instead of writing cases by hand.
+- **#95, #97, #96:** ours: criteria, evidence and the plan. #96 is being aligned with this note. #95 and #94 both edit `prepare-ticket`; that needs one rebase between them and is for their authors to decide.
+- **#93, #37, #42:** not part of this flow.
+
+Where two descriptions still claim the same request after merge (for example "test cases for a ticket"), the routing matrix below will show it, and the maintainers can narrow a description then, with evidence.
 
 ## Checks that go with it
 
@@ -59,9 +64,8 @@ Adding a technique is then one file. The scan is repeatable and auditable; it is
 2. #96, #97, #95 (any order).
 3. The `gherkin` skill, moved unchanged apart from neutral example IDs.
 4. `test-design`: it takes the technique, plan-level and negative-testing content out of `gherkin`, adds the cards and the scan, and `gherkin` shrinks to writing rules.
-5. #43, rebased.
-6. #92, reshaped; then the export skill.
-7. The routing matrix.
-8. New techniques as experimental cards.
+5. #43 and #92, as their authors have them.
+6. The routing matrix.
+7. New techniques as experimental cards.
 
 Version numbers are taken at merge time.
