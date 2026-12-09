@@ -133,5 +133,6 @@ Structure the output as follows:
 - For UI changes: mention which environment or theme to use if the project supports multiple
 - If changes are behind a feature flag or config toggle: specify exactly how to enable it using the project's actual config mechanism
 - If the change is not user-visible (e.g. logging, internal refactor): say so clearly in the Context block and describe how to verify indirectly — e.g. check logs using the command discovered in Step 3, run a specific flow and confirm no errors appear
-- Never write "verify it works" without a concrete expected outcome — every scenario needs an explicit Expected line
+- Never write "verify it works" without a concrete expected outcome — every scenario needs an explicit Expected line, and it describes the outcome the change delivers, not a proxy for it (see the [evidence rules](references/evidence-rules.md))
+- Tell the tester to record each result as pass, fail or not tested (with the reason) and to attach the evidence the rules ask for
 - Flag scenarios that cannot be tested without production data

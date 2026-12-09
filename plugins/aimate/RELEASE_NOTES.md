@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.13.0 (2026-12-09)
+
+- `test-pr-guide` and `test-pr-e2e` share one set of evidence rules (`test-pr-guide/references/evidence-rules.md`). Every result names what was done, expected and seen, with evidence, and belongs to a commit. A result is pass, fail or not tested with its reason; nothing softer. A scenario that died or was skipped without a verdict is listed, not left out. Scenarios assert the outcome the change delivers rather than a nearby proxy, and a failure is re-checked from a second angle before it is reported. Repeated runs reconcile the runner's summary with the report and separate a glitch from a real failure with an isolated re-run, not a single lucky pass. Outcomes the tester cannot reach get a proof request instead of a guess. The `test-pr-e2e` report's overall verdict gains INCOMPLETE, so a run with untested scenarios no longer reads as PASS.
+
 ## 4.11.1 (2026-12-09)
 
 - `test-pr-e2e` no longer matches plain browser requests such as "use playwright-cli to open example.com and take a screenshot". Its description now says it is for QA of a named PR, MR or branch, and drops the generic Playwright MCP and playwright-cli wording. It stays model-invocable.
