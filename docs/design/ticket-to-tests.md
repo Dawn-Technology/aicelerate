@@ -8,7 +8,7 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 
 | Layer | Owner | Holds | Open PR |
 |---|---|---|---|
-| Criteria | `prepare-ticket` | making the criteria testable (Definition of Ready) | #95 |
+| Criteria | `prepare-ticket` | making the criteria testable, as it does today | on main |
 | Plan | `plan-tests` | criteria register, trace both ways, scope of the change, layer per case, exit criteria | #96 |
 | Test design | `test-design` (new) | which techniques apply to a source, and the cases they produce: technique cards, the applicability scan, derived and risk-based rules, negative testing, path analysis, charters | planned |
 | Writing | `gherkin` | how a scenario is written: style, Background, Outline, tags syntax, test data tables, language, files | planned (move) |
@@ -48,7 +48,7 @@ None of the other open PRs has to change for this to work. Each already does one
 - **#85 and the platform stack:** the execution layer for iOS. They already follow the pattern used here: platform skills load the base skills and add the platform on top. The shared evidence rules (#97) are what their results are reported against.
 - **#56:** explicit-only invocation fits the layers: skills that run things are explicit, planners and renderers are routed automatically.
 - **#78 and #32:** audits that a technique card can delegate to (security controls, accessibility) instead of writing cases by hand.
-- **#95, #97, #96:** ours: criteria, evidence and the plan. #96 is being aligned with this note. #95 and #94 both edit `prepare-ticket`; that needs one rebase between them and is for their authors to decide.
+- **#97, #96:** ours: evidence and the plan. #96 is being aligned with this note. Nothing here depends on a change to `prepare-ticket`; #94 edits it and that is for its author and the maintainers.
 - **#93, #37, #42:** not part of this flow.
 
 Where two descriptions still claim the same request after merge (for example "test cases for a ticket"), the routing matrix below will show it, and the maintainers can narrow a description then, with evidence.
@@ -61,7 +61,7 @@ Where two descriptions still claim the same request after merge (for example "te
 ## Order
 
 1. This note.
-2. #96, #97, #95 (any order).
+2. #96, #97 (any order).
 3. The `gherkin` skill, moved unchanged apart from neutral example IDs.
 4. `test-design`: it takes the technique, plan-level and negative-testing content out of `gherkin`, adds the cards and the scan, and `gherkin` shrinks to writing rules.
 5. #43 and #92, as their authors have them.
