@@ -55,7 +55,7 @@ Where two descriptions still claim the same request after merge (for example "te
 
 ## Checks that go with it
 
-- A routing matrix in `tests/triggers`: one positive prompt per skill above and the crossed negatives, added once the skills are in.
+- A routing matrix in `tests/triggers` (`matrix.json`, added in this PR): crossed prompts across the skills above, reported as OK, NEAR-TIE, WRONG or SKIPPED. A skill that is not in the plugin yet is ignored, so it works before and after any skill lands. It is advisory in CI and does not block a PR; `--strict` makes a wrong first answer fail.
 - A lint for technique cards: closed questions, rules that use only the card's own question ids, an expected-result rule that needs no decision.
 
 ## Order
@@ -65,7 +65,7 @@ Where two descriptions still claim the same request after merge (for example "te
 3. The `gherkin` skill, moved unchanged apart from neutral example IDs.
 4. `test-design`: it takes the technique, plan-level and negative-testing content out of `gherkin`, adds the cards and the scan, and `gherkin` shrinks to writing rules.
 5. #43 and #92, as their authors have them.
-6. The routing matrix.
+6. The routing matrix (in this PR, advisory).
 7. New techniques as experimental cards.
 
 Version numbers are taken at merge time.
