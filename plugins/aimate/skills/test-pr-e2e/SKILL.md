@@ -1,9 +1,9 @@
 ---
 name: test-pr-e2e
-description: Test a PR or MR like a human QA engineer using Playwright MCP or playwright-cli. Analyzes the diff (or diffs, for a multi-service/microservice feature spanning several PRs) to generate a scenario list (Phase 1), then executes each scenario live in a browser with inline logging and screenshots (Phase 2). Use when asked to "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", or "test this feature across these PRs/services".
+description: 'Test a specific PR or MR like a human QA engineer in a live browser. Analyzes the diff (or diffs, for a multi-service/microservice feature spanning several PRs) to generate a scenario list (Phase 1), then executes each scenario live in a browser with inline logging and screenshots (Phase 2). Use only when asked to QA or browser-test a PR, MR or branch: "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", or "test this feature across these PRs/services". Skip it for plain browser tasks that name no PR or MR.'
 metadata:
   author: Kay Joosten <kay.joosten@dawn.tech>
-  version: 1.2.0
+  version: 1.2.1
   dependencies:
     - review-pr
     - test-pr-guide
