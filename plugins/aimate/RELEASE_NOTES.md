@@ -1,6 +1,6 @@
 # Release notes
 
-## 4.11.2 (2026-12-09)
+## 4.11.1 (2026-12-09)
 
 - `test-pr-e2e` no longer matches plain browser requests such as "use playwright-cli to open example.com and take a screenshot". Its description now says it is for QA of a named PR, MR or branch, and drops the generic Playwright MCP and playwright-cli wording. It stays model-invocable.
 
