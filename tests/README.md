@@ -24,6 +24,7 @@ Validates, with no dependencies and no network:
 - `marketplace.json` parses and every plugin `source` path exists.
 - `plugins/aimate/plugin.json` parses, and its `version` matches both the marketplace entry and the newest `## x.y.z` heading in `RELEASE_NOTES.md`.
 - Every directory under `plugins/aimate/skills/` contains a `SKILL.md` whose frontmatter has `name` and `description`, with `name` equal to the directory name.
+- Every `SKILL.md` frontmatter is valid YAML for strict parsers such as js-yaml and PyYAML. An unquoted value fails when it contains `: ` or ` #`, or starts with a YAML indicator such as `[`, `{`, `&`, `*`, `!`, `|`, `>`, `%`, `@` or a backtick. A quoted value needs its closing quote and, in double quotes, valid escapes. Duplicate keys fail too. The fix is almost always to wrap the value in double quotes.
 - Every relative markdown link in a `SKILL.md` or its `references/` resolves to an existing file. Bare `…` targets are treated as placeholders in example content and skipped.
 - No `SKILL.md` exceeds the line budget (500 lines, set at the top of the script).
 

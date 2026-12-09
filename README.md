@@ -2,6 +2,25 @@
 
 An agent plugin marketplace by Dawn Technology, containing the `aimate` plugin with reusable skills for support in our Assured Delivery Process.
 
+## Install
+
+Add the marketplace `Dawn-Technology/aicelerate` once, then install the `aimate` plugin. Pick your client:
+
+**GitHub Copilot app**: open **Customize**, add the marketplace through the settings control next to the marketplace dropdown, then find `aimate` under **Browse** and install it.
+
+**GitHub Copilot CLI**: both steps work inside a session.
+
+```
+/plugin marketplace add Dawn-Technology/aicelerate
+/plugin install aimate@aicelerate
+```
+
+**VS Code**: add the marketplace to `settings.json`, then install from the Extensions view. Steps under [Install details](#install-details).
+
+**Claude Code**: works as an alternative outside Copilot. Same two `/plugin` commands as the CLI, typed in the prompt. On Windows, read the symlink note under [Install details](#install-details) first.
+
+Updates and the terminal variants are under [Install details](#install-details).
+
 ## Start here
 
 Skills respond to natural phrasing, and can always be invoked by name.
@@ -14,6 +33,9 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A tiny change | `implement-ticket` |
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
+| An existing system, no architecture docs | `draft-architecture` |
+| A new repo that needs the architecture template | `init-architecture` |
+| Doubt whether the design still matches what runs | `check-architecture-drift` |
 
 A "ticket" here is any work description: a Jira/GitHub/GitLab item by its key, or text you paste into the chat. With tracker routing configured, results are written back to the tracker; without it, you get them in the chat.
 
@@ -51,12 +73,12 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 ## Checks, at any point
 
 - `asvs-audit` — OWASP ASVS security audit of the codebase
+- `wcag-audit` — static WCAG 2.1/2.2 AA web accessibility audit of the codebase
 - `review-architecture` — where the codebase is hardest to change, with a refactoring roadmap
+- `check-architecture-drift` — what runs that the design does not show, and the other way around, as ticket candidates
 - `test-pr-e2e` — browser-test a PR with Playwright, like a QA engineer would
 - `test-pr-guide` — a manual test guide for a PR, for a human tester
 - `review-local` — findings on local changes before you commit
-
-wcag-audit (accessibility) is in development.
 
 ## Support skills
 
@@ -67,7 +89,7 @@ wcag-audit (accessibility) is in development.
 
 Internal, not for direct use: `fetch-ticket` (reads a tracker item and returns it provider-neutral) and `code-review` (the shared review core). The skills above invoke them where needed.
 
-## Install
+## Install details
 
 ### Visual Studio Code
 
@@ -99,9 +121,7 @@ Run **Extensions: Check for Extension Updates** from the Command Palette.
 
 ### GitHub Copilot CLI
 
-#### Via the marketplace (recommended)
-
-Register the marketplace once, then install by name:
+The in-session `/plugin` commands at the top also exist as terminal commands:
 
 ```bash
 copilot plugin marketplace add Dawn-Technology/aicelerate
@@ -109,6 +129,8 @@ copilot plugin install aimate@aicelerate
 ```
 
 #### Direct install
+
+Without registering the marketplace:
 
 ```bash
 copilot plugin install Dawn-Technology/aicelerate:plugins/aimate
@@ -122,7 +144,7 @@ copilot plugin update aimate
 
 ### Claude Code Compatibility
 
-The marketplace is also compatible with Claude Code. Register it, then install by name:
+The marketplace is also compatible with Claude Code. The `/plugin` commands from the top work in the prompt; the terminal variants:
 
 ```bash
 claude plugin marketplace add Dawn-Technology/aicelerate

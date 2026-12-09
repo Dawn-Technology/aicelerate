@@ -41,3 +41,5 @@ Temporary Items
 evals/results/
 evals/runner/pipelines.local.json
 plugins/aimate/evals/plugin/results/
+
+__pycache__/
