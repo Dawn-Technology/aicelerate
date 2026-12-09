@@ -282,6 +282,16 @@
         "give me an architecture review of this codebase, where is it hardest to change",
         "review this PR and post findings"
       ]
+    },
+    "gherkin": {
+      "positive": [
+        "write Gherkin scenarios for this user story",
+        "review my .feature file against our Gherkin rules",
+        "turn these acceptance criteria into Given/When/Then scenarios with test data tables"
+      ],
+      "negative": [
+        "write the commit message for my staged changes"
+      ]
     }
   },
   "collision_allow": [
