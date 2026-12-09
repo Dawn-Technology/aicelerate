@@ -145,7 +145,8 @@
         "QA this PR automatically in a real browser"
       ],
       "negative": [
-        "how do I manually test this PR?"
+        "how do I manually test this PR?",
+        "use playwright-cli to open example.com and take a screenshot"
       ]
     },
     "test-pr-guide": {
