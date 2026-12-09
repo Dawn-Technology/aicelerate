@@ -10,6 +10,7 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 |---|---|---|---|
 | Criteria | `prepare-ticket` | making the criteria testable, as it does today | on main |
 | Plan | `plan-tests` | criteria register, trace both ways, scope of the change, layer per case, exit criteria | #96 |
+| Plan store (optional) | a folder of files, a test management tool or a tracker | keeps plans, cases and the trace between runs; takes the plan as given and does not derive again | none |
 | Test design | `test-design` (new) | which techniques apply to a source, and the cases they produce: technique cards, the applicability scan, derived and risk-based rules, negative testing, path analysis, charters | planned |
 | Writing | `gherkin` | how a scenario is written: style, Background, Outline, tags syntax, test data tables, language, files | planned (move) |
 | Rendering | `write-test-scenarios` | a manual test document for a ticket | #43 |
@@ -21,6 +22,8 @@ Several open pull requests add skills that turn a ticket into tests. Each is use
 The flow: criteria → plan → test design → writing, rendering or placement → execution and evidence.
 
 No layer redoes the work of the one before it. The plan takes its criteria and its scope from `prepare-ticket` when that skill prepared the ticket, and traces only what is missing; it does not re-check whether the criteria are testable or search again for what the change touches. `prepare-ticket` already traces dependents on its own, which is why a separate Definition of Ready was not needed.
+
+Where a project keeps its plans in a store, the store sits behind the plan and nothing else changes: `plan-tests` still writes the plan, and the store keeps what the trace needs so it survives from one run to the next. That is the criterion's code from its source (with the plan's `AC<n>` as the fallback), a stable case id, the case kind, the technique id for derived cases, the layers per case, and a reference to the version of the source the plan was made from. `plan-tests` lists these in `references/plan-store.md`. The store reports results against the same case ids as the evidence rules (#97), and it does not re-check the criteria or choose techniques again.
 
 A renderer can take its cases from the plan or from the test-design scan, so that coverage does not depend on one author's list of techniques.
 
