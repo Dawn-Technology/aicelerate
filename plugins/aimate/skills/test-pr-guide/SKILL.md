@@ -1,6 +1,6 @@
 ---
 name: test-pr-guide
-description: Use when the user wants to know how to manually test code changes on a branch or PR - analyzes the diff, identifies what changed, and produces a step-by-step guide a real person can follow to verify the feature or fix works, including any required setup like fixtures, mock SPs, or config. Also use when asked for a test plan, QA checklist, or "how do I test this PR", when a branch, PR, MR, or diff is already in context. Triggers only on a diff/branch/PR/MR reference — a request anchored on a ticket or issue instead (no diff), e.g. "write test scenarios for ABC-123", goes to write-test-scenarios; when a bare "test plan" or "QA checklist" request names neither, ask which one before proceeding.
+description: Use when the user wants to know how to manually test code changes on a branch or PR - analyzes the diff, identifies what changed, and produces a step-by-step guide a real person can follow to verify the feature or fix works, including any required setup like fixtures, mock SPs, or config. Also use when asked to write a QA checklist for this branch, give a step-by-step test plan for these changes, or "how do I test this PR". A request anchored on a ticket or issue instead, with no code changes in context, goes to write-test-scenarios; when a bare "test plan" or "QA checklist" request names neither, ask which one before proceeding.
 metadata:
   author: Kay Joosten <kay.joosten@dawn.tech>
   version: 1.4.0

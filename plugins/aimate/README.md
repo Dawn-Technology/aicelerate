@@ -176,7 +176,7 @@ The [15 fixed review scenarios](skills/code-review/evals/scenarios.json) cover u
 
 > Reusable ticket reader for Jira work items, GitHub Issues, and GitLab Issues.
 
-Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket` and `implement-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
+Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, and `write-test-scenarios`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
 
 ---
 
@@ -453,9 +453,12 @@ Use `write-prd` to turn a larger feature or application idea into a Product Requ
 
 Start here when you already have a ticket or user story. `prepare-ticket` checks the claims against the repository, resolves material outcome decisions, and rewrites the description as an **intent-driven specification**. It states why the change matters, the intended outcome, acceptance criteria, and boundaries, while leaving implementation choices to the developer. It assesses readiness and saves only approved changes; the ready specification feeds optional planning or goes directly to `implement-ticket`.
 
+`write-test-scenarios` can derive manual scenarios from the ticket's acceptance criteria before or independently of implementation.
+
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `prepare-ticket` | aimate | Turn a Jira, GitHub, or GitLab ticket into an intent-driven specification and assess its readiness |
+| `write-test-scenarios` | aimate | Derive manual test scenarios per acceptance criterion from a ticket |
 | `grilling` | External | Relentlessly interview yourself on the problem, constraints, and assumptions until shared understanding is reached |
 | Jira via `acli` or Atlassian MCP | Project-configured via `configure-mcp` | Read existing Jira tickets for background context before defining scope |
 

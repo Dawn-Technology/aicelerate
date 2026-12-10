@@ -1,6 +1,6 @@
 ---
 name: write-test-scenarios
-description: Use when asked to write test scenarios, create test cases, or design QA scenarios for a Jira work item, GitHub Issue, or GitLab Issue — ticket-level test design, anchored on a ticket/issue reference, done at refinement or parallel to development, with no branch, PR, MR, or diff required. Does not trigger on "how do I test this PR/MR", "write a QA checklist for this branch", or anything else diff/branch-based — test-pr-guide covers that; when a request names neither a ticket nor a PR/MR/branch, ask which one before proceeding.
+description: Use when asked to write test scenarios for a ticket, create test cases, or write a manual test document for a Jira work item, GitHub Issue, or GitLab Issue — ticket-level test design, anchored on a ticket/issue reference, done at refinement or parallel to development. For requests anchored on code changes, use test-pr-guide instead; when neither a ticket nor code changes are in context, ask which one before proceeding.
 metadata:
   author: "Kay Joosten <kay.joosten@dawn.tech>"
   version: 1.0.0
@@ -70,7 +70,7 @@ Every comment offered below is written as the provider's own format accepts, not
 
 1. Gather light, **read-only** context: the areas of the codebase the ticket's acceptance criteria touch, any existing tests that already cover them, and fixtures or seed data a tester would need. Do not edit anything. Record the evidence commit (`git rev-parse HEAD`) as `evidence_sha` — every scenario's "verified against the code" claim is true as of this commit.
 2. Derive scenarios (Phase 4) using this context to make setup steps and preconditions concrete.
-3. Write the output to `docs/specs/<ticket-id>-<slug>.test.md`, next to the PRD/plan for that ticket. When `ticket.id` is unavailable (pasted-text mode), use `docs/specs/<YYYY-MM-DD>-<slug>.test.md` instead, mirroring `write-plan`'s fallback. Create the folder if it does not exist. If the target file already exists, create a new file with a `-HHMM` suffix unless the user explicitly requests overwrite.
+3. Write the output to `docs/specs/<ticket-id>-<slug>.test.md`, where `<slug>` is a short kebab-case description of the ticket. When `ticket.id` is unavailable (pasted-text mode), use `docs/specs/<YYYY-MM-DD>-<slug>.test.md` instead, using today's date. Create the folder if it does not exist. If the target file already exists, create a new file with a `-HHMM` suffix unless the user explicitly requests overwrite.
 4. Do not write scenarios into the tracker by default. When `ticket_route.provider` is `none` (pasted text), there is no route to write through — skip this offer and say the output is local-only. Otherwise, after the file is saved, ask once: **Post a link to this spec as a comment on the ticket?** On yes, post a short comment through `ticket_route` naming the file path and a one-line summary of what it covers — not the full scenarios. This skill never commits or pushes on its own: if the file is already committed and pushed, pin the comment to that commit; otherwise post it anyway and say the link resolves once the branch is pushed.
 
 ### Phase 3b — No repository available
@@ -92,7 +92,7 @@ Read acceptance criteria in this order of precedence: `ticket.ac_field.value` wh
 
 For each scenario, name the required test data, setup, and preconditions explicitly — a tester opens this document with nothing else open.
 
-**Flag, do not invent.** When a criterion is missing, ambiguous, or untestable as written (no observable expected outcome, contradicts another criterion, or depends on an undefined term), list it under "Flagged acceptance criteria" instead of writing a scenario for it. This is a consumer relationship to [#17](https://github.com/Dawn-Technology/aicelerate/issues/17) (testable acceptance criteria) — flag bad criteria, do not silently fix them here.
+**Flag, do not invent.** When a criterion is missing, ambiguous, or untestable as written (no observable expected outcome, contradicts another criterion, or depends on an undefined term), list it under "Flagged acceptance criteria" instead of writing a scenario for it. Flag bad criteria; do not silently fix them here.
 
 ## Output template
 
