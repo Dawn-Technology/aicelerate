@@ -176,7 +176,7 @@ The [15 fixed review scenarios](skills/code-review/evals/scenarios.json) cover u
 
 > Reusable ticket reader for Jira work items, GitHub Issues, and GitLab Issues.
 
-Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket` and `implement-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
+Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, and `write-test-scenarios`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
 
 ---
 
@@ -184,9 +184,19 @@ Parses the identifier, resolves the project's saved route, and returns one provi
 
 > Produce a step-by-step manual testing guide for a branch or PR.
 
-Analyzes the diff, identifies what changed, and writes a guide a real person can follow to verify the feature or fix works — including setup requirements, test scenarios, and expected outcomes. Supports GitLab MR URLs and local branches.
+Analyzes the diff, identifies what changed, and writes a guide a real person can follow to verify the feature or fix works — including setup requirements, test scenarios, and expected outcomes. Supports GitLab MR URLs and local branches. Triggers on a diff/branch/PR/MR reference; a ticket-only request with no diff goes to `write-test-scenarios` instead.
 
-**Trigger phrases:** "how do I test this PR", "create a test plan", "write a QA checklist", "how do I test this MR"
+**Trigger phrases:** "how do I test this PR", "create a test plan for this PR", "write a QA checklist for this MR", "how do I test this MR"
+
+---
+
+### `write-test-scenarios`
+
+> Design manual test scenarios from a ticket, mapped per acceptance criterion — before or independent of any implementation.
+
+Reads a Jira work item, GitHub Issue, or GitLab Issue through `fetch-ticket` and derives happy-path, edge, negative, and regression scenarios for each acceptance criterion, flagging criteria that are missing, ambiguous, or untestable instead of inventing scenarios for them. No branch or diff required, so it fits test design at refinement or parallel to development. With a repository open, light read-only context sharpens setup steps and the result is saved to `docs/specs/<ticket-id>-<slug>.test.md`; without one, scenarios come from the ticket alone, marked where unverified against code, saved to a local file, with an optional ticket comment after confirmation. Triggers on a ticket/issue reference; a PR/MR/branch/diff-based request goes to `test-pr-guide` instead.
+
+**Trigger phrases:** "write test scenarios for ABC-123", "create test cases for this ticket", "how should we test this ticket", "QA scenarios for this issue"
 
 ---
 
@@ -443,9 +453,12 @@ Use `write-prd` to turn a larger feature or application idea into a Product Requ
 
 Start here when you already have a ticket or user story. `prepare-ticket` checks the claims against the repository, resolves material outcome decisions, and rewrites the description as an **intent-driven specification**. It states why the change matters, the intended outcome, acceptance criteria, and boundaries, while leaving implementation choices to the developer. It assesses readiness and saves only approved changes; the ready specification feeds optional planning or goes directly to `implement-ticket`.
 
+`write-test-scenarios` can derive manual scenarios from the ticket's acceptance criteria before or independently of implementation.
+
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `prepare-ticket` | aimate | Turn a Jira, GitHub, or GitLab ticket into an intent-driven specification and assess its readiness |
+| `write-test-scenarios` | aimate | Derive manual test scenarios per acceptance criterion from a ticket |
 | `grilling` | External | Relentlessly interview yourself on the problem, constraints, and assumptions until shared understanding is reached |
 | Jira via `acli` or Atlassian MCP | Project-configured via `configure-mcp` | Read existing Jira tickets for background context before defining scope |
 

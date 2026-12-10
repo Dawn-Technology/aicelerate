@@ -37,6 +37,7 @@
         "validate-ticket",
         "fetch-ticket",
         "ticket-readiness",
+        "write-test-scenarios",
         "product-requirements-document",
         "user-stories",
         "estimation",

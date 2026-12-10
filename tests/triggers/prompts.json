@@ -159,6 +159,15 @@
         "run Playwright on this branch"
       ]
     },
+    "write-test-scenarios": {
+      "positive": [
+        "write test scenarios for ABC-123",
+        "write a manual test document for a ticket"
+      ],
+      "negative": [
+        "how do I manually test this PR?"
+      ]
+    },
     "estimate-time": {
       "positive": [
         "add time estimates to this implementation plan",

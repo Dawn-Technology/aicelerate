@@ -31,6 +31,8 @@
     "validate-ticket",
     "fetch-ticket",
     "ticket-readiness",
+    "write-test-scenarios",
+    "test-pr-guide",
     "estimate-time",
     "planning",
     "product-requirements-document",
