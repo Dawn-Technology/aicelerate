@@ -122,7 +122,20 @@
         "scan this codebase for vulnerabilities"
       ],
       "negative": [
-        "do an architecture review of this codebase"
+        "do an architecture review of this codebase",
+        "run a WCAG accessibility compliance review on this web app"
+      ]
+    },
+    "wcag-audit": {
+      "positive": [
+        "run an accessibility audit on this web app",
+        "do an a11y audit of this codebase",
+        "run a WCAG check on this repository",
+        "web accessibility compliance review"
+      ],
+      "negative": [
+        "run a security audit on this application",
+        "do an ASVS compliance review"
       ]
     },
     "test-pr-e2e": {
@@ -132,7 +145,8 @@
         "QA this PR automatically in a real browser"
       ],
       "negative": [
-        "how do I manually test this PR?"
+        "how do I manually test this PR?",
+        "use playwright-cli to open example.com and take a screenshot"
       ]
     },
     "test-pr-guide": {
@@ -234,6 +248,44 @@
     "ios-standards": {
       "positive": [],
       "negative": []
+    },
+    "draft-architecture": {
+      "positive": [
+        "draft the architecture docs from what already runs in this repo",
+        "we have no architecture documentation for this existing system, inventory it",
+        "reverse-engineer the C4 model from the kubernetes manifests",
+        "bootstrap docs/architecture for this brownfield project"
+      ],
+      "negative": [
+        "give me an architecture review of this codebase, where is it hardest to change",
+        "write a PRD for the new dashboard feature",
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in"
+      ]
+    },
+    "init-architecture": {
+      "positive": [
+        "set up docs/architecture for our new greenfield project",
+        "copy the architecture template into this new repo and fill it in",
+        "initialize the architecture docs and agent rules for this project",
+        "scaffold the solution architecture template for a new project"
+      ],
+      "negative": [
+        "draft the architecture docs from what already runs in this repo",
+        "we have no architecture documentation for this existing system, inventory it"
+      ]
+    },
+    "check-architecture-drift": {
+      "positive": [
+        "check for architecture drift between the design and what runs",
+        "does docs/architecture still match the deployed environment?",
+        "compare production with the C4 diagrams before go live",
+        "what runs in acceptance that is not in the design?"
+      ],
+      "negative": [
+        "give me an architecture review of this codebase, where is it hardest to change",
+        "review this PR and post findings"
+      ]
     }
   },
   "collision_allow": [
