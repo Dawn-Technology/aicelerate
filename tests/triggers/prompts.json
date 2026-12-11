@@ -245,6 +245,10 @@
         "run the tests locally and tell me what fails"
       ]
     },
+    "ios-standards": {
+      "positive": [],
+      "negative": []
+    },
     "draft-architecture": {
       "positive": [
         "draft the architecture docs from what already runs in this repo",

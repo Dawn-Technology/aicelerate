@@ -6,7 +6,7 @@ Automated checks for the aicelerate marketplace and the aimate plugin. The suite
 
 ```
 tests/
-  structural/     deterministic validation of manifests, skills and links (CI, blocking)
+  structural/     deterministic validation of manifests, skills, links, and the aimate anchors the aimate-ios layers use (CI, blocking)
   triggers/       deterministic skill-routing checks over descriptions (CI, blocking)
   claude-code/    headless smoke tests against the Claude Code CLI
   copilot-cli/    headless smoke tests against the GitHub Copilot CLI
@@ -30,11 +30,17 @@ Validates, with no dependencies and no network:
 
 Exit code 0 means all checks passed; any violation prints one line per finding and exits 1. A failure here means the plugin is broken as shipped. Fix the finding, don't loosen the check.
 
+```bash
+node tests/structural/check-layers.mjs
+```
+
+`review-ios` and `review-architecture-ios` run aimate's skills and change parts of them by name (phases, `code-review` input fields, report rows, `hotspots.py` flags), and three more iOS skills return `code-review`'s output format. This check lists those anchors and fails when one disappears from aimate, naming the iOS skill that uses it. When an aimate change trips it, update the iOS skill and the anchor in the same pull request.
+
 ## When which check runs
 
 ```mermaid
 flowchart LR
-    push[dev machine: git push] -->|pre-push hook| L1["layer 1: structural + routing (free, seconds)"]
+    push[dev machine: git push] -->|pre-push hook| L1["layer 1: structural + routing + script tests (free, seconds)"]
     pr[every pull request] --> L1
     merge[merge to main] --> L1
     local[dev machine: Claude Code] --> smoke["layer 2: Claude Code smoke"]
@@ -46,7 +52,7 @@ flowchart LR
 
 | Layer | Needs | Claude Code only | Copilot CLI only |
 |---|---|---|---|
-| 1 — structural + routing checks | Node, nothing else | ✓ | ✓ |
+| 1 — structural + routing checks, script tests | Node and Python 3.9+ (plus git; `swift` for the test that uses it) | ✓ | ✓ |
 | 2 — host smoke + promise-and-fire | the host CLI, authenticated | `tests/claude-code/`, `claude plugin eval` | `tests/copilot-cli/` (smoke + routing) |
 | 3 — behavioral evals | Claude Code CLI + API access | ✓ | ✗ for now (the runner drives `claude`; a Copilot-driven runner is planned, the session events already give it a trace) |
 
@@ -64,7 +70,7 @@ When your change touches a skill or its description, also run the paid checks it
 
 ## When what runs (CI)
 
-`.github/workflows/test.yml` runs one job: on every pull request and merge to main, the free deterministic checks (structural + routing) run and block on failure.
+`.github/workflows/test.yml` runs one job: on every pull request and merge to main, the free deterministic checks (structural + routing + script tests) run and block on failure.
 
 The paid layers run locally, not in CI, because the runners have no authenticated agent access: there is no Anthropic API key for this repo (the Claude Code smoke tests and the eval runner both drive `claude` for real), and the Copilot CLI needs an interactively authenticated GitHub account with a Copilot entitlement. If a key or a Copilot service account becomes available, the same scripts run unchanged in a workflow. Result folders are gitignored; eval scores are advisory against the pinned baseline, never a merge gate — the reasoning is in `evals/README.md`.
 
@@ -76,7 +82,7 @@ node tests/triggers/run-triggers.mjs --min-rank1 90  # enforce the rank-1 floor 
 node tests/triggers/run-triggers.mjs --verbose       # top-3 ranking per prompt
 ```
 
-`tests/triggers/prompts.json` holds, per skill, positive prompts (things a developer actually types that must route to the skill) and negative prompts (adjacent requests that must not). The checker ranks each prompt against every skill description with stemmed TF-IDF over unigrams and bigrams, cosine-normalized so long descriptions carry no advantage, and also flags any two descriptions similar enough to misroute (allow-list intentional pairs under `collision_allow`).
+`tests/triggers/prompts.json` holds, per skill, positive prompts (things a developer actually types that must route to the skill) and negative prompts (adjacent requests that must not). The checker ranks each prompt against the skill descriptions installed in the situation it describes: an aimate prompt against aimate's skills (aimate installs on its own), an add-on prompt such as aimate-ios against aimate plus that add-on (it requires aimate). With an add-on installed, no aimate prompt may route to one of the add-on's skills, and a skill name used in two plugins is an error. Ranking uses stemmed TF-IDF over unigrams and bigrams, cosine-normalized so long descriptions carry no advantage. The checker also flags any two descriptions similar enough to misroute (allow-list intentional pairs under `collision_allow`).
 
 This is a lexical approximation of routing: it catches a description missing the vocabulary users type, and an over-broad description that outranks the right skill. It cannot judge semantics; prompts that need semantic routing, non-English phrasings for example, go under `tier3_only` and are exercised by the behavioral tier instead. A failure here usually means the description needs fixing, not the eval.
 
