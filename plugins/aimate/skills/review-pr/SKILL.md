@@ -219,6 +219,8 @@ Render each finding using the canonical chat format defined by [code-review](../
 
 If there are no findings, state that explicitly without implying that unresolved review gaps are cleared.
 
+When the `review.code-review` slot sets `after-report: post-comments` and `code_review_result.summary.review_complete` is `true`, post every finding now through [7-A](#7-a-post-comments) in the same response, say so in the report, and then stop as below without offering to post again. Never approve or request changes on this option.
+
 **HARD STOP**: End the response immediately after presenting the findings and asking the user how they would like to proceed. Provide options naturally: discussing/refining findings, posting comments, approving the PR/MR, or requesting changes. Do NOT call any tools after presenting the report in that same response, and do NOT proceed until the user issues a clear directive in a later turn.
 
 ---
