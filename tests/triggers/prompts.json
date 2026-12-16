@@ -187,14 +187,25 @@
         "document the release notes for this version"
       ]
     },
-    "configure-mcp": {
+    "configure-aimate": {
       "positive": [
         "set up the Jira integration for this project",
         "configure the GitHub MCP tooling",
-        "onboard aimate integrations for this repo"
+        "onboard aimate integrations for this repo",
+        "make aimate open draft PRs instead of ready PRs in this project",
+        "run our ios-review skill in every aimate code review"
       ],
       "negative": [
-        "fetch ticket ABC-123 from Jira"
+        "fetch ticket ABC-123 from Jira",
+        "review pull request 42"
+      ]
+    },
+    "configure-mcp": {
+      "positive": [
+        "run configure-mcp for this repo"
+      ],
+      "negative": [
+        "set up the Jira integration for this project"
       ]
     },
     "code-review": {
@@ -285,6 +296,10 @@
     }
   },
   "collision_allow": [
+    [
+      "configure-aimate",
+      "configure-mcp"
+    ],
     [
       "prepare-ticket",
       "validate-ticket"
