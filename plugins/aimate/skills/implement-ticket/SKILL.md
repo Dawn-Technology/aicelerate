@@ -370,6 +370,17 @@ Push and open the PR/MR on the code host through `code_route`. Go straight ahead
 ticket is what was asked for. Run both from inside the worktree, per
 [opening the PR/MR](references/provider-operations.md#opening-the-prmr).
 
+The `deliver` option of slot `build.implement` decides how far this stage goes:
+
+- `pr` (default): push and open the PR/MR as below.
+- `draft-pr`: the same, opened as a draft (`gh pr create --draft`, `glab mr create --draft`, or the
+  MCP's draft flag).
+- `push`: push the branch and skip the PR/MR; report the branch name and the host's compare URL.
+- `none`: neither push nor open; the commits stay on the local branch, which stage 9 keeps. Report
+  the push command.
+
+Write the title and body below for every option, so the report can carry them.
+
 ```bash
 git push -u origin <branch>
 ```
@@ -406,13 +417,14 @@ For pasted text, the body ends with its last section.
 Write this body once: stage 10 is the same material plus cleanup status. Comment on the ticket itself
 only if the user asks.
 
-**Gate:** the PR/MR exists and its URL is captured for the report.
+**Gate:** the PR/MR exists and its URL is captured for the report. With `deliver: push` or `none`, the
+branch is pushed or kept locally, and the report says which.
 
 ---
 
 ## Stage 9 — Teardown (always)
 
-Runs when the PR/MR opens, when the work is abandoned, when the user stops the task, and when something
+Runs when stage 8 finishes, when the work is abandoned, when the user stops the task, and when something
 fails unrecoverably. The worktree is always removed.
 
 ```bash
@@ -441,7 +453,8 @@ git worktree list                    # confirm it is gone
 Close with a short written summary: the PR/MR body, plus what only the user needs to know. This is
 where everything that would have been a mid-flight question surfaces instead.
 
-- **What was built**, and the PR/MR URL.
+- **What was built**, and the PR/MR URL (or, with `deliver: push` or `none`, the branch and how to
+  open the PR/MR).
 - **Deviations** — where the implementation differs from what the ticket asked for, and why.
 - **Assumptions** — the stage 4 decisions, each with the evidence behind it.
 - **Ticket claims that turned out wrong** — the OUTDATED and WRONG classifications from stage 3.
