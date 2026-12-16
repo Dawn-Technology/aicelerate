@@ -7,6 +7,10 @@ metadata:
   version: 1.0.0
 ---
 
+## Aimate configuration
+
+Before anything else, resolve slot `spec.prd` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Steps
 
 This skill will be invoked when the user wants to create a PRD or write user stories. You may skip steps if you don't consider them necessary.

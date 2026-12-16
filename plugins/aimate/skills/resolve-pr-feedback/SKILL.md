@@ -11,6 +11,10 @@ metadata:
 
 # PR/MR Feedback Resolution Workflow Skill
 
+## Aimate configuration
+
+Before anything else, resolve slot `review.resolve` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Purpose
 
 Turn review feedback on an open PR/MR into verified code changes on the same branch:

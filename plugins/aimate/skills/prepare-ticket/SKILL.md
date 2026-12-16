@@ -10,6 +10,10 @@ metadata:
 
 # Ticket Preparation Skill
 
+## Aimate configuration
+
+Before anything else, resolve slot `plan.prepare` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Purpose
 
 Decide whether one ticket is ready for development, and leave behind a description an agent can build from without unresolved material questions about the intended result. Internal implementation choices remain the developer's; preparation cannot guarantee that building reveals nothing new.

@@ -10,6 +10,10 @@ metadata:
 
 Add an hour-based time estimate to an existing implementation plan. This skill estimates time in hours; it does not size work in story points (that is `estimate-size`) and it does not plan or break down work (that is `write-plan`).
 
+## Aimate configuration
+
+Before anything else, resolve slot `plan.estimate` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Input
 
 This skill requires the path to an existing plan file, normally one produced by `write-plan`. `write-plan` saves the plan before offering to estimate, so when chained it passes that path.

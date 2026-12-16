@@ -10,6 +10,10 @@ metadata:
 
 # Local Code Review Workflow Skill
 
+## Aimate configuration
+
+Before anything else, resolve slot `review.local` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Purpose
 
 Review local code before committing without involving a pull request or merge request. This skill is read-first and non-invasive:

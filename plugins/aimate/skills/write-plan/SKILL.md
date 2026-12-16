@@ -17,6 +17,10 @@ metadata:
 
 Turn a prepared ticket into a task breakdown with sizes: something to discuss the approach with, take into refinement, or estimate from. estimate-time attaches hours to it. The build loop does not require a plan, and nobody types the code by hand anymore, so the plan is a reference, not a contract.
 
+## Aimate configuration
+
+Before anything else, resolve slot `plan.plan` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Size gate, always first
 
 If the whole request fits one small, focused change (roughly one concern, a handful of files, a single session) do not produce a plan document. Say the work needs no plan and return a single task with its acceptance criteria.

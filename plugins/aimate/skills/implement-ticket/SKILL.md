@@ -12,6 +12,10 @@ metadata:
 
 # Implement a ticket
 
+## Aimate configuration
+
+Before anything else, resolve slot `build.implement` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `deliver` (default `pr`) is applied in [stage 8](#stage-8--deliver).
+
 ## Overview
 
 Turn a ticket into merge-ready code. Test the ticket against the code first, and build in a separate

@@ -9,6 +9,10 @@ metadata:
 
 Turn a spec, feature description or epic into tickets that each deliver demonstrable behavior and stand on their own. The test of a good split: a fresh session, given only one ticket and the repository, can finish it — and when it is finished, there is something to show.
 
+## Aimate configuration
+
+Before anything else, resolve slot `spec.split` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Before cutting
 
 Read the spec, then ground it: explore the parts of the codebase the work touches. A split made without reading the code produces tickets that fight the architecture.

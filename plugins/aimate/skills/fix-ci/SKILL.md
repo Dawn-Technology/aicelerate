@@ -11,6 +11,10 @@ metadata:
 
 # PR/MR CI Fix Loop Skill
 
+## Aimate configuration
+
+Before anything else, resolve slot `review.ci` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Purpose
 
 Get a red PR/MR to green without changing what the code does. Much red CI is housekeeping: a formatter complains, a type is stale, a library renamed a method. This skill does that housekeeping and nothing else.

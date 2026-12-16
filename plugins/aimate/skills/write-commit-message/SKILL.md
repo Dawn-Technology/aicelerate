@@ -15,6 +15,10 @@ metadata:
 
 # Write commit message
 
+## Aimate configuration
+
+Before anything else, resolve slot `build.commit` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `confirm` (default `false`) is applied under [Autonomy](#autonomy).
+
 ## Role
 
 You draft the **git commit message** any time a commit is being created —

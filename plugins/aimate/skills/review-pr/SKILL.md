@@ -10,6 +10,10 @@ metadata:
 
 # PR/MR Review Workflow Skill
 
+## Aimate configuration
+
+Before anything else, resolve slot `review.code-review` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `after-report` (default `stop`) is applied in [Step 6](#step-6--review--present-findings-to-the-user).
+
 ## Purpose
 
 The purpose of this skill is to provide constructive and comprehensive feedback on code changes. The primary goals are:
