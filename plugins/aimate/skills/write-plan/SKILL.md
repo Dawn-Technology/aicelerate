@@ -10,7 +10,7 @@ description: >
   from this plan. Optional in the build loop.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Plan tasks

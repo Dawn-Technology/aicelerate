@@ -3,7 +3,7 @@ name: estimate-time
 description: Add a time estimate in hours to an existing implementation plan. Use when the user asks to estimate a plan or task list, or asks how long the work will take.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Estimate Time

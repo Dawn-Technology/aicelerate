@@ -4,7 +4,7 @@ description: Reusable ticket reader that resolves a Jira work item, GitHub Issue
 user-invocable: false
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.0.2
+  version: 1.1.0
   role: "reusable-ticket-reader"
   dependencies: []
 ---

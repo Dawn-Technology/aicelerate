@@ -9,7 +9,7 @@ description: >
   Runs autonomously: reads the staged diff, drafts the message, and commits
   it without stopping for approval, then reports what was committed.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: "Johan Kromhout <johan.kromhout@dawn.tech>"
 ---
 

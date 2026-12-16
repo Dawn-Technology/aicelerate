@@ -3,7 +3,7 @@ name: fix-ci
 description: Use when asked to fix, unblock, or babysit failing CI on a PR or MR — "fix the CI on this PR", "the pipeline is red on MR 42", "lint and type checks are failing", "make the checks pass", "keep this PR green" — or to update it from main and resolve merge conflicts. Takes a PR/MR number or URL. First brings the branch up to date with its target. Then waits for the pipeline and, when red, makes small fixes (formatting, lint, types, API updates) that never change what the program does, pushes them, and watches again until green. Stops and reports when it stops making progress or the only fix left would change behavior.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - review-local
     - write-commit-message

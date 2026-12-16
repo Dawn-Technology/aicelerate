@@ -3,7 +3,7 @@ name: resolve-pr-feedback
 description: Use when asked to resolve, address, fix, or reply to review feedback on a GitHub Pull Request or GitLab Merge Request, including review comments, unresolved threads, requested changes, or "apply the review comments" requests.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - code-review
     - write-commit-message

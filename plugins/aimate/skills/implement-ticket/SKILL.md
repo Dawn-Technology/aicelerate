@@ -3,7 +3,7 @@ name: implement-ticket
 description: 'Use when asked to implement, build, or pick up a ticket end to end — a Jira work item, GitHub Issue, or GitLab Issue — including "implement ABC-123", "implement gh issue #137", "work on issue 137", or "pick up this ticket". Critiques the request against the code, builds it in a throwaway git worktree, verifies it with the repo''s own commands and a code review whose findings it resolves, opens a PR/MR, removes the worktree, and reports every deviation from the ticket.'
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - fetch-ticket
     - review-local

@@ -3,7 +3,7 @@ name: review-and-resolve-pr
 description: Use when asked to review a GitHub Pull Request or GitLab Merge Request and act on the result in one autonomous pass, including "review and fix this PR", "review this MR and resolve the feedback", "close the review loop on this PR", or any request that pairs reviewing a PR/MR with applying the findings. Reviews the PR/MR, posts every finding as an inline comment, resolves those comments into pushed code and per-thread replies, and reports the addressed findings.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.2.0
+  version: 1.3.0
   dependencies:
     - review-pr
     - resolve-pr-feedback

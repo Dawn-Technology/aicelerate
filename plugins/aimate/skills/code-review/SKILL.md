@@ -4,7 +4,7 @@ description: Reusable review core for structured findings on supplied code or di
 user-invocable: false
 metadata:
   author: "Piotr Ramotowski <piotr.ramotowski@dawn.tech>"
-  version: 2.2.2
+  version: 2.3.0
   role: "reusable-review-core"
   dependencies: []
 ---

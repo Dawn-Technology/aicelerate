@@ -1,5 +1,22 @@
 # Release notes
 
+## 5.0.0 (2026-12-16)
+
+Per-project and per-developer configuration of the Aimate flow, in a JSON file that skills read only when they run.
+
+- `configure-mcp` is renamed to `configure-aimate` 2.0.0. Besides the integration wizard, it now configures the flow: per slot (for example `review.code-review` or `build.implement`) an Aimate skill, a project skill, a pipeline of skills, or `none`, plus the options of the Aimate skills. It asks whether a choice is for the team or just for you.
+- New files `.aimate.json` (team, committed) and `.aimate.local.json` (personal, gitignored) in the project root, with a JSON Schema for IDE autocomplete. `references/config-schema.md` describes the keys; `references/resolve-config.md` is the procedure every skill follows: load and merge, dispatch to the configured skill without loops, and never read configuration from a PR head branch or the repository under test.
+- Tool routing moves from the `aimate:tool-routing` block in `AGENTS.md` to `routing` in `.aimate.json`, so it no longer costs tokens on every turn. `fetch-ticket` 1.1.0, `implement-ticket` 1.4.0, `review-pr` 5.6.0, `resolve-pr-feedback` 1.4.0, `review-and-resolve-pr` 1.3.0, `fix-ci` 1.4.0 and `test-pr-e2e` 1.3.0 read the new key and still fall back to the `AGENTS.md` block during 5.x.
+- New options, with defaults that keep today's behavior: `implement-ticket` `deliver` (`pr`, `draft-pr`, `push`, `none`), `write-commit-message` 1.2.0 `confirm`, and `review-pr` `after-report` (`stop`, `post-comments`). Approving or requesting changes still always needs an explicit instruction.
+- `code-review` 2.3.0 runs the skills listed in `stages.review.extra-checks`, such as a project iOS review, and merges their findings into the same report. This applies to `review-pr`, `review-local` 1.4.0, the self-review in `implement-ticket`, and `review-and-resolve-pr`.
+- `write-prd` 1.1.0, `split-spec`, `prepare-ticket` 3.1.0, `write-plan` 2.1.0, `estimate-time` 1.2.0 and `estimate-size` resolve their slot first, so a project can replace or disable them.
+
+### Migration
+
+- Run `configure-aimate`. When `AGENTS.md` has an `aimate:tool-routing` or `aimate:tool-preferences` block, it offers to move the routes into `.aimate.json` and replaces the block with a one-line pointer.
+- `configure-mcp` still works and hands over to `configure-aimate`. Update prompts, agent definitions and project instructions that name it; the old name will be removed in a future major release.
+- A wrapper skill that runs its own review and then calls `review-pr` can stay as it is: it passes `Invoked as stage step`. Or drop the wrapper and list the review in `stages.review.extra-checks`.
+
 ## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.
