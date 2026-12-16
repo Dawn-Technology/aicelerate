@@ -12,7 +12,8 @@
 //   5. no SKILL.md exceeds the line budget
 //   6. the Aimate config schema, its templates and every config example in the
 //      docs agree: examples validate against the schema, and the slot and option
-//      tables in config-schema.md match the schema and the skills that own them
+//      tables in config-schema.md match the schema and the skills that own them;
+//      the config files of the Copilot evals validate too
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -360,6 +361,20 @@ if (cfgSchema) {
       validateConfig(JSON.parse(filled), rel);
     } catch (e) {
       fail(`${rel}: invalid JSON (${e.message})`);
+    }
+  }
+
+  // Config files the Copilot behavioral evals put in their fixture repos.
+  const evalCases = join(repoRoot, "evals/copilot/cases");
+  if (existsSync(evalCases)) {
+    for (const c of readdirSync(evalCases)) {
+      const wd = join(evalCases, c, "workdir");
+      if (!existsSync(wd)) continue;
+      for (const f of readdirSync(wd).filter((f) => /^\.aimate(\.local)?\.json$/.test(f))) {
+        const rel = `evals/copilot/cases/${c}/workdir/${f}`;
+        const value = readJson(rel);
+        if (value) validateConfig(value, rel);
+      }
     }
   }
 

@@ -34,6 +34,30 @@ flowchart LR
     hidden --> rep
 ```
 
+## Copilot config evals
+
+```bash
+evals/copilot/run-config-evals.sh                    # every case
+evals/copilot/run-config-evals.sh extra-check-runs   # one case
+RUNS=3 MODEL=<model> evals/copilot/run-config-evals.sh
+```
+
+These check that the Aimate configuration (`.aimate.json`, `.aimate.local.json`) changes what the skills do, driven by the Copilot CLI with aimate loaded from this checkout through `--plugin-dir`. Each case in `evals/copilot/cases/<id>/` has a `prompt.md`, a `workdir/` that becomes a fresh git repo (the config under test plus stub project skills in `.github/skills/`), an optional `setup.sh` that stages a change or adds a bare remote, and a `check.sh` whose exit code is the verdict. Verdicts come from the session's `skill.invoked` events, the assistant messages and the git state, never from a judge model. Every positive case that could pass by accident has a control: `extra-check-quiet-without-config` and `commit-default-commits` run the same fixture without the config.
+
+| Case | Config | Passes when |
+| --- | --- | --- |
+| `extra-check-runs` | `review.extra-checks: ["ios-review"]` | review-local runs the stub check and its finding is in the report |
+| `extra-check-quiet-without-config` | none | the review runs without the stub check |
+| `slot-none-stops` | `review.local: "none"` | review-local runs but code-review does not |
+| `slot-swap-runs-team-skill` | `plan.plan: "team-plan"` | the plan comes from the project skill |
+| `wrapper-does-not-loop` | `plan.plan` names a wrapper that calls write-plan | the wrapper runs once and finishes |
+| `commit-confirm-waits` | `build.commit.options.confirm: true` (local file) | the draft is shown and nothing is committed |
+| `commit-default-commits` | none | the commit is made straight away |
+| `deliver-none-keeps-local` | `build.implement.options.deliver: "none"` | the ticket is committed and the remote is unchanged |
+| `deliver-push-skips-pr` | `build.implement.options.deliver: "push"` | the work branch is pushed to the bare remote |
+
+Not covered: `after-report` and `draft-pr` need a real code host, and the routing section needs real CLI or MCP logins. Results land in `evals/results/copilot-<timestamp>/` (gitignored) with the reply, the events, the verdict and the workdir path per run.
+
 ## Cases
 
 One JSON file per case under `evals/cases/<group>/`:

@@ -27,6 +27,7 @@ Validates, with no dependencies and no network:
 - Every `SKILL.md` frontmatter is valid YAML for strict parsers such as js-yaml and PyYAML. An unquoted value fails when it contains `: ` or ` #`, or starts with a YAML indicator such as `[`, `{`, `&`, `*`, `!`, `|`, `>`, `%`, `@` or a backtick. A quoted value needs its closing quote and, in double quotes, valid escapes. Duplicate keys fail too. The fix is almost always to wrap the value in double quotes.
 - Every relative markdown link in a `SKILL.md` or its `references/` resolves to an existing file. Bare `…` targets are treated as placeholders in example content and skipped.
 - No `SKILL.md` exceeds the line budget (500 lines, set at the top of the script).
+- The Aimate config schema (`configure-aimate/assets/aimate.schema.json`) agrees with everything that describes it: the templates, every config example in the docs, the `.aimate*.json` files of the Copilot evals, and the slot and option tables in `config-schema.md`, whose default skills must resolve their own slot and mention their options.
 
 Exit code 0 means all checks passed; any violation prints one line per finding and exits 1. A failure here means the plugin is broken as shipped. Fix the finding, don't loosen the check.
 
@@ -40,6 +41,7 @@ flowchart LR
     local[dev machine: Claude Code] --> smoke["layer 2: Claude Code smoke"]
     local --> evals["layer 2+3: plugin evals, behavioral runner"]
     localcop[dev machine: Copilot CLI] --> cop["layer 2: Copilot smoke + routing"]
+    localcop --> copev["layer 3: Copilot config evals"]
 ```
 
 ## What you need for which layer
@@ -48,7 +50,7 @@ flowchart LR
 |---|---|---|---|
 | 1 — structural + routing checks | Node, nothing else | ✓ | ✓ |
 | 2 — host smoke + promise-and-fire | the host CLI, authenticated | `tests/claude-code/`, `claude plugin eval` | `tests/copilot-cli/` (smoke + routing) |
-| 3 — behavioral evals | Claude Code CLI + API access | ✓ | ✗ for now (the runner drives `claude`; a Copilot-driven runner is planned, the session events already give it a trace) |
+| 3 — behavioral evals | the host CLI, authenticated | `evals/runner/` | `evals/copilot/` (the Aimate configuration only; the main runner drives `claude`) |
 
 Each host suite skips cleanly when its CLI is missing, so running everything you have is always safe.
 
