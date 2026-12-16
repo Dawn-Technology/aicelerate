@@ -10,6 +10,7 @@ Per-project and per-developer configuration of the Aimate flow, in a JSON file t
 - New options, with defaults that keep today's behavior: `implement-ticket` `deliver` (`pr`, `draft-pr`, `push`, `none`), `write-commit-message` 1.2.0 `confirm`, and `review-pr` `after-report` (`stop`, `post-comments`). Approving or requesting changes still always needs an explicit instruction.
 - `code-review` 2.3.0 runs the skills listed in `stages.review.extra-checks`, such as a project iOS review, and merges their findings into the same report. This applies to `review-pr`, `review-local` 1.4.0, the self-review in `implement-ticket`, and `review-and-resolve-pr`.
 - `write-prd` 1.1.0, `split-spec`, `prepare-ticket` 3.1.0, `write-plan` 2.1.0, `estimate-time` 1.2.0 and `estimate-size` resolve their slot first, so a project can replace or disable them.
+- Every skill with a slot reads `.aimate.json` and `.aimate.local.json` before it does anything else. `review-pr`, `review-local` and `resolve-pr-feedback` load none of their dependencies when their slot is `none` or names another skill, and `write-commit-message` checks `confirm` right before `git commit`.
 
 ### Migration
 

@@ -13,7 +13,7 @@ metadata:
 
 ## Aimate configuration
 
-Before anything else, resolve slot `review.resolve` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.resolve` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Purpose
 
@@ -74,6 +74,8 @@ Three things end a run early: no authenticated route, a dependency that cannot b
 Everything else belongs to this skill: provider detection, thread retrieval, validation, worktree, edits, gates, push, replies, and resolutions.
 
 ### Mandatory Dependency Boundary
+
+This boundary applies only after slot `review.resolve` resolves to this skill. When the slot is `none` or names another skill or pipeline, stop or hand off as [Aimate configuration](#aimate-configuration) says, and do not load any dependency first.
 
 Delegating to both is a hard workflow boundary, not a recommendation.
 

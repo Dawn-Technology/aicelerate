@@ -12,7 +12,7 @@ metadata:
 
 ## Aimate configuration
 
-Before anything else, resolve slot `review.local` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.local` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Purpose
 
@@ -32,6 +32,8 @@ This skill depends on the reusable [code-review](../code-review/SKILL.md) skill 
 `code-review` owns the core review logic: syntax, logic, security, style/maintainability, documentation/scope analysis, finding schema, severity classification, and provider-neutral report text.
 
 ### Mandatory Dependency Boundary
+
+This boundary applies only after slot `review.local` resolves to this skill. When the slot is `none` or names another skill or pipeline, stop or hand off as [Aimate configuration](#aimate-configuration) says, and do not load any dependency first.
 
 `review-local` MUST delegate the core analysis to `code-review`; this is a hard workflow boundary, not a recommendation.
 

@@ -12,7 +12,7 @@ metadata:
 
 ## Aimate configuration
 
-Before anything else, resolve slot `review.code-review` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `after-report` (default `stop`) is applied in [Step 6](#step-6--review--present-findings-to-the-user).
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.code-review` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `after-report` (default `stop`) is applied in [Step 6](#step-6--review--present-findings-to-the-user).
 
 ## Purpose
 
@@ -46,6 +46,8 @@ This skill depends on the reusable [code-review](../code-review/SKILL.md) skill 
 `code-review` owns the core review logic: syntax, logic, security, style/maintainability, documentation/scope analysis, finding schema, severity classification, and provider-neutral report/comment text.
 
 ### Mandatory Dependency Boundary
+
+This boundary applies only after slot `review.code-review` resolves to this skill. When the slot is `none` or names another skill or pipeline, stop or hand off as [Aimate configuration](#aimate-configuration) says, and do not load any dependency first.
 
 `review-pr` MUST delegate the core analysis to `code-review`; this is a hard workflow boundary, not a recommendation.
 

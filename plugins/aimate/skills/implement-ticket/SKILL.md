@@ -14,7 +14,7 @@ metadata:
 
 ## Aimate configuration
 
-Before anything else, resolve slot `build.implement` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `deliver` (default `pr`) is applied in [stage 8](#stage-8--deliver).
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `build.implement` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `deliver` (default `pr`) is applied in [stage 8](#stage-8--deliver).
 
 ## Overview
 

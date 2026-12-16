@@ -12,7 +12,7 @@ metadata:
 
 ## Aimate configuration
 
-Before anything else, resolve slot `plan.prepare` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `plan.prepare` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Purpose
 
