@@ -166,6 +166,8 @@ If the project states no conventions, use common practice for the language as ba
 
 Check the code in each [review area](#review-areas) and keep only what meets the [finding standard](#finding-standard).
 
+Then run the extra checks from `stages.review.extra-checks` in the [Aimate configuration](../configure-aimate/references/config-schema.md#extra-review-checks), loaded per [resolve-config](../configure-aimate/references/resolve-config.md). Invoke each listed skill on the same scope and context with `Invoked as review check`, and ask it for findings only, without posting or changing anything. Hold every returned finding to the same finding standard and severity rules, then add it to this review. Name the check in the finding body. An unavailable or failing check becomes a residual gap; the review continues. Skip them when this review itself runs inside an extra check, so checks never call each other in a loop.
+
 ### Step 5 — Build the Findings List
 
 Build the canonical `findings` list using the Output Interface fields. This list is the only source for totals, report text, and comment bodies.
