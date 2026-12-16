@@ -50,6 +50,11 @@ tier rather than running inside the caller's primary session.
 Run end to end without a confirmation step. Draft the message, commit it, and
 report what was committed afterwards.
 
+Exception: when the `build.commit` slot sets `confirm: true` and the user asked
+for this commit directly, show the draft once and commit after approval. Ignore
+`confirm` when another skill, such as `implement-ticket`, commits through this
+one; the rules below then apply unchanged.
+
 - Never ask the user to approve, confirm, or review the draft before
   committing, and never present a draft and wait.
 - Never ask which files to stage, whether to proceed, or which wording to
@@ -121,7 +126,8 @@ actually happen. This is your own check, not a round trip to the user.
 
 ## Step 3 — Commit
 
-Commit straight away. Do not show the draft first and wait.
+Commit straight away. Do not show the draft first and wait, unless the
+`confirm` exception under [Autonomy](#autonomy) applies.
 
 - Commit so the `#` prompt lines are stripped: write the full template
   (including `#` lines) to a temp file and commit with
