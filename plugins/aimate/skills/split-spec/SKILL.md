@@ -38,7 +38,7 @@ The approval list is a plain numbered list of titles with demo lines. Every full
 
 1. Apply the size gate.
 2. Cut the slices and present a **numbered list first** — titles and demo lines only — for approval, before writing full tickets. In an unattended run where nobody can approve, say so and continue with the full tickets.
-3. Write the full tickets. When tracker routing is configured (see configure-mcp), offer to create them with real blocker links; otherwise output them as markdown.
+3. Write the full tickets. When tracker routing is configured (see configure-aimate), offer to create them with real blocker links; otherwise output them as markdown.
 
 ## Bad input
 

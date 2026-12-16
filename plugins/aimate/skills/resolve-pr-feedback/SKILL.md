@@ -133,9 +133,9 @@ Once Step 2 creates the worktree, every exit path finishes at Step 11 in the sam
    - If the input names no host, take the provider from the `origin` remote.
 
 2. **Resolve an authenticated route**:
-   - Follow the `aimate:tool-routing` block in the primary checkout's `AGENTS.md` — this runs before Step 2 exists, so it is the base repository's copy, and a head branch's copy never replaces it: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without a block, default to `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
+   - Follow `routing` in the primary checkout's [Aimate configuration](../configure-aimate/references/resolve-config.md) — this runs before Step 2 exists, so it is the base repository's copy, and a head branch's copy never replaces it: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without routing, default to `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
    - Validate with `gh auth status --active --hostname <host>` or `glab auth status --hostname <host>`. Never use `--show-token`. Validate MCP with discovery plus one read-only metadata call.
-   - Store it as `provider_route`. If neither route works, stop before creating a worktree and point at the login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+   - Store it as `provider_route`. If neither route works, stop before creating a worktree and point at the login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
 
 3. **Confirm write access.** This workflow pushes commits and resolves threads, so read-only access fails late with the work already done. Check the viewer's push permission on the repository that owns the head branch — see [write access checks](./references/provider-operations.md#write-access-checks). If you cannot push there, note it and carry on — Step 9-B exports the work as patches instead.
 

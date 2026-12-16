@@ -56,7 +56,7 @@ Every other situation, uncertainty included, is a judgement call to make and rec
 Requires git ≥ 2.31. Two routes are in play: `ticket_route`, which `fetch-ticket` resolves and
 returns in stage 1, and `code_route`, which pushes and opens the PR/MR. Resolve `code_route` from the
 `origin` remote per [the code-host route](references/provider-operations.md#the-code-host-route) —
-the `aimate:tool-routing` block in `AGENTS.md` first, then `gh` and GitHub MCP for GitHub, and always
+`routing` in the Aimate configuration first, then `gh` and GitHub MCP for GitHub, and always
 `glab` for GitLab — and keep using it while it works. Authentication stays with the CLI or MCP login.
 The ticket is read-only for this skill: it stays exactly as the tracker holds it.
 

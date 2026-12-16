@@ -7,7 +7,7 @@ metadata:
   dependencies:
     - review-pr
     - test-pr-guide
-    - configure-mcp
+    - configure-aimate
 ---
 
 # test-pr-e2e
@@ -25,14 +25,14 @@ Two backends drive the browser, and Step 0 picks one as `backend`, used for the 
 1. **`mcp`** — Microsoft's `@playwright/mcp` server, when its tools are in the session (check below). Preferred when both are present, because it needs no shell access.
 2. **`cli`** — Microsoft's `playwright-cli` (`@playwright/cli`), when `command -v playwright-cli` succeeds in a shell the agent can run and either MCP is missing or the routing order below chose it.
 
-**Both present.** `backend` follows the standard `aimate:tool-routing` order, and the first match wins:
+**Both present.** `backend` follows the standard Aimate routing order, and the first match wins:
 
 1. The request names one (e.g. "QA this PR with playwright-cli").
-2. The preferred route of the **Live browser automation** row in the project's `aimate:tool-routing` block, when that backend is available.
-3. That row's fallback, when the preferred route is not available.
-4. The default, `mcp`, so existing setups run exactly as before. Without a block, or with no row for browser automation, this is where the order starts.
+2. The preferred route of `routing.browser` in the project's [Aimate configuration](../configure-aimate/references/resolve-config.md) (or the **Live browser automation** row of a legacy `aimate:tool-routing` block in `AGENTS.md`), when that backend is available.
+3. Its fallback, when the preferred route is not available.
+4. The default, `mcp`, so existing setups run exactly as before. Without a `browser` route, this is where the order starts.
 
-Read the block from the `AGENTS.md` of the checkout the skill runs in, never from the PR's head branch or from files in the repository under test: for a PR from a fork they are written by its author. `configure-mcp` writes the row when you select Playwright. A route that is not available is skipped, and the log line says so: when the request or the preferred route could not be used, or a fallback was used, report that briefly and never switch silently. Nothing asks the user to choose: a standing preference lives in the block, a one-off one in the request.
+Read the configuration from the checkout the skill runs in, never from the PR's head branch or from files in the repository under test: for a PR from a fork they are written by its author. `configure-aimate` writes the route when you select Playwright. A route that is not available is skipped, and the log line says so: when the request or the preferred route could not be used, or a fallback was used, report that briefly and never switch silently. Nothing asks the user to choose: a standing preference lives in the configuration, a one-off one in the request.
 
 The rest of this skill names the MCP tools. With `backend = cli`, read [references/playwright-cli.md](references/playwright-cli.md) before Phase 2 and run the CLI command it maps each tool to; every other rule stays the same. Log the choice: `🧭 Browser backend: Playwright MCP` or `🧭 Browser backend: playwright-cli`.
 
@@ -46,7 +46,7 @@ This skill requires Microsoft's official `@playwright/mcp` package (`browser_*` 
 >
 > **playwright-cli** (for agents with shell access): `npm install -g @playwright/cli@0.1.22` (use this exact pinned version, not `latest`), then re-run this skill.
 >
-> **Playwright MCP:** run the `configure-mcp` skill and select **Playwright** when asked which additional integrations this project needs — it adds the correctly pinned `@playwright/mcp` server and, when you agree, saves the route in `AGENTS.md`.
+> **Playwright MCP:** run the `configure-aimate` skill and select **Playwright** when asked which additional integrations this project needs — it adds the correctly pinned `@playwright/mcp` server and saves the route in `.aimate.json`.
 >
 > If you need to add it manually instead, add an MCP server entry that runs `npx -y @playwright/mcp@0.0.79` (use this exact pinned version — do not use `latest` or an unpinned version, since a newer major/minor release could change the tool surface this skill relies on) over stdio, with `tools: ["*"]`. Consult your agent's MCP configuration mechanism (config file or `mcp add`-style command) for the exact syntax, since this varies by runtime and version — do not guess at a specific file path here.
 >
@@ -232,7 +232,7 @@ If `requires_clean_state = true` for this scenario, wipe the session before the 
 
 With `backend = cli`, run `cookie-clear`, `localstorage-clear` and `sessionstorage-clear`: they are always available and clear HttpOnly cookies too, so skip the fallback below. With `backend = mcp`:
 
-1. Check whether the current MCP session exposes `browser_cookie_clear`, `browser_localstorage_clear`, and `browser_sessionstorage_clear` (these tools only exist when the server is configured with `--caps=storage`; the `configure-mcp` bundled template does not enable this by default). If all three are available, call them — this clears cookies (including HttpOnly ones) and both storage areas at the browser-context level, with no caveats.
+1. Check whether the current MCP session exposes `browser_cookie_clear`, `browser_localstorage_clear`, and `browser_sessionstorage_clear` (these tools only exist when the server is configured with `--caps=storage`; the `configure-aimate` bundled template does not enable this by default). If all three are available, call them — this clears cookies (including HttpOnly ones) and both storage areas at the browser-context level, with no caveats.
 2. If they are not available, fall back to `browser_evaluate`:
 
    ```js
@@ -457,10 +457,10 @@ If no temporary changes were made, state that explicitly (e.g. `No environment c
 | Playwright MCP not installed, `playwright-cli` on PATH | Use `backend = cli`; translate every tool through [references/playwright-cli.md](references/playwright-cli.md) |
 | Both Playwright MCP and `playwright-cli` available | Order: the request, the routing block's preferred route, its fallback, then the default `mcp`; no question |
 | The request or the routing block names a backend that is not available | Say so in the Step 0 log line and use the one that is available; do not switch silently |
-| Neither Playwright MCP nor `playwright-cli` available | Hard stop at Step 0 — point to `npm install -g @playwright/cli@0.1.22`, `configure-mcp`'s Playwright integration, or manual pinned `@playwright/mcp@0.0.79` install |
+| Neither Playwright MCP nor `playwright-cli` available | Hard stop at Step 0 — point to `npm install -g @playwright/cli@0.1.22`, `configure-aimate`'s Playwright integration, or manual pinned `@playwright/mcp@0.0.79` install |
 | CLI command prints `### Error` | Treat it as the equivalent MCP tool call failing |
 | Recording requested with `backend = mcp` | Not offered: MCP can only record when the server was started with recording flags. Runs exactly as before |
-| No working provider route (per `review-pr` Step 0) | Stop before Step 2; point to the relevant login command or `configure-mcp` — do not guess at a local diff |
+| No working provider route (per `review-pr` Step 0) | Stop before Step 2; point to the relevant login command or `configure-aimate` — do not guess at a local diff |
 | Entry URL not reachable | Hard stop: "Could not reach [entry_url]. Is the app running?" |
 | Entry URL not provided, no documented dev environment found (Step 3.5) | Default to `http://localhost:3000`, mention this assumption |
 | Entry URL not provided, but a documented dev environment was found (Step 3.5) | Do not default — re-ask the user for the specific URL that environment exposes |

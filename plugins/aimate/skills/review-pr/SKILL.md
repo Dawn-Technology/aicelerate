@@ -67,9 +67,9 @@ Before proceeding:
    - If ambiguous, ask the user.
 
 2. **Resolve an authenticated route** for the detected provider:
-   - Follow the project's `aimate:tool-routing` block in `AGENTS.md`: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without a block, default to authenticated `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
+   - Follow `routing` in the project's [Aimate configuration](../configure-aimate/references/resolve-config.md): explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without routing, default to authenticated `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
    - Validate CLI routes with `gh auth status --active --hostname <pr-host>` or `glab auth status --hostname <mr-host>`. Never use `--show-token`. Validate MCP with discovery and one harmless read-only metadata call only when needed.
-   - Store the working route as `provider_route` and mention a fallback briefly in the final report. If neither route works, stop before creating a worktree and point to the relevant login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+   - Store the working route as `provider_route` and mention a fallback briefly in the final report. If neither route works, stop before creating a worktree and point to the relevant login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
    - Do not call tools from another provider or use a GitLab.com route for a self-hosted MR.
 
 3. Verify terminal access is available (required for git worktree operations in Step 2).

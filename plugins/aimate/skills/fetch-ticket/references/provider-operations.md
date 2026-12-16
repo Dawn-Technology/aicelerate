@@ -36,7 +36,7 @@ Disambiguation, before fetching anything:
 
 ## Route resolution
 
-Follow the `aimate:tool-routing` block in the project's `AGENTS.md`: an explicit instruction in the request, then the preferred route, then the configured fallback. Without a block, use this order:
+Follow `routing` in the project's [Aimate configuration](../../configure-aimate/references/resolve-config.md): an explicit instruction in the request, then the preferred route, then the configured fallback. Without routing, use this order:
 
 | Provider | Preferred | Fallback | Never |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ glab auth status --hostname {host}
 
 Validate an MCP route with tool discovery plus, only when authentication is still in doubt, one harmless read-only metadata call.
 
-When no route works, return `status: stopped`, `stop_reason: no-route`, and the login command (`acli jira auth login`, `gh auth login`, `glab auth login`), or Aimate's `configure-mcp` skill when the project has no route configured at all. The caller decides whether to continue from pasted text.
+When no route works, return `status: stopped`, `stop_reason: no-route`, and the login command (`acli jira auth login`, `gh auth login`, `glab auth login`), or Aimate's `configure-aimate` skill when the project has no route configured at all. The caller decides whether to continue from pasted text.
 
 The same table and checks serve a caller that needs a code-host route (`gh` or `glab`) for its own writes.
 

@@ -107,7 +107,7 @@ Resolve once, for both halves, so neither has to ask.
 
 1. **Detect the provider** from the URL or the user's input: `github.com` → `provider = "github"`; `gitlab.com` or a self-hosted GitLab domain → `provider = "gitlab"`. If the input names no host, take it from the `origin` remote.
 
-2. **Resolve an authenticated route** following the `aimate:tool-routing` block in the primary checkout's `AGENTS.md`, and store it as `provider_route`. Both halves reuse it; neither re-resolves it. If no route works, stop before creating anything and point at the login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+2. **Resolve an authenticated route** following `routing` in the primary checkout's [Aimate configuration](../configure-aimate/references/resolve-config.md), and store it as `provider_route`. Both halves reuse it; neither re-resolves it. If no route works, stop before creating anything and point at the login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
 
 3. **Confirm the PR/MR is open.** A merged or closed PR/MR cannot take a push to its head branch, so publishing findings on one produces comments nobody can act on. Stop and say so.
 
