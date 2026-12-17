@@ -129,7 +129,7 @@ Structure the output as follows:
 ## Tips for Good Guides
 
 - Use exact commands as discovered from the project — never invent commands
-- For API changes: include example curl commands with real endpoints from the project
+- For API changes: include example curl commands with real endpoints from the project, and write any token or password as a `$TOKEN` placeholder, never a real value
 - For UI changes: mention which environment or theme to use if the project supports multiple
 - If changes are behind a feature flag or config toggle: specify exactly how to enable it using the project's actual config mechanism
 - If the change is not user-visible (e.g. logging, internal refactor): say so clearly in the Context block and describe how to verify indirectly — e.g. check logs using the command discovered in Step 3, run a specific flow and confirm no errors appear
