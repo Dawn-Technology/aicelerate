@@ -1,7 +1,7 @@
 {
   "name": "aimate",
-  "description": "AI Automation Teammate - SDLC acceleration with reusable skills for security auditing, architecture review, repository workflows, integration setup, and development planning.",
-  "version": "4.8.0",
+  "description": "AI Automation Teammate - SDLC acceleration with reusable skills for security and accessibility auditing, architecture review, repository workflows, integration setup, and development planning.",
+  "version": "4.11.2",
   "author": {
     "name": "Dawn Technology",
     "url": "https://github.com/Dawn-Technology"
@@ -12,6 +12,9 @@
     "security",
     "owasp",
     "asvs",
+    "accessibility",
+    "wcag",
+    "a11y",
     "gitlab",
     "github",
     "code-review",
@@ -35,11 +38,20 @@
     "estimation",
     "write-readme",
     "playwright",
+    "playwright-cli",
     "browser-testing",
     "e2e",
     "split-spec",
     "fix-ci",
-    "ci"
+    "ci",
+    "draft-architecture",
+    "check-architecture-drift",
+    "architecture-drift",
+    "c4",
+    "brownfield",
+    "init-architecture",
+    "architecture-template",
+    "greenfield"
   ],
   "skills": "./skills/",
   "experimental": {
