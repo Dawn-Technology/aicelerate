@@ -1,5 +1,8 @@
 # Release notes
 
+## 4.12.0 (2026-12-17)
+
+- `configure-mcp` offers a short secrets rule for the project's `AGENTS.md` as a marked `aimate:secrets` block, next to the routing and Jira blocks. It shows the exact text, asks before writing, and replaces the block on a rerun instead of duplicating it. The rule says never to print a credential, an Authorization header or a URL with credentials, to refer to secrets by name, to say at once when one appears, and to pass the rule to subagents. It also names `gh auth token`, `env`, `printenv` and the `gh` and `glab` config files as things not to run or print. The plugin README explains the risk and carries the same text for user-level instructions. Nothing is written to a user-level file. A hook and the wording inside each skill stay with #61.
 ## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.

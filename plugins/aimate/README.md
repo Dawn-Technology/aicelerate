@@ -369,9 +369,30 @@ Copy-paste templates are available in [`skills/configure-mcp/assets/templates`](
 - combined example project configuration
 - `AGENTS.md` tool-routing block
 - optional Jira guidance for `AGENTS.md`
+- the secrets rule for `AGENTS.md`
 - a minimal Claude Code import for `CLAUDE.md`
 
 The capability routing, selected implementations, validation commands, wizard questions, and version policy are documented in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md).
+
+### Keep credentials out of agent output
+
+Everything a command prints enters the conversation and the saved transcripts. A credential can get there without anyone asking for it: a URL with a login in it, a trace that records request headers, a script that prints an Authorization header. A skill only protects you when it is loaded, so the safest place for the rule is your own agent instructions.
+
+Run `configure-mcp` and accept the secrets offer to add this block to the project's `AGENTS.md`. It shows the text first and asks before writing. Rerunning it updates the block in place.
+
+```markdown
+<!-- aimate:secrets:start -->
+## Secrets
+
+Never print a credential, an Authorization header or a URL that contains credentials, whether in a command, script, log, trace, report or subagent brief. Print only length or presence, refer to a secret by name (for example `env:NAME`), and if one appears in output, say so at once so it can be replaced.
+
+Do not run `gh auth token`, `env` or `printenv`, and do not print the `gh` or `glab` configuration files, because they hold tokens. Pass this rule on in every subagent brief.
+<!-- aimate:secrets:end -->
+```
+
+To cover every project, paste the same text, without the marker lines, into your user-level instructions, such as `~/.claude/CLAUDE.md`. `configure-mcp` never writes to that file.
+
+This is plain instruction text, so it works on every host and needs no hook. It reduces the risk and does not guarantee it: if a credential does appear in output, replace it.
 
 ### CLI and MCP routing
 
