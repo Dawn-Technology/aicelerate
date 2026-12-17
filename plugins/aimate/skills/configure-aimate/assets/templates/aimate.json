@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dawn-Technology/aicelerate/main/plugins/aimate/skills/configure-aimate/assets/aimate.schema.json",
+  "version": 1,
+  "routing": {
+    "github": { "preferred": "{github-primary}", "fallback": "{github-fallback}" },
+    "gitlab": { "preferred": "glab", "fallback": "none" },
+    "jira": { "preferred": "{jira-primary}", "fallback": "{jira-fallback}" },
+    "confluence": { "preferred": "mcp:{atlassian-client}", "fallback": "none" },
+    "figma": { "preferred": "mcp:{figma-client}", "fallback": "none" },
+    "sentry": { "preferred": "mcp:{sentry-client}", "fallback": "none" },
+    "sentry-releases": { "preferred": "sentry-cli", "fallback": "none" },
+    "browser": { "preferred": "{browser-primary}", "fallback": "{browser-fallback}" }
+  },
+  "stages": {
+    "build": {
+      "implement": { "skill": "aimate:implement-ticket", "options": { "deliver": "pr" } },
+      "commit": { "skill": "aimate:write-commit-message", "options": { "confirm": false } }
+    },
+    "review": {
+      "code-review": { "skill": "aimate:review-pr", "options": { "after-report": "stop" } },
+      "extra-checks": ["{review-check}"]
+    }
+  }
+}

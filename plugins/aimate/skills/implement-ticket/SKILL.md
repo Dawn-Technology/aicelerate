@@ -3,7 +3,7 @@ name: implement-ticket
 description: 'Use when asked to implement, build, or pick up a ticket end to end — a Jira work item, GitHub Issue, or GitLab Issue — including "implement ABC-123", "implement gh issue #137", "work on issue 137", or "pick up this ticket". Critiques the request against the code, builds it in a throwaway git worktree, verifies it with the repo''s own commands and a code review whose findings it resolves, opens a PR/MR, removes the worktree, and reports every deviation from the ticket.'
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - fetch-ticket
     - review-local
@@ -11,6 +11,10 @@ metadata:
 ---
 
 # Implement a ticket
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `build.implement` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `deliver` (default `pr`) is applied in [stage 8](#stage-8--deliver).
 
 ## Overview
 
@@ -56,7 +60,7 @@ Every other situation, uncertainty included, is a judgement call to make and rec
 Requires git ≥ 2.31. Two routes are in play: `ticket_route`, which `fetch-ticket` resolves and
 returns in stage 1, and `code_route`, which pushes and opens the PR/MR. Resolve `code_route` from the
 `origin` remote per [the code-host route](references/provider-operations.md#the-code-host-route) —
-the `aimate:tool-routing` block in `AGENTS.md` first, then `gh` and GitHub MCP for GitHub, and always
+`routing` in the Aimate configuration first, then `gh` and GitHub MCP for GitHub, and always
 `glab` for GitLab — and keep using it while it works. Authentication stays with the CLI or MCP login.
 The ticket is read-only for this skill: it stays exactly as the tracker holds it.
 
@@ -366,6 +370,17 @@ Push and open the PR/MR on the code host through `code_route`. Go straight ahead
 ticket is what was asked for. Run both from inside the worktree, per
 [opening the PR/MR](references/provider-operations.md#opening-the-prmr).
 
+The `deliver` option of slot `build.implement` decides how far this stage goes:
+
+- `pr` (default): push and open the PR/MR as below.
+- `draft-pr`: the same, opened as a draft (`gh pr create --draft`, `glab mr create --draft`, or the
+  MCP's draft flag).
+- `push`: push the branch and skip the PR/MR; report the branch name and the host's compare URL.
+- `none`: neither push nor open; the commits stay on the local branch, which stage 9 keeps. Report
+  the push command.
+
+Write the title and body below for every option, so the report can carry them.
+
 ```bash
 git push -u origin <branch>
 ```
@@ -402,13 +417,14 @@ For pasted text, the body ends with its last section.
 Write this body once: stage 10 is the same material plus cleanup status. Comment on the ticket itself
 only if the user asks.
 
-**Gate:** the PR/MR exists and its URL is captured for the report.
+**Gate:** the PR/MR exists and its URL is captured for the report. With `deliver: push` or `none`, the
+branch is pushed or kept locally, and the report says which.
 
 ---
 
 ## Stage 9 — Teardown (always)
 
-Runs when the PR/MR opens, when the work is abandoned, when the user stops the task, and when something
+Runs when stage 8 finishes, when the work is abandoned, when the user stops the task, and when something
 fails unrecoverably. The worktree is always removed.
 
 ```bash
@@ -437,7 +453,8 @@ git worktree list                    # confirm it is gone
 Close with a short written summary: the PR/MR body, plus what only the user needs to know. This is
 where everything that would have been a mid-flight question surfaces instead.
 
-- **What was built**, and the PR/MR URL.
+- **What was built**, and the PR/MR URL (or, with `deliver: push` or `none`, the branch and how to
+  open the PR/MR).
 - **Deviations** — where the implementation differs from what the ticket asked for, and why.
 - **Assumptions** — the stage 4 decisions, each with the evidence behind it.
 - **Ticket claims that turned out wrong** — the OUTDATED and WRONG classifications from stage 3.

@@ -3,13 +3,17 @@ name: resolve-pr-feedback
 description: Use when asked to resolve, address, fix, or reply to review feedback on a GitHub Pull Request or GitLab Merge Request, including review comments, unresolved threads, requested changes, or "apply the review comments" requests.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - code-review
     - write-commit-message
 ---
 
 # PR/MR Feedback Resolution Workflow Skill
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.resolve` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Purpose
 
@@ -70,6 +74,8 @@ Three things end a run early: no authenticated route, a dependency that cannot b
 Everything else belongs to this skill: provider detection, thread retrieval, validation, worktree, edits, gates, push, replies, and resolutions.
 
 ### Mandatory Dependency Boundary
+
+This boundary applies only after slot `review.resolve` resolves to this skill. When the slot is `none` or names another skill or pipeline, stop or hand off as [Aimate configuration](#aimate-configuration) says, and do not load any dependency first.
 
 Delegating to both is a hard workflow boundary, not a recommendation.
 
@@ -133,9 +139,9 @@ Once Step 2 creates the worktree, every exit path finishes at Step 11 in the sam
    - If the input names no host, take the provider from the `origin` remote.
 
 2. **Resolve an authenticated route**:
-   - Follow the `aimate:tool-routing` block in the primary checkout's `AGENTS.md` — this runs before Step 2 exists, so it is the base repository's copy, and a head branch's copy never replaces it: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without a block, default to `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
+   - Follow `routing` in the primary checkout's [Aimate configuration](../configure-aimate/references/resolve-config.md) — this runs before Step 2 exists, so it is the base repository's copy, and a head branch's copy never replaces it: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without routing, default to `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
    - Validate with `gh auth status --active --hostname <host>` or `glab auth status --hostname <host>`. Never use `--show-token`. Validate MCP with discovery plus one read-only metadata call.
-   - Store it as `provider_route`. If neither route works, stop before creating a worktree and point at the login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+   - Store it as `provider_route`. If neither route works, stop before creating a worktree and point at the login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
 
 3. **Confirm write access.** This workflow pushes commits and resolves threads, so read-only access fails late with the work already done. Check the viewer's push permission on the repository that owns the head branch — see [write access checks](./references/provider-operations.md#write-access-checks). If you cannot push there, note it and carry on — Step 9-B exports the work as patches instead.
 

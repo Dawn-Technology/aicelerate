@@ -1,0 +1,4 @@
+interface:
+  display_name: "Configure Aimate"
+  short_description: "Set up integrations, routing, and developer-cycle skills"
+  default_prompt: "Use $configure-aimate to set up the integrations, tool routing, and developer-cycle skills for this project."

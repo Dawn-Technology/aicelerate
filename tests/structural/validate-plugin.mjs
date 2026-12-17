@@ -10,6 +10,10 @@
 //      read strictly, so YAML that js-yaml or PyYAML would reject fails here
 //   4. every relative markdown link in a skill's SKILL.md and references/ resolves
 //   5. no SKILL.md exceeds the line budget
+//   6. the Aimate config schema, its templates and every config example in the
+//      docs agree: examples validate against the schema, and the slot and option
+//      tables in config-schema.md match the schema and the skills that own them;
+//      the config files of the Copilot evals validate too
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
@@ -284,10 +288,170 @@ for (const dir of skillDirs) {
   }
 }
 
+// --- 6. Aimate config schema, templates and doc examples ---
+// A small validator for the JSON Schema keywords aimate.schema.json uses, so
+// the check stays dependency-free. Unknown keywords fail loudly.
+const SCHEMA_KEYWORDS = new Set([
+  "$schema", "$id", "$defs", "$ref", "title", "description", "type", "const", "enum",
+  "required", "properties", "additionalProperties", "items", "minItems", "uniqueItems",
+  "minLength", "pattern", "oneOf",
+]);
+
+function schemaErrors(schema, value, root, path = "$") {
+  for (const k of Object.keys(schema)) {
+    if (!SCHEMA_KEYWORDS.has(k)) return [`${path}: schema keyword "${k}" unsupported by validate-plugin.mjs`];
+  }
+  if (schema.$ref) {
+    const target = schema.$ref.replace(/^#\//, "").split("/").reduce((o, key) => o?.[key], root);
+    if (!target) return [`${path}: unresolved $ref ${schema.$ref}`];
+    return schemaErrors(target, value, root, path);
+  }
+  const errs = [];
+  const isObj = value !== null && typeof value === "object" && !Array.isArray(value);
+  const typeOk = {
+    object: isObj, array: Array.isArray(value), string: typeof value === "string",
+    boolean: typeof value === "boolean", integer: Number.isInteger(value), number: typeof value === "number",
+  };
+  if (schema.type && !typeOk[schema.type]) return [`${path}: expected ${schema.type}`];
+  if ("const" in schema && value !== schema.const) errs.push(`${path}: expected ${JSON.stringify(schema.const)}`);
+  if (schema.enum && !schema.enum.includes(value)) errs.push(`${path}: ${JSON.stringify(value)} not in ${JSON.stringify(schema.enum)}`);
+  if (typeof value === "string") {
+    if (schema.minLength && value.length < schema.minLength) errs.push(`${path}: shorter than ${schema.minLength}`);
+    if (schema.pattern && !new RegExp(schema.pattern).test(value)) errs.push(`${path}: ${JSON.stringify(value)} does not match ${schema.pattern}`);
+  }
+  if (isObj) {
+    for (const r of schema.required ?? []) if (!(r in value)) errs.push(`${path}: missing "${r}"`);
+    for (const [k, v] of Object.entries(value)) {
+      const sub = schema.properties?.[k];
+      if (sub) errs.push(...schemaErrors(sub, v, root, `${path}.${k}`));
+      else if (schema.additionalProperties === false) errs.push(`${path}: unknown key "${k}"`);
+      else if (typeof schema.additionalProperties === "object") errs.push(...schemaErrors(schema.additionalProperties, v, root, `${path}.${k}`));
+    }
+  }
+  if (Array.isArray(value)) {
+    if (schema.minItems && value.length < schema.minItems) errs.push(`${path}: fewer than ${schema.minItems} items`);
+    if (schema.uniqueItems && new Set(value.map((v) => JSON.stringify(v))).size !== value.length) errs.push(`${path}: duplicate items`);
+    if (schema.items) value.forEach((v, i) => errs.push(...schemaErrors(schema.items, v, root, `${path}[${i}]`)));
+  }
+  if (schema.oneOf) {
+    const matches = schema.oneOf.map((s) => schemaErrors(s, value, root, path));
+    const ok = matches.filter((m) => m.length === 0).length;
+    if (ok !== 1) {
+      errs.push(ok ? `${path}: matches ${ok} oneOf branches` : `${path}: matches no oneOf branch (${matches.map((m) => m[0]).join(" | ")})`);
+    }
+  }
+  return errs;
+}
+
+const cfgRel = "plugins/aimate/skills/configure-aimate";
+const cfgSchema = readJson(`${cfgRel}/assets/aimate.schema.json`);
+if (cfgSchema) {
+  const validateConfig = (value, label) => {
+    for (const e of schemaErrors(cfgSchema, value, cfgSchema)) fail(`${label}: ${e}`);
+  };
+
+  // Templates hold {placeholders} the wizard fills in; substitute valid values.
+  const templatesDir = join(repoRoot, cfgRel, "assets/templates");
+  for (const f of readdirSync(templatesDir).filter((f) => /^aimate.*\.json$/.test(f))) {
+    const rel = `${cfgRel}/assets/templates/${f}`;
+    const filled = readFileSync(join(templatesDir, f), "utf8")
+      .replace(/"mcp:\{([a-z-]+)\}"/g, '"mcp:$1"')
+      .replace(/"\{[a-z-]+\}"/g, '"none"');
+    try {
+      validateConfig(JSON.parse(filled), rel);
+    } catch (e) {
+      fail(`${rel}: invalid JSON (${e.message})`);
+    }
+  }
+
+  // Config files the Copilot behavioral evals put in their fixture repos.
+  const evalCases = join(repoRoot, "evals/copilot/cases");
+  if (existsSync(evalCases)) {
+    for (const c of readdirSync(evalCases)) {
+      const wd = join(evalCases, c, "workdir");
+      if (!existsSync(wd)) continue;
+      for (const f of readdirSync(wd).filter((f) => /^\.aimate(\.local)?\.json$/.test(f))) {
+        const rel = `evals/copilot/cases/${c}/workdir/${f}`;
+        const value = readJson(rel);
+        if (value) validateConfig(value, rel);
+      }
+    }
+  }
+
+  // Config examples in the docs. A fragment is completed with "version": 1.
+  // In config-schema.md every json block is a config example and must parse.
+  const docFiles = [
+    `${cfgRel}/references/config-schema.md`,
+    `${cfgRel}/references/resolve-config.md`,
+    `${cfgRel}/SKILL.md`,
+    "plugins/aimate/README.md",
+    "README.md",
+  ];
+  const configKeys = new Set(Object.keys(cfgSchema.properties));
+  for (const rel of docFiles) {
+    const text = readFileSync(join(repoRoot, rel), "utf8");
+    const strict = rel.endsWith("config-schema.md");
+    for (const m of text.matchAll(/^([ \t]*)```json\n([\s\S]*?)^\1```/gm)) {
+      const line = text.slice(0, m.index).split("\n").length;
+      let value;
+      try {
+        value = JSON.parse(m[2]);
+      } catch (e) {
+        if (strict) fail(`${rel}:${line}: config example is not valid JSON (${e.message})`);
+        continue;
+      }
+      const keys = value && typeof value === "object" && !Array.isArray(value) ? Object.keys(value) : [];
+      if (!keys.length || !keys.every((k) => configKeys.has(k))) {
+        if (strict) fail(`${rel}:${line}: json block is not an Aimate config example`);
+        continue;
+      }
+      validateConfig({ version: 1, ...value }, `${rel}:${line}`);
+    }
+  }
+
+  // Slot and option tables in config-schema.md must match the schema, and each
+  // default skill must resolve its own slot.
+  const docText = readFileSync(join(repoRoot, cfgRel, "references/config-schema.md"), "utf8");
+  const docSlots = new Map();
+  for (const m of docText.matchAll(/^\| `([a-z-]+)` \| `([a-z-]+)` \| `aimate:([a-z-]+)` \|/gm)) {
+    docSlots.set(`${m[1]}.${m[2]}`, m[3]);
+  }
+  const schemaSlots = [];
+  for (const [stage, def] of Object.entries(cfgSchema.properties.stages.properties)) {
+    for (const [slot, sub] of Object.entries(def.properties)) {
+      if (sub.$ref === "#/$defs/slot") schemaSlots.push(`${stage}.${slot}`);
+    }
+  }
+  for (const s of schemaSlots) if (!docSlots.has(s)) fail(`config-schema.md: slot ${s} is in the schema but not in the slot table`);
+  for (const [slot, skill] of docSlots) {
+    if (!schemaSlots.includes(slot)) {
+      fail(`config-schema.md: slot ${slot} is in the slot table but not in the schema`);
+      continue;
+    }
+    const skillFile = join(skillsRoot, skill, "SKILL.md");
+    if (!existsSync(skillFile)) fail(`config-schema.md: slot ${slot} defaults to missing skill ${skill}`);
+    else if (!readFileSync(skillFile, "utf8").includes(`resolve slot \`${slot}\``)) {
+      fail(`plugins/aimate/skills/${skill}/SKILL.md: does not resolve its slot \`${slot}\` (## Aimate configuration)`);
+    }
+  }
+  const schemaOptions = Object.keys(cfgSchema.$defs.options.properties);
+  const docOptions = new Map();
+  for (const m of docText.matchAll(/^\| `([a-z-]+)` \| `([a-z-]+)` \| `/gm)) {
+    if (existsSync(join(skillsRoot, m[1]))) docOptions.set(m[2], m[1]);
+  }
+  for (const o of schemaOptions) if (!docOptions.has(o)) fail(`config-schema.md: option ${o} is in the schema but not in the options table`);
+  for (const [o, skill] of docOptions) {
+    if (!schemaOptions.includes(o)) fail(`config-schema.md: option ${o} is in the options table but not in the schema`);
+    else if (!readFileSync(join(skillsRoot, skill, "SKILL.md"), "utf8").includes(`\`${o}\``)) {
+      fail(`plugins/aimate/skills/${skill}/SKILL.md: never mentions its option \`${o}\``);
+    }
+  }
+}
+
 // --- report ---
 if (failures.length) {
   console.error(`FAIL — ${failures.length} structural violation(s):\n`);
   for (const f of failures) console.error(`  • ${f}`);
   process.exit(1);
 }
-console.log(`OK — ${skillDirs.length} skills validated, versions consistent, links resolve, all within ${LINE_BUDGET}-line budget.`);
+console.log(`OK — ${skillDirs.length} skills validated, versions consistent, links resolve, all within ${LINE_BUDGET}-line budget, Aimate config examples match the schema.`);

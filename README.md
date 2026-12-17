@@ -87,7 +87,7 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 - `estimate-size` / `estimate-time` — story points during refinement, hours on a plan
 - `write-commit-message` — commits in the house style
 - `write-readme` — the company-wide README layout
-- `configure-mcp` — one-time setup per project: tracker routing, integrations
+- `configure-aimate` — setup per project or per developer: integrations, tool routing, and which skill and options each flow step uses
 
 Internal, not for direct use: `fetch-ticket` (reads a tracker item and returns it provider-neutral) and `code-review` (the shared review core). The skills above invoke them where needed.
 
@@ -225,25 +225,30 @@ For the full reference on placement and format, see the [GitHub Copilot CLI docu
 
 For task-specific or context-specific guidance, use skills or agents instead. That way rules are only loaded when relevant.
 
-#### Add Aimate tool routing and Jira configuration
+#### Aimate configuration and Jira guidance
 
-The `configure-mcp` wizard can add these marked blocks automatically. They keep preferred and fallback routes stable without asking each developer on every invocation; an explicit instruction still overrides them.
+Tool routing and flow choices do not belong in `AGENTS.md`. The [`configure-aimate`](plugins/aimate/skills/configure-aimate/SKILL.md) wizard writes them to `.aimate.json` (team, committed) and `.aimate.local.json` (personal, gitignored) in the project root. Skills read those files only when they run, so they cost no tokens on other turns. For example:
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/Dawn-Technology/aicelerate/main/plugins/aimate/skills/configure-aimate/assets/aimate.schema.json",
+  "version": 1,
+  "routing": {
+    "github": { "preferred": "gh", "fallback": "mcp:github-client" },
+    "jira": { "preferred": "acli", "fallback": "mcp:atlassian-client" }
+  },
+  "stages": {
+    "build": { "implement": { "options": { "deliver": "draft-pr" } } },
+    "review": { "extra-checks": ["ios-review"] }
+  }
+}
+```
+
+An explicit instruction in the current request still overrides it. See [Configuring the flow](plugins/aimate/README.md#configuring-the-flow) for every slot and option.
+
+The wizard can also add this marked Jira block to `AGENTS.md`:
 
 ```markdown
-<!-- aimate:tool-routing:start -->
-## Aimate tool routing
-
-| Capability | Preferred route | Fallback route |
-| --- | --- | --- |
-| GitHub repository operations | `gh` | `github-client` MCP |
-| GitLab repository operations | `glab` | none |
-| Jira operations | `acli` | `atlassian-client` MCP |
-
-- An explicit instruction in the current request overrides this table.
-- Use the configured fallback without asking when the preferred route is unavailable.
-- Reconcile remote state before changing routes after an ambiguous write.
-<!-- aimate:tool-routing:end -->
-
 <!-- aimate:jira:start -->
 ## Jira
 

@@ -3,13 +3,17 @@ name: fix-ci
 description: Use when asked to fix, unblock, or babysit failing CI on a PR or MR — "fix the CI on this PR", "the pipeline is red on MR 42", "lint and type checks are failing", "make the checks pass", "keep this PR green" — or to update it from main and resolve merge conflicts. Takes a PR/MR number or URL. First brings the branch up to date with its target. Then waits for the pipeline and, when red, makes small fixes (formatting, lint, types, API updates) that never change what the program does, pushes them, and watches again until green. Stops and reports when it stops making progress or the only fix left would change behavior.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.3.0
+  version: 1.4.0
   dependencies:
     - review-local
     - write-commit-message
 ---
 
 # PR/MR CI Fix Loop Skill
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.ci` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Purpose
 
@@ -101,7 +105,7 @@ A **failure signature** is the check name plus its first error message with time
 ### Step 0 — Provider, route, access, trust
 
 1. **Use the current directory.** It is the primary checkout, and the run stays inside that repository. If its `origin` is not the repository the PR/MR belongs to, stop and say so, naming both. Never search for another clone and never clone.
-2. **Resolve an authenticated route.** Follow the `aimate:tool-routing` block in the primary checkout's `AGENTS.md`: explicit request, preferred route, configured fallback. Without a block, GitHub uses `gh` then GitHub MCP; GitLab always uses `glab`. Validate with `gh auth status --active --hostname <host>` or `glab auth status --hostname <host>`, never `--show-token`. If nothing works, stop and point at the login command or the `configure-mcp` skill. Never ask for a token in chat.
+2. **Resolve an authenticated route.** Follow `routing` in the primary checkout's [Aimate configuration](../configure-aimate/references/resolve-config.md): explicit request, preferred route, configured fallback. Without routing, GitHub uses `gh` then GitHub MCP; GitLab always uses `glab`. Validate with `gh auth status --active --hostname <host>` or `glab auth status --hostname <host>`, never `--show-token`. If nothing works, stop and point at the login command or the `configure-aimate` skill. Never ask for a token in chat.
 3. **Check write access** ([write access checks](./references/provider-operations.md#write-access-checks)). No push access ends the run here.
 4. **Set `head_is_trusted`:** `true` for a head in the same repository as the base, `false` for a fork. If the fields are missing or unclear, use `false` and say so.
 5. Confirm the PR/MR is open, and that both dependencies and `jq` are available.

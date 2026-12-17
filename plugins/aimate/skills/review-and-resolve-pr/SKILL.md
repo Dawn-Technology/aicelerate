@@ -3,7 +3,7 @@ name: review-and-resolve-pr
 description: Use when asked to review a GitHub Pull Request or GitLab Merge Request and act on the result in one autonomous pass, including "review and fix this PR", "review this MR and resolve the feedback", "close the review loop on this PR", or any request that pairs reviewing a PR/MR with applying the findings. Reviews the PR/MR, posts every finding as an inline comment, resolves those comments into pushed code and per-thread replies, and reports the addressed findings.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.2.0
+  version: 1.3.0
   dependencies:
     - review-pr
     - resolve-pr-feedback
@@ -107,7 +107,7 @@ Resolve once, for both halves, so neither has to ask.
 
 1. **Detect the provider** from the URL or the user's input: `github.com` → `provider = "github"`; `gitlab.com` or a self-hosted GitLab domain → `provider = "gitlab"`. If the input names no host, take it from the `origin` remote.
 
-2. **Resolve an authenticated route** following the `aimate:tool-routing` block in the primary checkout's `AGENTS.md`, and store it as `provider_route`. Both halves reuse it; neither re-resolves it. If no route works, stop before creating anything and point at the login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+2. **Resolve an authenticated route** following `routing` in the primary checkout's [Aimate configuration](../configure-aimate/references/resolve-config.md), and store it as `provider_route`. Both halves reuse it; neither re-resolves it. If no route works, stop before creating anything and point at the login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
 
 3. **Confirm the PR/MR is open.** A merged or closed PR/MR cannot take a push to its head branch, so publishing findings on one produces comments nobody can act on. Stop and say so.
 

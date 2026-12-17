@@ -3,12 +3,16 @@ name: estimate-time
 description: Add a time estimate in hours to an existing implementation plan. Use when the user asks to estimate a plan or task list, or asks how long the work will take.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Estimate Time
 
 Add an hour-based time estimate to an existing implementation plan. This skill estimates time in hours; it does not size work in story points (that is `estimate-size`) and it does not plan or break down work (that is `write-plan`).
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `plan.estimate` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Input
 

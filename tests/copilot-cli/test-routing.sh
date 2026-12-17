@@ -10,13 +10,20 @@
 # sits in the event's data.name (Copilot CLI 1.0.98 and 1.0.120); data.skillName
 # and an "aimate:" prefix are accepted too, so a rename doesn't read as 0 fires.
 #
+# The plugin loads from this checkout through --plugin-dir, so the run measures
+# the working tree. Set AIMATE_PLUGIN_DIR= (empty) to use the installed plugin.
+#
 # Spends Copilot quota; run on demand. RUNS=N repeats each prompt (default 1).
+# Pass case directory names to run only those cases.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 CASES_DIR="$REPO_ROOT/plugins/aimate/evals/plugin"
 RUNS="${RUNS:-1}"
+PLUGIN_DIR="${AIMATE_PLUGIN_DIR-$REPO_ROOT/plugins/aimate}"
+PLUGIN_ARGS=()
+[ -n "$PLUGIN_DIR" ] && PLUGIN_ARGS=(--plugin-dir "$PLUGIN_DIR")
 
 if ! command -v copilot >/dev/null 2>&1; then
   echo "SKIP: 'copilot' CLI not found on PATH." >&2
@@ -31,7 +38,17 @@ CASES=(
   "prepare-ticket-fires;prepare-ticket|validate-ticket;fire"
   "implement-stays-quiet-on-readiness;implement-ticket;quiet"
   "plan-fires-on-break-down-ticket;write-plan;fire"
+  "configure-aimate-fires;configure-aimate;fire"
+  "configure-mcp-redirects;configure-aimate;fire"
+  "configure-aimate-stays-quiet-on-review;configure-aimate;quiet"
 )
+if [ "$#" -gt 0 ]; then
+  selected=()
+  for entry in "${CASES[@]}"; do
+    for want in "$@"; do [ "${entry%%;*}" = "$want" ] && selected+=("$entry"); done
+  done
+  CASES=("${selected[@]}")
+fi
 
 strip_frontmatter() { awk 'c==2 {print} /^---$/ {c++}' "$1"; }
 
@@ -56,7 +73,7 @@ for entry in "${CASES[@]}"; do
     sid="$(new_uuid)"
     work="$(mktemp -d)"
     (cd "$work" && git init -q && echo "# project" > README.md && git add -A && git -c user.email=t@t -c user.name=t commit -qm init)
-    timeout 300 copilot -p "$prompt" --session-id "$sid" --allow-all-tools -s -C "$work" >/dev/null 2>&1 || true
+    timeout 300 copilot -p "$prompt" --session-id "$sid" --allow-all-tools --no-ask-user -s -C "$work" ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} >/dev/null 2>&1 || true
     run_skills="$(invoked_skills "$HOME/.copilot/session-state/$sid/events.jsonl")"
     if printf '%s\n' "$run_skills" | grep -Eqx "$pattern"; then
       fires=$((fires + 1))

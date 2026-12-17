@@ -9,6 +9,10 @@ metadata:
 
 Turn a spec, feature description or epic into tickets that each deliver demonstrable behavior and stand on their own. The test of a good split: a fresh session, given only one ticket and the repository, can finish it — and when it is finished, there is something to show.
 
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `spec.split` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Before cutting
 
 Read the spec, then ground it: explore the parts of the codebase the work touches. A split made without reading the code produces tickets that fight the architecture.
@@ -38,7 +42,7 @@ The approval list is a plain numbered list of titles with demo lines. Every full
 
 1. Apply the size gate.
 2. Cut the slices and present a **numbered list first** — titles and demo lines only — for approval, before writing full tickets. In an unattended run where nobody can approve, say so and continue with the full tickets.
-3. Write the full tickets. When tracker routing is configured (see configure-mcp), offer to create them with real blocker links; otherwise output them as markdown.
+3. Write the full tickets. When tracker routing is configured (see configure-aimate), offer to create them with real blocker links; otherwise output them as markdown.
 
 ## Bad input
 

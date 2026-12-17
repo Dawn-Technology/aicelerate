@@ -10,12 +10,16 @@ description: >
   from this plan. Optional in the build loop.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Plan tasks
 
 Turn a prepared ticket into a task breakdown with sizes: something to discuss the approach with, take into refinement, or estimate from. estimate-time attaches hours to it. The build loop does not require a plan, and nobody types the code by hand anymore, so the plan is a reference, not a contract.
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `plan.plan` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Size gate, always first
 

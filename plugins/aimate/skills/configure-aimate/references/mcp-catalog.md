@@ -2,7 +2,7 @@
 
 Last verified: 2026-11-30
 
-This file is the source of truth for the implementations, versions, authentication, recognition rules, and questions used by `configure-mcp`. Use the [tool-routing matrix](../SKILL.md#tool-routing) for CLI/MCP selection. Re-check the linked official source before changing a version, endpoint, package, or authentication method.
+This file is the source of truth for the implementations, versions, authentication, recognition rules, and questions used by the integration wizard of `configure-aimate`. Use the [tool-routing matrix](../SKILL.md#tool-routing) for CLI/MCP selection. Re-check the linked official source before changing a version, endpoint, package, or authentication method.
 
 `figma connect` is deliberately outside the Figma design route: it publishes Code Connect mappings and does not replace the Figma MCP.
 
@@ -63,7 +63,7 @@ Ask once only when GitHub, Atlassian (Jira/Confluence), or Playwright is selecte
 - **Prefer CLI** — Prefer `gh`, `acli`, or `playwright-cli`; use MCP for capabilities without a CLI equivalent.
 - **Prefer MCP** — Prefer the matching MCP; keep local Git and CLI-only release/build operations on CLI.
 
-GitLab always uses `glab`, regardless of this preference. Translate the answer into explicit preferred and fallback routes in the marked `AGENTS.md` block when the user agrees. Do not ask separate GitHub/Atlassian/Playwright preference questions.
+GitLab always uses `glab`, regardless of this preference. Translate the answer into explicit preferred and fallback routes under `routing` in the Aimate configuration file chosen in the scope question. Do not ask separate GitHub/Atlassian/Playwright preference questions.
 
 ### Q2b — Sentry hosting
 
@@ -90,16 +90,14 @@ Show the proposed lowercase slug. Reuse it for every selected server. Never ask 
 
 ### Q4 — Project guidance
 
-Ask when a route preference is selected:
+Routes are saved in the Aimate configuration file chosen in the scope question; do not ask again where to save them.
 
-> Should I save these preferred and fallback routes in `AGENTS.md` so Aimate skills do not ask again?
-
-When Jira is selected, combine that with:
+When Jira is selected, ask:
 
 > Should I also add project-specific Jira guidance to `AGENTS.md`?
 
 - **Yes** — Ask for Jira site URL and default project key, as separate questions, only when unknown.
-- **No** — Configure the selected routes without changing `AGENTS.md`.
+- **No** — Do not change `AGENTS.md`.
 
 ### Q5 — Confirmation
 

@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Dawn-Technology/aicelerate/main/plugins/aimate/skills/configure-aimate/assets/aimate.schema.json",
+  "title": "Aimate project configuration",
+  "description": "Routing and flow-stage skill selection for .aimate.json and .aimate.local.json. See references/config-schema.md.",
+  "type": "object",
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "routing": {
+      "type": "object",
+      "description": "Preferred and fallback route per capability. GitLab always uses glab.",
+      "properties": {
+        "github": {
+          "$ref": "#/$defs/route"
+        },
+        "gitlab": {
+          "type": "object",
+          "properties": {
+            "preferred": {
+              "const": "glab"
+            },
+            "fallback": {
+              "const": "none"
+            }
+          },
+          "additionalProperties": false
+        },
+        "jira": {
+          "$ref": "#/$defs/route"
+        },
+        "confluence": {
+          "$ref": "#/$defs/route"
+        },
+        "figma": {
+          "$ref": "#/$defs/route"
+        },
+        "sentry": {
+          "$ref": "#/$defs/route"
+        },
+        "sentry-releases": {
+          "$ref": "#/$defs/route"
+        },
+        "browser": {
+          "$ref": "#/$defs/route"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/route"
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prd": {
+              "$ref": "#/$defs/slot"
+            },
+            "split": {
+              "$ref": "#/$defs/slot"
+            }
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prepare": {
+              "$ref": "#/$defs/slot"
+            },
+            "plan": {
+              "$ref": "#/$defs/slot"
+            },
+            "estimate": {
+              "$ref": "#/$defs/slot"
+            },
+            "size": {
+              "$ref": "#/$defs/slot"
+            }
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "implement": {
+              "$ref": "#/$defs/slot"
+            },
+            "commit": {
+              "$ref": "#/$defs/slot"
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "code-review": {
+              "$ref": "#/$defs/slot"
+            },
+            "local": {
+              "$ref": "#/$defs/slot"
+            },
+            "resolve": {
+              "$ref": "#/$defs/slot"
+            },
+            "ci": {
+              "$ref": "#/$defs/slot"
+            },
+            "extra-checks": {
+              "type": "array",
+              "description": "Skills whose findings code-review merges into every Aimate review.",
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/skillName"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "routeValue": {
+      "type": "string",
+      "description": "A CLI name (gh, glab, acli, sentry-cli, playwright-cli), mcp:<server-name>, or none.",
+      "pattern": "^(gh|glab|acli|sentry-cli|playwright-cli|none|mcp:[a-z0-9-]+)$"
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "preferred": {
+          "$ref": "#/$defs/routeValue"
+        },
+        "fallback": {
+          "$ref": "#/$defs/routeValue"
+        }
+      },
+      "additionalProperties": false
+    },
+    "skillName": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Skill name, optionally prefixed with aimate:. Use none to disable the slot."
+    },
+    "options": {
+      "type": "object",
+      "description": "Options documented by the selected Aimate skill. See references/config-schema.md#options-for-aimate-skills.",
+      "properties": {
+        "deliver": {
+          "enum": [
+            "pr",
+            "draft-pr",
+            "push",
+            "none"
+          ]
+        },
+        "confirm": {
+          "type": "boolean"
+        },
+        "after-report": {
+          "enum": [
+            "stop",
+            "post-comments"
+          ]
+        }
+      }
+    },
+    "step": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/skillName"
+        },
+        {
+          "type": "object",
+          "required": [
+            "skill"
+          ],
+          "properties": {
+            "skill": {
+              "$ref": "#/$defs/skillName"
+            },
+            "options": {
+              "$ref": "#/$defs/options"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "slot": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/skillName"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "$ref": "#/$defs/skillName"
+            },
+            "options": {
+              "$ref": "#/$defs/options"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "steps"
+          ],
+          "properties": {
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

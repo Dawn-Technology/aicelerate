@@ -4,8 +4,12 @@ description: Create a PRD and user stories through user interview, codebase expl
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
   based_on: "https://github.com/mattpocock/skills/blob/main/write-a-prd/SKILL.md"
-  version: 1.0.0
+  version: 1.1.0
 ---
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `spec.prd` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
 
 ## Steps
 

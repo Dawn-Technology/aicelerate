@@ -9,11 +9,15 @@ description: >
   Runs autonomously: reads the staged diff, drafts the message, and commits
   it without stopping for approval, then reports what was committed.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
   author: "Johan Kromhout <johan.kromhout@dawn.tech>"
 ---
 
 # Write commit message
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `build.commit` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `confirm` (default `false`) is applied under [Autonomy](#autonomy).
 
 ## Role
 
@@ -43,8 +47,14 @@ tier rather than running inside the caller's primary session.
 
 ## Autonomy
 
-Run end to end without a confirmation step. Draft the message, commit it, and
-report what was committed afterwards.
+Run end to end without a confirmation step, unless the `confirm` exception
+below applies. Draft the message, commit it, and report what was committed
+afterwards.
+
+Exception: when the `build.commit` slot sets `confirm: true` and the user asked
+for this commit directly, show the draft once and commit after approval. Ignore
+`confirm` when another skill, such as `implement-ticket`, commits through this
+one; the rules below then apply unchanged.
 
 - Never ask the user to approve, confirm, or review the draft before
   committing, and never present a draft and wait.
@@ -117,7 +127,12 @@ actually happen. This is your own check, not a round trip to the user.
 
 ## Step 3 — Commit
 
-Commit straight away. Do not show the draft first and wait.
+Before running `git commit`, check the `confirm` option you resolved in
+[Aimate configuration](#aimate-configuration). When it is `true` and the user
+asked for this commit directly, stop here: show the draft and the staged
+files, and commit only after the user approves. Read the config in its own
+step first; never in the same command as `git commit`. Otherwise commit
+straight away, without showing the draft and waiting.
 
 - Commit so the `#` prompt lines are stripped: write the full template
   (including `#` lines) to a temp file and commit with

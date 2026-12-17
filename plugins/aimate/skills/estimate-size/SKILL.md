@@ -9,6 +9,10 @@ Estimate the relative size of a software ticket, issue, story, bug, spike, or ot
 
 This skill is for relative sizing such as story points or an equivalent team scale. It sizes a whole work item in points; it does not size the subtasks inside a plan (that is `write-plan`), and it is not a time-registration or delivery-date calculator. For an implementation plan use `write-plan`, and for an hour estimate of that plan use `estimate-time`.
 
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `plan.size` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. This skill has no options.
+
 ## Scope and Precedence
 
 This skill supports four valid operating modes:

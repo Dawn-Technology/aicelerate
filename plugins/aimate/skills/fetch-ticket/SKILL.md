@@ -4,7 +4,7 @@ description: Reusable ticket reader that resolves a Jira work item, GitHub Issue
 user-invocable: false
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.0.2
+  version: 1.1.0
   role: "reusable-ticket-reader"
   dependencies: []
 ---
@@ -62,7 +62,7 @@ Callers trace claims and decisions to exact wording, so a summary of either is a
 ## Workflow
 
 1. **Parse the identifier** per [identifier parsing](references/provider-operations.md#identifier-parsing). A pull or merge request, or a Jira project key without a number, stops here with the matching `stop_reason`.
-2. **Resolve an authenticated route** per [route resolution](references/provider-operations.md#route-resolution): the `aimate:tool-routing` block in `AGENTS.md` first, then the default order. Validate read-only, and do not ask again while a route works. When none works, stop with `no-route` and the login command.
+2. **Resolve an authenticated route** per [route resolution](references/provider-operations.md#route-resolution): `routing` in the [Aimate configuration](../configure-aimate/references/resolve-config.md) first, then the default order. Validate read-only, and do not ask again while a route works. When none works, stop with `no-route` and the login command.
 3. **Fetch** per [fetching a ticket](references/provider-operations.md#fetching-a-ticket): the ticket, every comment, parent and children, links, and linked PRs/MRs. On Jira, discover custom fields by name per [Jira custom fields](references/provider-operations.md#jira-custom-fields). A ticket that does not exist or cannot be read stops with `not-found`.
 4. **Normalize** into the canonical model, recording in `provider_limits` what the tracker cannot express. A missing field is a provider limit, never a ticket defect.
 5. **Check the repository match** per [repository match](references/provider-operations.md#repository-match). Jira has no repository binding, so it returns `undetermined` with the evidence the ticket carries, and the caller decides.

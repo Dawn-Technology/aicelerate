@@ -16,13 +16,17 @@ Review workflows depend on other skills bundled in `aimate`. Install the plugin 
 
 ## Skills
 
-### `configure-mcp`
+### `configure-aimate`
 
-> Validate and configure project-specific GitLab, GitHub, Jira/Confluence, Figma, and Sentry integrations through a short wizard.
+> Validate and configure a project's integrations, tool routing, and flow: which skill and options each step uses, for the team or just for you.
 
-Detects working official CLIs and existing MCP connections before asking questions. GitLab always uses `glab`; GitHub and Jira store preferred and fallback routes in `AGENTS.md`. The wizard safely merges only the required servers into `.mcp.json` and uses client-specific server names so multiple clients can coexist in one workspace. Also registered as a named agent in Copilot CLI's agent picker (`agents/openai.yaml`).
+Detects working official CLIs and existing MCP connections before asking questions. GitLab always uses `glab`; GitHub, Jira, and Playwright store preferred and fallback routes in `.aimate.json`. The wizard safely merges only the required servers into `.mcp.json` and uses client-specific server names so multiple clients can coexist in one workspace. It also sets the [flow configuration](#configuring-the-flow), and offers to move a legacy `aimate:tool-routing` block out of `AGENTS.md`. Also registered as a named agent in Copilot CLI's agent picker (`agents/openai.yaml`).
 
-**Trigger phrases:** "configure MCP", "set up GitLab for this project", "connect Jira", "install the Figma MCP"
+**Trigger phrases:** "configure MCP", "set up GitLab for this project", "connect Jira", "always open draft PRs", "run our iOS review in every review"
+
+### `configure-mcp` (deprecated)
+
+Renamed to `configure-aimate`. The old name still works and hands over; it will be removed in a future major release.
 
 ---
 
@@ -196,7 +200,7 @@ Analyzes the diff, identifies what changed, and writes a guide a real person can
 
 Analyzes the diff to generate a browser test scenario list (Phase 1), then executes each scenario live in a Playwright-controlled browser with inline step logging, automatic screenshot capture on failure, and a structured inline report. Supports GitHub and GitLab PR/MR URLs and local branches, as well as multi-service features spanning several PRs across different repos (e.g. a microservice architecture where a frontend PR and one or more backend-service PRs must run together) — with a pre-flight reachability check for each service before browser execution starts. Runs against whatever is already running at the `entry_url` you give it — it never checks out a branch or creates a worktree, so the app under test must already be running the PR's code.
 
-Requires either Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools) or `playwright-cli` (`npm install -g @playwright/cli@0.1.22`, the version pinned in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md)). With `playwright-cli` a scenario can also be recorded as a video or a trace, kept for failures. When both are installed the backend follows the project's `aimate:tool-routing` block like the other skills: the request, then the **Live browser automation** row's preferred route and fallback, then the default, the MCP. Name `playwright-cli` in your request (e.g. "QA this PR with playwright-cli") for a single run, or run `configure-mcp`, select **Playwright** and choose **Prefer CLI** to save it in `AGENTS.md`. The block is read from the checkout the skill runs in, never from the PR under test. The skill installs neither backend and asks its questions interactively, so in a pipeline preinstall one backend and supply the answers up front; with neither present it stops at the start and says what to install.
+Requires either Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools) or `playwright-cli` (`npm install -g @playwright/cli@0.1.22`, the version pinned in [`mcp-catalog.md`](skills/configure-aimate/references/mcp-catalog.md)). With `playwright-cli` a scenario can also be recorded as a video or a trace, kept for failures. When both are installed the backend follows the project's `routing.browser` in `.aimate.json` like the other skills: the request, then its preferred route and fallback, then the default, the MCP. Name `playwright-cli` in your request (e.g. "QA this PR with playwright-cli") for a single run, or run `configure-aimate`, select **Playwright** and choose **Prefer CLI** to save it. The configuration is read from the checkout the skill runs in, never from the PR under test. The skill installs neither backend and asks its questions interactively, so in a pipeline preinstall one backend and supply the answers up front; with neither present it stops at the start and says what to install.
 
 **Trigger phrases:** "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", "test this feature across these PRs/services"
 
@@ -325,7 +329,7 @@ apply. One predictable layout across all company projects.
 
 `aimate` is skills-first and does not bundle MCP servers. Configure only the integrations a project or client needs in that checkout's `.mcp.json` or equivalent host project configuration.
 
-Run the `configure-mcp` skill to inspect existing project configuration, validate installed official CLIs and MCP connections, and configure GitLab or GitHub plus optional Atlassian, Figma, and Sentry integrations. It saves preferred and fallback routes in `AGENTS.md`, safely merges configuration, and uses client-specific MCP names such as `atlassian-acme`.
+Run the `configure-aimate` skill to inspect existing project configuration, validate installed official CLIs and MCP connections, and configure GitLab or GitHub plus optional Atlassian, Figma, Sentry, and Playwright integrations. It saves preferred and fallback routes in `.aimate.json`, safely merges configuration, and uses client-specific MCP names such as `atlassian-acme`.
 
 This avoids prompting every user to connect accounts they do not have and allows different client checkouts to use different GitLab instances or Atlassian sites.
 
@@ -360,18 +364,19 @@ Authenticate each named connection with the matching client site. Never commit r
 
 ### Manual templates
 
-Copy-paste templates are available in [`skills/configure-mcp/assets/templates`](skills/configure-mcp/assets/templates):
+Copy-paste templates are available in [`skills/configure-aimate/assets/templates`](skills/configure-aimate/assets/templates):
 
 - GitHub Cloud
 - Atlassian Cloud
 - Figma
 - Sentry Cloud and self-hosted Sentry
 - combined example project configuration
-- `AGENTS.md` tool-routing block
+- `.aimate.json` and `.aimate.local.json`, with the [JSON Schema](skills/configure-aimate/assets/aimate.schema.json)
+- a one-line `AGENTS.md` pointer to the Aimate configuration
 - optional Jira guidance for `AGENTS.md`
 - a minimal Claude Code import for `CLAUDE.md`
 
-The capability routing, selected implementations, validation commands, wizard questions, and version policy are documented in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md).
+The capability routing, selected implementations, validation commands, wizard questions, and version policy are documented in [`mcp-catalog.md`](skills/configure-aimate/references/mcp-catalog.md).
 
 ### CLI and MCP routing
 
@@ -382,7 +387,7 @@ The capability routing, selected implementations, validation commands, wizard qu
 - Figma design context requires Figma MCP.
 - Sentry investigations use Sentry MCP; releases, source maps, and debug symbols use `sentry-cli`.
 
-An explicit instruction in the current request overrides the project routing. Skills automatically try its configured fallback and do not ask again while either route works. Claude Code projects can import the same policy from `CLAUDE.md` with `@AGENTS.md`.
+An explicit instruction in the current request overrides the project routing. Skills automatically try its configured fallback and do not ask again while either route works. Routing lives in `.aimate.json`, so it works the same in every host. During 5.x skills still read a legacy `aimate:tool-routing` block in `AGENTS.md` when no configuration file defines `routing`.
 
 ### GitLab CLI prerequisite
 
@@ -396,6 +401,36 @@ glab repo list --member
 
 For non-Homebrew platforms, use the official [`glab` installation options](https://gitlab.com/gitlab-org/cli/-/blob/HEAD/docs/installation_options.md). The final command is a read-only check that confirms the authenticated account can list its member projects.
 
+## Configuring the flow
+
+Developers and projects differ: one team wants a draft PR, another wants its own iOS review next to the Aimate review. `configure-aimate` saves those choices in `.aimate.json` (team, committed) and `.aimate.local.json` (personal, gitignored). Skills read the files only when they run. The [schema reference](skills/configure-aimate/references/config-schema.md) is the source of truth, and the [JSON Schema](skills/configure-aimate/assets/aimate.schema.json) gives IDE autocomplete.
+
+Each step of the flow is a **slot**. Per slot you choose an Aimate skill, a project skill, a pipeline of skills, or `none`:
+
+| Stage | Slots (default) |
+| --- | --- |
+| `spec` | `prd` (`write-prd`), `split` (`split-spec`) |
+| `plan` | `prepare` (`prepare-ticket`), `plan` (`write-plan`), `estimate` (`estimate-time`), `size` (`estimate-size`) |
+| `build` | `implement` (`implement-ticket`), `commit` (`write-commit-message`) |
+| `review` | `code-review` (`review-pr`), `local` (`review-local`), `resolve` (`resolve-pr-feedback`), `ci` (`fix-ci`) |
+
+Options, with defaults that keep the existing behavior:
+
+- `build.implement` → `deliver`: `pr`, `draft-pr`, `push`, or `none`.
+- `build.commit` → `confirm`: show the commit message first when you commit yourself.
+- `review.code-review` → `after-report`: `stop`, or `post-comments` to post the findings straight away. Approving or requesting changes always needs an explicit instruction.
+
+`review.extra-checks` lists skills that add findings to every Aimate review (`review-pr`, `review-local`, the self-review of `implement-ticket`, `review-and-resolve-pr`), such as a project iOS review.
+
+Precedence: your request > a calling wrapper or pipeline > `.aimate.local.json` > `.aimate.json` > the skill default.
+
+### Extending Aimate
+
+Two ways to put a project skill in the flow:
+
+- **Configuration**: list it in a slot or in `review.extra-checks`. No wrapper is needed.
+- **Wrapper skill**: a project skill does its own work and then calls the Aimate skill with `Invoked as stage step for <stage>.<slot>` and any options. The Aimate skill then runs without dispatching again, so it can never loop back to the wrapper.
+
 ## Upgrading to 2.0.0
 
 Version 2.0.0 removes the globally bundled Figma, GitLab, and Atlassian MCP servers. Existing authenticated host connections are not copied automatically.
@@ -403,7 +438,7 @@ Version 2.0.0 removes the globally bundled Figma, GitLab, and Atlassian MCP serv
 After upgrading:
 
 1. Remove or disconnect any old plugin-owned Aimate MCP entries if your host retains them.
-2. Open each client project and run `configure-mcp`.
+2. Open each client project and run `configure-aimate`.
 3. Select only the integrations that project needs.
 4. Reload the MCP host and complete authentication for the new client-specific server names.
 
@@ -419,7 +454,7 @@ The plugin intentionally does **not** include a pre-configured coding agent. Pro
 
 The sections below describe the main workflow and optional supporting steps. Where specs live and what happens to them after a change ships is covered in [Where specs live](#where-specs-live) at the end of this section. In short: the spec is a file in the repo and the tracker links to it, never the other way round.
 
-`aimate` does not bundle MCP connections. Run `configure-mcp` per client checkout to validate existing `gh`, `glab`, or `acli` authentication, add only the MCP connections the project needs, and save preferred and fallback routes. Skills reuse that routing policy without asking every time. See [MCP servers](#mcp-servers) for routing, the per-client pattern, and migration guidance. `gh`, `glab`, and `acli` are not installed automatically; see the CLI catalog's [Install](skills/configure-mcp/references/mcp-catalog.md#github-cli) entries for each tool's official installation options.
+`aimate` does not bundle MCP connections. Run `configure-aimate` per client checkout to validate existing `gh`, `glab`, or `acli` authentication, add only the MCP connections the project needs, and save preferred and fallback routes. Skills reuse that routing policy without asking every time. See [MCP servers](#mcp-servers) for routing, the per-client pattern, and migration guidance. `gh`, `glab`, and `acli` are not installed automatically; see the CLI catalog's [Install](skills/configure-aimate/references/mcp-catalog.md#github-cli) entries for each tool's official installation options.
 
 > [!NOTE]
 > [Spec-Driven Development](https://specdriven.ai/) is a methodology not yet solidified. See [Understanding Spec-Driven Development](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html)
@@ -434,8 +469,8 @@ Use `write-prd` to turn a larger feature or application idea into a Product Requ
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `write-prd` | aimate | Interview-driven PRD creation with codebase exploration and component sketching |
-| Figma MCP | Project-configured via `configure-mcp` | Inspect designs, read component specs, and pull design context directly into the PRD |
-| Jira via `acli` or Atlassian MCP | Project-configured via `configure-mcp` | Read linked Jira issues for acceptance criteria, and link the ticket to the committed PRD file |
+| Figma MCP | Project-configured via `configure-aimate` | Inspect designs, read component specs, and pull design context directly into the PRD |
+| Jira via `acli` or Atlassian MCP | Project-configured via `configure-aimate` | Read linked Jira issues for acceptance criteria, and link the ticket to the committed PRD file |
 
 ---
 
@@ -447,7 +482,7 @@ Start here when you already have a ticket or user story. `prepare-ticket` checks
 | --- | --- | --- |
 | `prepare-ticket` | aimate | Turn a Jira, GitHub, or GitLab ticket into an intent-driven specification and assess its readiness |
 | `grilling` | External | Relentlessly interview yourself on the problem, constraints, and assumptions until shared understanding is reached |
-| Jira via `acli` or Atlassian MCP | Project-configured via `configure-mcp` | Read existing Jira tickets for background context before defining scope |
+| Jira via `acli` or Atlassian MCP | Project-configured via `configure-aimate` | Read existing Jira tickets for background context before defining scope |
 
 ---
 
@@ -475,7 +510,7 @@ Optionally turn the prepared ticket into sized tasks: something to discuss the a
 | `write-plan` | aimate | Turn the prepared ticket into sized tasks to discuss or estimate from |
 | `estimate-time` | aimate | Add an hour estimate to the plan when a time forecast is needed |
 | `estimate-size` | aimate | Size the whole ticket in points using the plan as context |
-| Jira via `acli` or Atlassian MCP | Project-configured via `configure-mcp` | Update Jira tickets with estimates and move issues into the sprint |
+| Jira via `acli` or Atlassian MCP | Project-configured via `configure-aimate` | Update Jira tickets with estimates and move issues into the sprint |
 
 ---
 
@@ -489,8 +524,8 @@ For work tracked as a ticket — Jira, GitHub, or GitLab — `implement-ticket` 
 | --- | --- | --- |
 | `implement-ticket` | aimate | Critique a Jira, GitHub, or GitLab ticket against the code, build it in an isolated worktree, verify it, open the PR/MR, and report deviations from the ticket |
 | Context7 MCP | Recommended MCP | Pull in up-to-date, version-specific library docs to prevent hallucinated APIs |
-| Figma MCP | Project-configured via `configure-mcp` | Reference component specs and design tokens when generating UI code |
-| `glab`, `gh`, or GitHub MCP | Project-configured via `configure-mcp` | Create pull requests for changed code; GitLab always uses `glab` |
+| Figma MCP | Project-configured via `configure-aimate` | Reference component specs and design tokens when generating UI code |
+| `glab`, `gh`, or GitHub MCP | Project-configured via `configure-aimate` | Create pull requests for changed code; GitLab always uses `glab` |
 
 ---
 
@@ -505,7 +540,7 @@ Review the resulting code changes for correctness, quality, and security, then w
 | `review-and-resolve-pr` | aimate | Both halves in one pass — review, publish every finding as an inline comment, then fix, push, reply per thread, and report the addressed findings |
 | `fix-ci` | aimate | Bring the PR/MR up to date with its target, then watch CI and push behavior-neutral fixes until it is green |
 | `asvs-audit` | aimate | OWASP ASVS 5.0 Level 1 security audit with evidence-backed findings; also the place to check known vulnerabilities that `review-architecture` leaves out |
-| `glab`, `gh`, or GitHub MCP | Project-configured via `configure-mcp` | Fetch the diff, read existing comments, and post structured review comments |
+| `glab`, `gh`, or GitHub MCP | Project-configured via `configure-aimate` | Fetch the diff, read existing comments, and post structured review comments |
 
 ---
 

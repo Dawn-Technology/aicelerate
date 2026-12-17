@@ -3,12 +3,16 @@ name: review-pr
 description: Use when asked to review a GitHub Pull Request or GitLab Merge Request, including PR/MR URLs, identifiers, discussions, findings, inline comments, approvals, or request-changes actions.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 5.5.0
+  version: 5.6.0
   dependencies:
     - code-review
 ---
 
 # PR/MR Review Workflow Skill
+
+## Aimate configuration
+
+Before anything else, read `.aimate.json` and `.aimate.local.json` in the project root when they exist, and resolve slot `review.code-review` per [resolve-config](../configure-aimate/references/resolve-config.md). It can hand the request to another skill or pipeline, or stop when the slot is `none`. Option `after-report` (default `stop`) is applied in [Step 6](#step-6--review--present-findings-to-the-user).
 
 ## Purpose
 
@@ -43,6 +47,8 @@ This skill depends on the reusable [code-review](../code-review/SKILL.md) skill 
 
 ### Mandatory Dependency Boundary
 
+This boundary applies only after slot `review.code-review` resolves to this skill. When the slot is `none` or names another skill or pipeline, stop or hand off as [Aimate configuration](#aimate-configuration) says, and do not load any dependency first.
+
 `review-pr` MUST delegate the core analysis to `code-review`; this is a hard workflow boundary, not a recommendation.
 
 - Invoke/load the [code-review](../code-review/SKILL.md) skill with the active platform's skill mechanism before analyzing or classifying findings.
@@ -67,9 +73,9 @@ Before proceeding:
    - If ambiguous, ask the user.
 
 2. **Resolve an authenticated route** for the detected provider:
-   - Follow the project's `aimate:tool-routing` block in `AGENTS.md`: explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without a block, default to authenticated `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
+   - Follow `routing` in the project's [Aimate configuration](../configure-aimate/references/resolve-config.md): explicit request, preferred route, then configured fallback. Do not ask again when the fallback works. Without routing, default to authenticated `gh` and then GitHub MCP for GitHub; GitLab always uses `glab` and never GitLab MCP.
    - Validate CLI routes with `gh auth status --active --hostname <pr-host>` or `glab auth status --hostname <mr-host>`. Never use `--show-token`. Validate MCP with discovery and one harmless read-only metadata call only when needed.
-   - Store the working route as `provider_route` and mention a fallback briefly in the final report. If neither route works, stop before creating a worktree and point to the relevant login command or Aimate's `configure-mcp` skill. Never ask for a token in chat.
+   - Store the working route as `provider_route` and mention a fallback briefly in the final report. If neither route works, stop before creating a worktree and point to the relevant login command or Aimate's `configure-aimate` skill. Never ask for a token in chat.
    - Do not call tools from another provider or use a GitLab.com route for a self-hosted MR.
 
 3. Verify terminal access is available (required for git worktree operations in Step 2).
@@ -214,6 +220,8 @@ The report must include:
 Render each finding using the canonical chat format defined by [code-review](../code-review/SKILL.md#finding-format-rules). Copy each rendered finding verbatim from `code_review_result.report`; do not recreate or alter its prefix or content.
 
 If there are no findings, state that explicitly without implying that unresolved review gaps are cleared.
+
+When the `review.code-review` slot sets `after-report: post-comments` and `code_review_result.summary.review_complete` is `true`, post every finding now through [7-A](#7-a-post-comments) in the same response, say so in the report, and then stop as below without offering to post again. Never approve or request changes on this option.
 
 **HARD STOP**: End the response immediately after presenting the findings and asking the user how they would like to proceed. Provide options naturally: discussing/refining findings, posting comments, approving the PR/MR, or requesting changes. Do NOT call any tools after presenting the report in that same response, and do NOT proceed until the user issues a clear directive in a later turn.
 

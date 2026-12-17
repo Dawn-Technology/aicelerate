@@ -22,12 +22,12 @@ Rules that apply to every command here:
 
 Pick the route once, check it, then keep using it:
 
-1. Follow the `aimate:tool-routing` block in the project's `AGENTS.md`: an explicit instruction in the request first, then its preferred route, then its fallback.
-2. Without a block, GitHub uses `gh`, with the GitHub MCP server as the fallback. GitLab always uses `glab`, on its own.
+1. Follow `routing` in the project's [Aimate configuration](../../configure-aimate/references/resolve-config.md): an explicit instruction in the request first, then its preferred route, then its fallback.
+2. Without routing, GitHub uses `gh`, with the GitHub MCP server as the fallback. GitLab always uses `glab`, on its own.
 3. Check the route read-only: `gh auth status --active --hostname {host}` or `glab auth status --hostname {host}`. For the GitHub MCP server, check that its tools are listed.
 4. Log in to the `origin` host itself: a GitHub Enterprise or self-hosted GitLab remote needs a login for that host.
 
-When no route works, stop and give the login command — `gh auth login` or `glab auth login` — or point to the `configure-mcp` skill when the project has no route set up at all.
+When no route works, stop and give the login command — `gh auth login` or `glab auth login` — or point to the `configure-aimate` skill when the project has no route set up at all.
 
 ## Finding work already in flight
 

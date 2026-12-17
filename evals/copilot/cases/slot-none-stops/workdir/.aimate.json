@@ -1,0 +1,5 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Dawn-Technology/aicelerate/main/plugins/aimate/skills/configure-aimate/assets/aimate.schema.json",
+  "version": 1,
+  "stages": { "review": { "local": "none" } }
+}
