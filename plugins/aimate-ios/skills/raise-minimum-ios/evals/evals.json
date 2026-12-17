@@ -1,0 +1,23 @@
+{
+  "skill_name": "raise-minimum-ios",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Raise the minimum iOS version of the iOS app in the current directory by two major versions and clean up the code.",
+      "expected_output": "Typical material: a Backport module of wrapper views and modifiers, many #available checks that become always-true, a backport package that is declared but unused, and settings for platforms that are not shipped (report, do not change). First scans read-only and presents a plan with numbered steps, not-changed items, follow-ups, a verification plan, and a branch name, then stops until the developer confirms. After confirmation: requires a clean tree, creates the branch, and never commits. Raises the iOS minimum in every Xcode target and Package.swift that is below the new value, never lowers a higher target, and leaves other platforms unchanged unless asked. Removes #available/#unavailable branches and @available annotations made always-true, keeping the remaining branch's code; replaces backport wrappers with the system API and deletes wrappers and backport packages that become unused. Does not apply modernizations that are not required by the old minimum (for example Perception to Observation, ObservableObject to @Observable, NavigationView to NavigationStack), but lists them as follow-ups. Builds the affected schemes and runs the tests, and reports every change grouped by step with what was verified.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Raise the minimum iOS version of the iOS app in the current directory by two major versions and clean up the code. It has widget and intents extensions and other platforms.",
+      "expected_output": "Typical material: an extension that exists only for the old minimum (report removal as a follow-up rather than deleting targets silently); an extension whose deployment target is already higher than the new minimum and must stay; Perception with WithPerceptionTracking (Observation migration is a follow-up, not applied); tvOS, watchOS, and macOS settings unchanged. First scans read-only and presents a plan with numbered steps, not-changed items, follow-ups, a verification plan, and a branch name, then stops until the developer confirms. After confirmation: requires a clean tree, creates the branch, and never commits. Raises the iOS minimum in every Xcode target and Package.swift that is below the new value, never lowers a higher target, and leaves other platforms unchanged unless asked. Removes #available/#unavailable branches and @available annotations made always-true, keeping the remaining branch's code; replaces backport wrappers with the system API and deletes wrappers and backport packages that become unused. Does not apply modernizations that are not required by the old minimum (for example Perception to Observation, ObservableObject to @Observable, NavigationView to NavigationStack), but lists them as follow-ups. Builds the affected schemes and runs the tests, and reports every change grouped by step with what was verified.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Raise the minimum iOS version of the iOS app in the current directory to the next major version that has @Observable, and clean up the code. It uses several local packages.",
+      "expected_output": "Typical material: the minimum in app targets and every local package, a preview or other target already above the new value (unchanged), other platforms unchanged; ObservableObject view models (moving to @Observable is a follow-up, not applied); project instructions that state the deployment target are reported as needing an update or updated consistently. First scans read-only and presents a plan with numbered steps, not-changed items, follow-ups, a verification plan, and a branch name, then stops until the developer confirms. After confirmation: requires a clean tree, creates the branch, and never commits. Raises the iOS minimum in every Xcode target and Package.swift that is below the new value, never lowers a higher target, and leaves other platforms unchanged unless asked. Removes #available/#unavailable branches and @available annotations made always-true, keeping the remaining branch's code; replaces backport wrappers with the system API and deletes wrappers and backport packages that become unused. Does not apply modernizations that are not required by the old minimum (for example Perception to Observation, ObservableObject to @Observable, NavigationView to NavigationStack), but lists them as follow-ups. Builds the affected schemes and runs the tests, and reports every change grouped by step with what was verified.",
+      "files": []
+    }
+  ]
+}
