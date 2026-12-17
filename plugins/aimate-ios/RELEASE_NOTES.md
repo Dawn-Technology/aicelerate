@@ -7,4 +7,6 @@ First version of `aimate-ios`, an add-on to `aimate` for native iOS projects. Re
 - `review-ios`: layer on `aimate`'s `review-pr`, `review-local`, and `code-review` that adds iOS checks, a build, and tests (through `test-ios`) to the same review.
 - `test-ios`: builds and runs the tests affected by a change, or named tests, on a simulator.
 - `review-architecture-ios`: layer on `aimate`'s `review-architecture`, with Swift module-graph and platform scripts.
+- `summarize-project-ios`: onboarding overview and assessment of an iOS project.
+- `security-audit-ios`: layer on `aimate`'s `asvs-audit`, with iOS evidence and an OWASP MASVS 2.1 supplement.
 - `ios-standards`: shared company iOS policy that the other skills read.
