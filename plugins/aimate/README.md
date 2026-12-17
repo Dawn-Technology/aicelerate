@@ -2,7 +2,7 @@
 
 AI Automation Teamate.
 
-AI Acceleration supporting SDLC — reusable skills for security auditing, architecture review, repository workflows, project integration setup, and development planning.
+AI Acceleration supporting SDLC — reusable skills for security and accessibility auditing, architecture review, repository workflows, project integration setup, and development planning.
 
 See [release notes](RELEASE_NOTES.md) for changes and migration instructions.
 
@@ -43,6 +43,48 @@ Reads the code and configuration in a repository and checks them against all 70 
 Starts from the git history instead of reading files at random: a bundled script ranks the most changed files by size, growth and complexity, finds files that keep changing in the same PR, and lists large complex files nobody touches. A second script reads the imports to find dependency cycles, imports that point the wrong way between layers, and framework leaks in the domain. A third reads the package manager files to flag runtimes and frameworks past their end of life, deprecated or abandoned packages, and stale lockfiles. A runtime or main framework past its end of life is rated High, because security fixes stop on that date. The hot spots are then checked against layering, dependency direction, cohesion, SOLID, simplicity, error handling and test safety rules. Every finding cites a `file:line` that was read, names the rule it breaks, and comes with a concrete fix. The report ends with three refactoring milestones that each ship without breaking callers, with before and after code for the first one. Read-only apart from the report it writes to `docs/`. The scripts need only Python 3 and git. The end-of-life lookup sends the product name, such as `nextjs`, to endoflife.date and nothing else from the repo; it can be switched off, and the versions are then listed as not checked. Known vulnerabilities are out of scope: run `asvs-audit` or the package manager's audit command for those.
 
 **Trigger phrases:** "architecture review", "design review", "tech debt assessment", "where is the code hardest to change", "what should we refactor first", "end-of-life check", "dependency health check"
+
+---
+
+### `draft-architecture`
+
+> Draft `docs/architecture/` for a system that already runs: a brownfield inventory with provenance, for an architect to curate into the design.
+
+Reads the repo's IaC and deployment configuration plus redacted runtime exports the user supplies, and drafts the C4 context, container and deployment diagrams with their tables, a glossary, open questions and a baseline ADR, following Dawn's Assured Delivery solution-architecture template where the project has one. Every element cites its source — a file and line, or the command that showed it — and an element without a source is not drawn but becomes an open question. The whole draft is marked proposed: the baseline ADR records the status quo on its date, and nothing is decided until an architect curates the draft and accepts it. Secret values from exports never appear in anything it writes, and exports are never committed. It changes no code and fixes nothing it finds; oddities become open questions for the architect.
+
+**Trigger phrases:** "draft the architecture from this repo", "no architecture docs for this existing system", "inventory what runs", "reverse-engineer the C4 model", "bootstrap docs/architecture"
+
+---
+
+### `check-architecture-drift`
+
+> Compare the written design with the running environment and report every difference as a ticket candidate with a proposed architecture-gate color.
+
+The architecture gate sees changes that come through pull requests; this skill finds what never did — a change made by hand in an environment, a configuration that grew outside the repo, a route opened and never drawn. It compares the tables in `c4/2-containers.md` and `c4/4-deployment.md` with the repo's IaC and redacted runtime exports, both directions: what runs but is not drawn, and what is drawn but does not run. Every difference becomes one finding with evidence and a proposed gate color — running undrawn is at least orange, a route newly reachable from outside is red — and a "drawn but not found" with possibly incomplete facts is reported with that caveat instead of a guess. It fixes nothing on the spot and edits neither the design nor the environment: a person decides which side changes. Meant for the sprint review and the moment before go live.
+
+**Trigger phrases:** "check for architecture drift", "does the design still match what runs", "compare the environment with the diagrams", "drift check before go live"
+
+---
+
+### `init-architecture`
+
+> Set up a new project repo from Dawn's Assured Delivery solution-architecture template: copy, fill placeholders by dictation, wire the agent rules.
+
+Copies the template (`AGENTS.md`, `CONTRIBUTING.md`, CODEOWNERS, PR template, `docs/architecture/`, `docs/use-cases/`) into the repo and fills every placeholder from a one-round interview with the architect. Unanswered placeholders stay visibly open and go into `open-questions.md` with an owner; no principle, diagram element or ADR content is invented. Branch protection is reported as a manual step for an admin. Stops when `docs/architecture/` already exists. The template comes from the assured-delivery checkout the user points at, never from memory.
+
+**Trigger phrases:** "set up docs/architecture for a new project", "copy the architecture template into this repo", "initialize the architecture docs", "scaffold the design folder"
+
+---
+
+### `wcag-audit`
+
+> WCAG 2.1 Level AA (default, 50 criteria) and WCAG 2.2 Level AA (55 criteria) static source-code web accessibility audit with complete criterion accounting and evidence-backed findings.
+
+Reviews web application source against every WCAG 2.1 A/AA (default) or WCAG 2.2 A/AA success criterion, distinguishes definite failures from rendering-dependent manual review, and writes a compliance-style report without claiming certified conformance.
+
+A deterministic scanner (`scripts/scan.py`) inventories the source and emits candidate leads. Two evaluator subagents on distinct models (exactly two calls) decide verdicts, and the coordinator arbitrates disagreements. `scripts/report.py` merges the outputs, enforces the verdict gates (rendering-dependent criteria can only be NEEDS_REVIEW or N/A), verifies citations, and renders and checks the report. Pass `--standard 2.2` to audit against WCAG 2.2 instead of the default 2.1. Python 3.8+ is required. Run the self-tests with `python3 -m unittest discover -s plugins/aimate/skills/wcag-audit/tests`.
+
+**Trigger phrases:** "web accessibility audit", "accessibility audit", "a11y audit", "WCAG audit", "WCAG check", "web accessibility compliance review"
 
 ---
 
@@ -150,11 +192,11 @@ Analyzes the diff, identifies what changed, and writes a guide a real person can
 
 ### `test-pr-e2e`
 
-> Test a PR or MR like a human QA engineer using Playwright MCP.
+> Test a PR or MR like a human QA engineer using Playwright MCP or playwright-cli.
 
 Analyzes the diff to generate a browser test scenario list (Phase 1), then executes each scenario live in a Playwright-controlled browser with inline step logging, automatic screenshot capture on failure, and a structured inline report. Supports GitHub and GitLab PR/MR URLs and local branches, as well as multi-service features spanning several PRs across different repos (e.g. a microservice architecture where a frontend PR and one or more backend-service PRs must run together) — with a pre-flight reachability check for each service before browser execution starts. Runs against whatever is already running at the `entry_url` you give it — it never checks out a branch or creates a worktree, so the app under test must already be running the PR's code.
 
-Requires Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools). Run `configure-mcp` and select **Playwright** to add it — see [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md) for the pinned version and template.
+Requires either Microsoft's official [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) server (`browser_*` tools) or `playwright-cli` (`npm install -g @playwright/cli@0.1.22`, the version pinned in [`mcp-catalog.md`](skills/configure-mcp/references/mcp-catalog.md)). With `playwright-cli` a scenario can also be recorded as a video or a trace, kept for failures. When both are installed the backend follows the project's `aimate:tool-routing` block like the other skills: the request, then the **Live browser automation** row's preferred route and fallback, then the default, the MCP. Name `playwright-cli` in your request (e.g. "QA this PR with playwright-cli") for a single run, or run `configure-mcp`, select **Playwright** and choose **Prefer CLI** to save it in `AGENTS.md`. The block is read from the checkout the skill runs in, never from the PR under test. The skill installs neither backend and asks its questions interactively, so in a pipeline preinstall one backend and supply the answers up front; with neither present it stops at the start and says what to install.
 
 **Trigger phrases:** "test this PR with Playwright", "browser-test this MR", "QA this PR", "QA this PR automatically", "run Playwright on this branch", "run browser tests on this PR", "test this feature across these PRs/services"
 
@@ -416,6 +458,9 @@ Document key architectural decisions as ADRs — structured enough for a coding 
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `review-architecture` | aimate | Find where the current design hurts most, from git churn, import checks and design rules, and whether the runtime and frameworks are still supported, before deciding what to change |
+| `init-architecture` | aimate | On a new project, copy the solution-architecture template into the repo and fill it by dictation |
+| `draft-architecture` | aimate | On an existing system, draft `docs/architecture/` from the IaC and redacted runtime exports, every element with a source, for an architect to curate |
+| `check-architecture-drift` | aimate | Compare the design with the environment and turn every difference into a ticket candidate with a proposed gate color |
 | `grilling` | External | Stress-test architectural options before committing |
 | `adr-writing` | External | Write Architectural Decision Records in MADR format |
 
