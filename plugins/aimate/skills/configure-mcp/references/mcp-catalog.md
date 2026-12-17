@@ -1,6 +1,6 @@
 # Aimate integration catalog
 
-Last verified: 2026-10-15
+Last verified: 2026-11-30
 
 This file is the source of truth for the implementations, versions, authentication, recognition rules, and questions used by `configure-mcp`. Use the [tool-routing matrix](../SKILL.md#tool-routing) for CLI/MCP selection. Re-check the linked official source before changing a version, endpoint, package, or authentication method.
 
@@ -51,19 +51,19 @@ Ask as one multi-select question:
 
 Allow any combination of Atlassian, Figma, Sentry, and Playwright. Clearly show already configured integrations and default to retaining them. If the host has no multi-select UI, ask for a comma-separated selection in one question instead of four yes/no questions.
 
-Playwright has no authentication step and no CLI/MCP route choice: selecting it always adds the Playwright MCP server. Detect the Playwright CLI separately during preflight; it does not depend on this selection.
+Playwright has no authentication step. Selecting it adds the Playwright MCP server unless the saved route is `playwright-cli` and it works. Detect both `playwright-cli` and the Playwright test CLI during preflight; neither depends on this selection.
 
 ### Q2a — Shared route preference
 
-Ask once only when GitHub, Atlassian (Jira/Confluence) is selected, both routes could satisfy the selected capability, and no valid project preference exists:
+Ask once only when GitHub, Atlassian (Jira/Confluence), or Playwright is selected, both routes could satisfy the selected capability, and no valid project preference exists:
 
 > How should Aimate choose when both an official CLI and MCP can perform the action?
 
 - **Automatic** — Reuse a working saved route; otherwise prefer the capability default.
-- **Prefer CLI** — Prefer `gh` or `acli`; use MCP for capabilities without a CLI equivalent.
+- **Prefer CLI** — Prefer `gh`, `acli`, or `playwright-cli`; use MCP for capabilities without a CLI equivalent.
 - **Prefer MCP** — Prefer the matching MCP; keep local Git and CLI-only release/build operations on CLI.
 
-GitLab always uses `glab`, regardless of this preference. Translate the answer into explicit preferred and fallback routes in the marked `AGENTS.md` block when the user agrees. Do not ask separate GitHub/Atlassian preference questions.
+GitLab always uses `glab`, regardless of this preference. Translate the answer into explicit preferred and fallback routes in the marked `AGENTS.md` block when the user agrees. Do not ask separate GitHub/Atlassian/Playwright preference questions.
 
 ### Q2b — Sentry hosting
 
@@ -163,14 +163,24 @@ Do not list removals unless the user explicitly requested them.
 - **Safe validation:** Verify `sentry-cli` exists and run `sentry-cli --version`. Run `sentry-cli info` only when Sentry CLI operations are actually selected and it will not expose credentials.
 - **Official source:** https://github.com/getsentry/sentry-cli
 
-### Playwright CLI
+### Playwright test CLI
 
-- **Selected implementation:** Playwright's official `playwright` CLI.
+- **Selected implementation:** Playwright's official `playwright` CLI. It is a different binary from `playwright-cli` below.
 - **Version policy:** Use a maintained installed version that provides `playwright test`, `playwright codegen`, and `playwright show-report`; do not auto-install or auto-upgrade it. Detected release line at last verification: `1.62.x`.
 - **Capabilities:** Running and generating end-to-end tests, opening trace/report viewers, and installing browser binaries on explicit user request.
 - **Authentication:** None.
 - **Safe validation:** Verify `playwright` (or the project's local `npx playwright`) exists and run `playwright --version`. Do not run `playwright install` or execute a test suite during preflight.
 - **Official source:** https://playwright.dev/docs/test-cli
+
+### Playwright browser CLI
+
+- **Selected implementation:** Microsoft's `playwright-cli` from the `@playwright/cli` package. It is a different binary from the `playwright` test CLI above.
+- **Pinned package version:** `0.1.22`. Install with `npm install -g @playwright/cli@0.1.22`; do not use `latest` or an unpinned package, and never auto-install it from the wizard.
+- **Capabilities:** Live, agent-driven browser navigation, interaction, and accessibility snapshots from a shell, with optional video and trace recording. It is the CLI route for the same capability as Playwright MCP.
+- **Authentication:** None.
+- **Recognize by:** The `playwright-cli` executable on the PATH.
+- **Safe validation:** Verify `playwright-cli` exists and run `playwright-cli --version`. Do not open a browser or navigate during preflight.
+- **Official source:** https://github.com/microsoft/playwright-cli
 
 ### Playwright MCP
 
@@ -178,7 +188,7 @@ Do not list removals unless the user explicitly requested them.
 - **Pinned package version:** `0.0.79`. Use `@playwright/mcp@0.0.79`; do not use `latest` or an unpinned package.
 - **Transport:** stdio through `npx`.
 - **Authentication:** None; it launches a local or configured browser session directly.
-- **Capabilities:** Live, agent-driven browser navigation, interaction, and accessibility-tree snapshots during a session. Not a replacement for the Playwright CLI's test running or codegen.
+- **Capabilities:** Live, agent-driven browser navigation, interaction, and accessibility-tree snapshots during a session. Not a replacement for the Playwright test CLI's test running or codegen.
 - **Template:** `playwright.mcp.json`
 - **Recognize by:** Package `@playwright/mcp`, or discovered navigate/click/snapshot browser tools.
 - **Safe validation:** Verify `npx`, discover tools, then read the current page/tab state only; never navigate to an unrequested URL or submit a form during validation.
