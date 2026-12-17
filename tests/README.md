@@ -37,6 +37,15 @@ node tests/structural/check-layers.mjs
 
 `review-ios` and `review-architecture-ios` run aimate's skills and change parts of them by name (phases, `code-review` input fields, report rows, `hotspots.py` flags), and three more iOS skills return `code-review`'s output format. This check lists those anchors and fails when one disappears from aimate, naming the iOS skill that uses it. When an aimate change trips it, update the iOS skill and the anchor in the same pull request.
 
+## Routing matrix
+
+```bash
+node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json          # report only
+node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json --strict # exit 1 on a wrong first answer
+```
+
+Crossed prompts for the skills that turn a ticket into tests and run them (`tests/triggers/matrix.json`): each prompt lists the skills that are an acceptable first answer. The report marks each prompt `OK`, `NEAR-TIE` (the top two scores are within 10%, so a small wording change elsewhere can flip it), `WRONG` (another skill ranks first) or `SKIPPED` (none of the acceptable skills is in the plugin yet). A skill that is not in the plugin is ignored, so the matrix works before and after any skill lands. It is advisory in CI: it shows overlaps without blocking a PR. Like the rest of this tier it is a lexical proxy for routing, not the behavioral tier.
+
 ## When which check runs
 
 ```mermaid
