@@ -101,6 +101,7 @@ base stage 7 on runs you did yourself.
 - One writer at a time. Run writers in parallel only when their file scopes are separate. Read-only
   agents can run in parallel freely.
 - Join every delegate before stage 9, so each one's work is committed before the worktree goes.
+- Every prompt tells the delegate never to print a credential, an Authorization header or a URL that contains credentials, and to report at once if one appears in output.
 
 ## Stage map
 

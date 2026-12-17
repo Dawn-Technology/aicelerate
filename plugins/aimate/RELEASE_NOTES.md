@@ -1,5 +1,8 @@
 # Release notes
 
+## 4.11.3 (2026-12-17)
+
+- One-line secrets rules where credentials can leave the session through the output of a skill: `test-pr-guide` writes tokens in example curl commands as `$TOKEN`, `test-pr-e2e` keeps cookie, header and token values out of its report and captions, `code-review` never quotes a secret in a finding, and `implement-ticket` tells every delegate not to print credentials. The shared rule in every skill and a blocking hook are not added.
 ## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.
