@@ -87,7 +87,7 @@ Protects: the ability to change, test and release one module without the others.
 
 Signals:
 
-- Import cycles between modules, packages or features, found with `scripts/deps.py`, with the repo's own tool (`madge`, `dependency-cruiser`, `import-linter`, `deptrac`), or, for languages the script does not read, by tracing imports of hot spots and their coupled partners (say that this covers only those files).
+- Import cycles between modules, packages or features, found with `scripts/deps.py`, with the repo's own tool (`madge`, `dependency-cruiser`, `import-linter`, `deptrac`, `phparkitect`), or, for languages the script does not read, by tracing imports of hot spots and their coupled partners (say that this covers only those files).
 - A "utils", "common" or "shared" module that imports from the features that use it.
 - Two modules that appear together in the coupling data and import each other.
 
@@ -328,4 +328,4 @@ Fix: replace deprecated and abandoned direct packages first (the lockfile often 
 
 **Layer Isolation vs. framework idiom.** Judge against the architecture the team intended. A codebase that chose Active Record did not promise a pure domain. Flag the places where mixing layers causes measurable pain (hot spots, hard-to-test rules, repeated edits), not the idiom itself. When the team did declare a layered architecture, hold them to it.
 
-**What "declared" means.** The team wrote the architecture down (an ADR, a README or docs section, or the config of a boundary tool such as deptrac or dependency-cruiser) and most of the code follows it. Folder names such as `Domain/Application/Infrastructure` count only if most files respect them. If the declaration is stale, meaning most of the code ignores it, treat the architecture as undeclared: report the gap as one finding, and judge everything else against the conventions the code does follow.
+**What "declared" means.** The team wrote the architecture down (an ADR, a README or docs section, or the config of a boundary tool such as deptrac, PHPArkitect (`phparkitect.php`) or dependency-cruiser) and most of the code follows it. Folder names such as `Domain/Application/Infrastructure` count only if most files respect them. If the declaration is stale, meaning most of the code ignores it, treat the architecture as undeclared: report the gap as one finding, and judge everything else against the conventions the code does follow.

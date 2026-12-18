@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.11.3 (2026-12-18)
+
+- `review-architecture` looks for PHPArkitect rules (`phparkitect.php`) alongside deptrac, import-linter, dependency-cruiser and the other boundary tools. Its Phase 0 list, its second-source checkers and the report's guardrail guidance now name it, and the rules file's "declared architecture" definition counts a PHPArkitect config.
+
 ## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.
