@@ -186,7 +186,7 @@ findings it fixes. Effort: S = under a day, M = a few days, L = more. Risk: low,
 medium or high. Done when = an outcome someone can observe.
 
 Guardrail = the check that stops the problem coming back, in the repo's own tools:
-a boundary rule in deptrac, import-linter, dependency-cruiser or ESLint, an
+a boundary rule in deptrac, PHPArkitect, import-linter, dependency-cruiser or ESLint, an
 architecture test, a CI step, or a Dependabot or Renovate config. Name the tool and
 the rule. The dependency script's output says which rule to write. Write "none
 practical" if there is no check, and say why.
