@@ -97,7 +97,7 @@ scripts/wait-for-ci.sh --provider gitlab --repo {project_path} --pr {mr_iid} --s
 ```
 
 - `--sha` is the full commit the PR/MR head must be at. After a push it is the SHA you pushed, so the wait never reads the previous commit's checks.
-- `--after-id` (GitLab only) is `last_pipeline_id`, so an old pipeline is never read as the new one. Use `0` only on the first wait, when nothing has been pushed. The script then also requires the pipeline to be for `--sha` (or a merged-results pipeline).
+- `--after-id` (GitLab only) is `last_pipeline_id`, so an old pipeline is never read as the new one. Use `0` only on the first wait, when nothing has been pushed and the caller passed no id. The script then also requires the pipeline to be for `--sha` (or a merged-results pipeline).
 - `--timeout` (default 2700 s) caps the wait. `--appear-timeout` (default 300 s) caps the wait for checks to appear. `--settle N` sleeps first; use `--settle 20` right after a rerun.
 - Start it in the background and wait for the host's completion notice: the default timeout is longer than most hosts allow a foreground command. Never poll it by hand.
 - This run starts one wait at a time. Before starting, look for one on the same PR/MR: `pgrep -fl 'wait-for-ci.sh.*--repo {repo}.*--pr {n}( |$)'`. If this run started it, wait for its notice. If something else started it, leave it alone (it only reads) and start your own. Stop what this run started before the report.

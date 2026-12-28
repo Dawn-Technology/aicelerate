@@ -32,7 +32,7 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A ticket | `prepare-ticket` |
 | A spec or epic | `split-spec` |
 | An idea, nothing written | `write-prd` |
-| A tiny change | `implement-ticket` |
+| A tiny, clear change | `implement-ticket` |
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
 | An existing system, no architecture docs | `draft-architecture` |
@@ -53,15 +53,15 @@ A "ticket" here is any work description: a Jira/GitHub/GitLab item by its key, o
                                   write-plan (opt.)                      resolve-pr-feedback
 ```
 
-The loop itself is two steps: `prepare-ticket` makes the ticket buildable, `implement-ticket` builds it and opens the PR. Everything left of it produces tickets; everything right of it lives on the open PR.
+The loop itself is two steps: `prepare-ticket` makes the ticket buildable, `implement-ticket` builds it, opens the PR, and gets its CI to pass. Everything left of it produces tickets; everything right of it lives on the open PR.
 
 | Step | What it does |
 |---|---|
 | `write-prd` | an idea becomes a PRD with user stories, epics/stories to Jira if you want |
 | `split-spec` | a spec or epic becomes vertical tickets with a demo line each; small work comes back as one ticket |
-| `prepare-ticket` | takes a tracker item by key or pasted text, traces every claim against the repository and rewrites it into an agent-ready brief: intent, goal, acceptance criteria, definition of done. Not ready? You get a verdict and the one question to resolve. |
+| `prepare-ticket` | takes a tracker item by key or pasted text, traces every claim against the repository and rewrites it as a short feature, bug, or change brief: the intent and what to decide first, then what changes, then a direction for the builder. Not ready? It names what blocks the ticket and who can resolve it. |
 | `write-plan` | optional: turns the brief into sized tasks, to discuss the approach, take into refinement, or estimate from |
-| `implement-ticket` | builds the brief in an isolated worktree, runs the repo's own checks, reviews its own work and resolves those findings, then opens the PR or MR and reports every deviation from the ticket |
+| `implement-ticket` | checks that the brief is settled and still fits the code, and sends it back to `prepare-ticket` when a decision is open; otherwise builds it in an isolated worktree, runs the repo's own checks, reviews its own work and resolves those findings, then opens a draft PR or MR, fixes what fails in CI, marks it ready for review once CI passes, and reports every deviation from the ticket |
 
 ## On the PR
 

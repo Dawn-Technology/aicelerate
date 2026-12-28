@@ -270,7 +270,7 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   const lastN = argv.includes("--latest") ? 1 : lastIdx !== -1 ? Number(argv[lastIdx + 1]) : 0;
   let roots = dirs.length
     ? dirs
-    : readdirSync(join(repoRoot, "evals", "results")).sort().map((d) => join(repoRoot, "evals", "results", d));
+    : readdirSync(join(repoRoot, "evals", "results")).filter((d) => /^\d{4}-\d\d-\d\dT/.test(d)).sort().map((d) => join(repoRoot, "evals", "results", d));
   if (lastN > 0 && !dirs.length) roots = roots.slice(-lastN);
   const runs = loadRuns(roots);
   if (!runs.length) { console.error("no run JSONs found"); process.exit(1); }

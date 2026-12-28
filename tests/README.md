@@ -8,7 +8,7 @@ Automated checks for the aicelerate marketplace and the aimate plugin. The suite
 tests/
   structural/     deterministic validation of manifests, skills, links, and the aimate anchors the aimate-ios layers use (CI, blocking)
   triggers/       deterministic skill-routing checks over descriptions (CI, blocking)
-  python/         unit tests for the Python scripts the aimate-ios skills run (CI, blocking)
+  python/         unit tests for the scripts skills run, the prepare-ticket templates, and the judges of the live checks (CI, blocking)
   claude-code/    headless smoke tests against the Claude Code CLI
   copilot-cli/    headless smoke tests against the GitHub Copilot CLI
   manual/         checklists for hosts without a headless mode
@@ -84,6 +84,8 @@ python3 -m unittest discover -s plugins/aimate/skills/asvs-audit/scripts -p 'tes
 ```
 
 `tests/python/` holds one `test_<script>.py` per script under `plugins/aimate-ios/skills/*/scripts/`, written with the standard library's `unittest` so they need no install. `support.py` loads a script by its path (skill folders have dashes, so they can't be imported normally), runs it as a command, and gives each repository-scanning test a fresh git repository to write fixture files into. `fixtures/App.pbxproj` is a small but real Xcode project (one app target, a local and a remote package product) shared by the `ios_platform` and `swift_modules` tests; `plutil -lint` accepts it.
+
+Three files test the live checks under `evals/` instead: `test_ticket_handoff.py` and `test_ticket_ci.py` test how those runs are judged, and the second also tests its stand-in for GitHub. `test_wait_for_ci.py` tests every state that `fix-ci`'s wait script can report. `test_prepare_ticket_templates.py` checks the four ticket templates of aimate's `prepare-ticket` and the checker its live run uses (`evals/prepare-ticket-templates/`).
 
 Tests that need a tool skip when it is missing: git for everything that scans a repository, and `swift` for the `swift_modules` end-to-end test.
 
