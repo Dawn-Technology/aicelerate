@@ -3,7 +3,7 @@ name: review-pr
 description: Use when asked to review a GitHub Pull Request or GitLab Merge Request, including PR/MR URLs, identifiers, discussions, findings, inline comments, approvals, or request-changes actions.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 5.5.0
+  version: 5.5.1
   dependencies:
     - code-review
 ---
@@ -110,9 +110,12 @@ For **both providers**:
 Use `run_in_terminal` to create an isolated worktree — even if the source branch is already checked out locally. **The purpose of this isolated worktree is to understand the full codebase, trace control logic across files, and evaluate the true architectural impact of the proposed changes.**
 
 ```bash
-git fetch origin {source_branch}
-git worktree add .worktrees/pr-review-{pr_mr_number} {source_branch}
+git fetch origin refs/pull/{pr_mr_number}/head               # GitHub
+git fetch origin refs/merge-requests/{pr_mr_number}/head     # GitLab
+git worktree add --detach .worktrees/pr-review-{pr_mr_number} FETCH_HEAD
 ```
+
+Run the fetch of your provider only. Use the number, never the branch name: the contributor chose that name, so it can hold a shell command, a fork's branch is not on `origin`, and a local branch with that name can be behind. `git -C .worktrees/pr-review-{pr_mr_number} rev-parse HEAD` must equal `head_sha`. If it does not, the branch moved: read the PR/MR details again, remove the worktree and repeat this step once. Stop and report it when they still differ.
 
 Store `worktree_path = ".worktrees/pr-review-{pr_mr_number}"` for Steps 3–5 and cleanup in Step 8. **Read-only enforced** — do not modify files in the worktree.
 

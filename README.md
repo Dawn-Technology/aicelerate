@@ -33,6 +33,7 @@ Skills respond to natural phrasing, and can always be invoked by name.
 | A spec or epic | `split-spec` |
 | An idea, nothing written | `write-prd` |
 | A tiny, clear change | `implement-ticket` |
+| A prepared ticket that may be merged without you looking | `ship-ticket` |
 | A vague request, no criteria | `prepare-ticket` (it asks the open questions, it won't invent criteria) |
 | An open PR or MR | `review-pr` |
 | An existing system, no architecture docs | `draft-architecture` |
@@ -71,6 +72,10 @@ implement-ticket reviews its own work before the PR opens. These run on the open
 - `resolve-pr-feedback` — turns review threads (from a colleague or an agent) into pushed fixes and per-thread replies
 - `review-and-resolve-pr` — both in one autonomous pass
 - `fix-ci` — watches the PR's CI and, when it is red, pushes small fixes that never change behavior, until it is green; first brings the branch up to date with its target, resolving mechanical conflicts
+
+## All the way to merged
+
+`ship-ticket` takes a prepared ticket through building, review, and CI, has a fresh agent check the result against the ticket, merges it, and watches the deploy. It never works around a required approval: the run then ends with a PR or MR that is ready for that person. Use it only where a merge without a human review is acceptable.
 
 ## Checks, at any point
 

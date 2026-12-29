@@ -1,6 +1,6 @@
 # The Handoff: from Preparing to Building
 
-The one place for the rules that [`prepare-ticket`](../SKILL.md) and [`implement-ticket`](../../implement-ticket/SKILL.md) share. Both read it; neither repeats it.
+The one place for the rules that [`prepare-ticket`](../SKILL.md) and [`implement-ticket`](../../implement-ticket/SKILL.md) share. Both read it; neither repeats it. [`ship-ticket`](../../ship-ticket/SKILL.md) also relies on it to decide what may be built and merged.
 
 | | `prepare-ticket` | `implement-ticket` |
 | --- | --- | --- |

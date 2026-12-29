@@ -1,5 +1,12 @@
 # Release notes
 
+## 4.13.0 (2026-12-28)
+
+- New skill `ship-ticket`: takes one prepared Jira, GitHub, or GitLab ticket to a merged PR/MR and watches the deploy, without asking anything on the way. It chains `implement-ticket`, `review-and-resolve-pr`, and `fix-ci`, has a fresh agent check the result against the ticket, and goes back to building when that check fails. It refuses a ticket that `prepare-ticket` has not made ready, and one written or commented on by people outside the project.
+- `ship-ticket` merges only the commit that was checked, in the way the repository merges, through its merge queue or merge train when it has one. It never works around a required approval: the run then ends with a PR/MR that is ready and says who has to approve it. A change to the CI configuration needs your approval in the same session.
+- `review-pr` (5.5.1) fetches a PR/MR by its number and reviews exactly that commit. Before, it could read old code from a local branch that was behind, or the wrong branch for a fork, and a branch name chosen by a contributor could run a shell command.
+- `fetch-ticket` (1.0.3) names `ship-ticket` as one of the skills that call it.
+
 ## 4.12.0 (2026-12-27)
 
 `prepare-ticket` and `implement-ticket` now each have one job. `prepare-ticket` settles what is wanted; `implement-ticket` checks that, decides how to build it, and sends the ticket back when a decision is open instead of guessing it.

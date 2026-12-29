@@ -12,7 +12,7 @@
     {
       "name": "aimate",
       "description": "AI Automation teammate — reusable SDLC skills for security and accessibility auditing, architecture review, repository workflows, integration setup, and development planning.",
-      "version": "4.12.0",
+      "version": "4.13.0",
       "source": "./plugins/aimate",
       "repository": "https://github.com/Dawn-Technology/aimate",
       "license": "MIT",
@@ -32,6 +32,7 @@
         "review-and-resolve-pr",
         "commit-message",
         "implement-ticket",
+        "ship-ticket",
         "implementation-plan",
         "prepare-ticket",
         "validate-ticket",

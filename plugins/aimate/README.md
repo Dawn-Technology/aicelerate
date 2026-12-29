@@ -176,7 +176,7 @@ The [15 fixed review scenarios](skills/code-review/evals/scenarios.json) cover u
 
 > Reusable ticket reader for Jira work items, GitHub Issues, and GitLab Issues.
 
-Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket` and `implement-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
+Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, and `ship-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
 
 ---
 
@@ -257,6 +257,22 @@ The PR/MR opens as a draft. `fix-ci` then watches CI and makes the small fixes t
 It runs without asking questions. It stops early only when no route works, the identifier is a PR/MR, the ticket belongs to another repository, there is nothing to build, or something that matters is open. Tell it to build anyway and it puts its choice for each open decision at the top of the report and the PR/MR. Review-only requests go to `prepare-ticket`. The report leads with those assumptions, then the corrections, the choices worth knowing, what was left out, what was verified, and how the review findings were resolved.
 
 **Trigger phrases:** "implement ABC-123", "implement gh issue #137", "work on issue 137", "pick up this ticket"
+
+---
+
+### `ship-ticket`
+
+> Take one prepared ticket all the way to a merged PR/MR and a working deploy, without a question on the way.
+
+Works on Jira work items, GitHub Issues, and GitLab Issues, and needs a logged-in `gh` or `glab` that may merge. It runs `implement-ticket`, `review-and-resolve-pr`, and `fix-ci` one after the other, each in its own subagent. Then a fresh agent that took no part in the work checks the result against the ticket, line by line. When something is not met, the work goes back to `implement-ticket`. It stops after two repairs in a row without progress, or five in all, and when a repair is needed on a branch with somebody else's commits.
+
+Merging can deploy, so it starts strict. It refuses a ticket that `prepare-ticket` has not made ready, that has an open point, or that people outside the project wrote or commented on. Just before the merge it reads the ticket and the PR/MR again, and stops when somebody objects or asks to wait. It merges only the commit that was checked, with the merge method the repository uses, and through its merge queue or merge train when it has one.
+
+The rules of the repository win. When a person has to approve, the run ends with a PR/MR that is ready and says who has to act. It also stops for a change to the CI configuration you did not approve in the same session, for a manual step before the merge, and when the default branch itself is broken. Ask it to ship the ticket again and it continues where it stopped.
+
+After the merge it watches what the merge started. It never confirms a deploy that waits for a person. When a deploy fails, it opens a PR/MR with a fix or a revert and leaves merging that to you.
+
+**Trigger phrases:** "ship ABC-123", "ship issue 123", "implement, review and merge #123"
 
 ---
 
@@ -413,7 +429,7 @@ See [`RELEASE_NOTES.md`](RELEASE_NOTES.md) for the full migration notes. This ch
 
 ## Spec-Driven Development Workflow
 
-The main workflow is **`write-prd` → `prepare-ticket` → `implement-ticket` → `review-pr`**. Use `write-prd` to kickstart larger features or applications in greenfield projects with epics and user stories. If you already have a ticket or user story, start directly with `prepare-ticket`.
+The main workflow is **`write-prd` → `prepare-ticket` → `implement-ticket` → `review-pr`**. When nobody needs to look before the merge, `ship-ticket` runs everything after `prepare-ticket` in one go. Use `write-prd` to kickstart larger features or applications in greenfield projects with epics and user stories. If you already have a ticket or user story, start directly with `prepare-ticket`.
 
 Planning and estimation are optional between preparation and implementation: use **`write-plan` → `estimate-time`** for an hour estimate, or **`write-plan` → `estimate-size`** to size the ticket in points using the plan.
 
@@ -490,6 +506,7 @@ For work tracked as a ticket — Jira, GitHub, or GitLab — `implement-ticket` 
 | Tool | Source | Purpose |
 | --- | --- | --- |
 | `implement-ticket` | aimate | Check a prepared Jira, GitHub, or GitLab ticket against today's code, build it in an isolated worktree, verify it, open the PR/MR, get its CI to pass, and report deviations from the ticket |
+| `ship-ticket` | aimate | Run this stage and the next in one go for a prepared ticket: build, review, check against the ticket, merge within the repository's rules, and watch the deploy |
 | Context7 MCP | Recommended MCP | Pull in up-to-date, version-specific library docs to prevent hallucinated APIs |
 | Figma MCP | Project-configured via `configure-mcp` | Reference component specs and design tokens when generating UI code |
 | `glab`, `gh`, or GitHub MCP | Project-configured via `configure-mcp` | Create pull requests for changed code; GitLab always uses `glab` |
