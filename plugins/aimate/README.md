@@ -94,6 +94,8 @@ A deterministic scanner (`scripts/scan.py`) inventories the source and emits can
 
 Checks requested behavior, correctness, security, and concrete maintenance costs through `code-review`, then presents the findings before taking a provider-specific action. Posting comments, approving, and requesting changes require a completed review and an explicit directive; an unfinished review is not treated as clean.
 
+When the PR/MR implements a ticket, the review also checks the code against its requirements. It does not use confidential issues, and on a repository that is not private it uses only issues from that repository or a public one, so a review comment cannot expose a private ticket.
+
 **Trigger phrases:** "review this MR", "review this merge request", "review the gitlab MR"
 
 ---
@@ -176,7 +178,7 @@ The [15 fixed review scenarios](skills/code-review/evals/scenarios.json) cover u
 
 > Reusable ticket reader for Jira work items, GitHub Issues, and GitLab Issues.
 
-Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, and `ship-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
+Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, `ship-ticket`, and `review-pr`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
 
 ---
 

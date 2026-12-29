@@ -1,5 +1,12 @@
 # Release notes
 
+## 4.14.0 (2026-12-29)
+
+- `review-pr` (5.6.0) checks the code against the ticket the PR/MR implements: description, acceptance criteria, and decisions in comments. An unmet requirement becomes a finding, and the report says which ticket was checked, or why it was not. A ticket that is only mentioned is ignored.
+- `review-pr` does not use confidential issues. On a repository that is not private it uses only issues from that repository or a public one, and no Jira tickets, so a review comment cannot expose a private ticket.
+- `review-and-resolve-pr` (1.2.1) names the checked ticket in its report.
+- `fetch-ticket` (1.0.4) names `review-pr` as one of the skills that call it.
+
 ## 4.13.0 (2026-12-28)
 
 - New skill `ship-ticket`: takes one prepared Jira, GitHub, or GitLab ticket to a merged PR/MR and watches the deploy, without asking anything on the way. It chains `implement-ticket`, `review-and-resolve-pr`, and `fix-ci`, has a fresh agent check the result against the ticket, and goes back to building when that check fails. It refuses a ticket that `prepare-ticket` has not made ready, and one written or commented on by people outside the project.
