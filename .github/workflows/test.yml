@@ -28,3 +28,5 @@ jobs:
       # Tests that need the swift toolchain skip on this Linux runner; run them locally too.
       - run: python3 -m unittest discover -s tests/python
       - run: python3 -m unittest discover -s plugins/aimate/skills/asvs-audit/scripts -p 'test_*.py'
+      - name: Routing matrix (advisory, never blocks)
+        run: node tests/triggers/run-triggers.mjs --matrix tests/triggers/matrix.json
