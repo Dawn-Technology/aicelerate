@@ -379,7 +379,7 @@ Actual: [what was observed — page text + any JS errors detected]
 
 ## Step 7 — Report
 
-After all scenarios complete or fail-stop, output the following report inline in chat.
+After all scenarios complete or fail-stop, output the following report inline in chat. What a result may claim follows the [evidence rules](../test-pr-guide/references/evidence-rules.md): pass, fail or not tested with its reason, failures first, no scenario left out, and an overall verdict that follows the data.
 
 **If the user explicitly asks to save the report to disk**, write it as `playwright-report-[branch-or-pr-id].md` in the current working directory and provide the path.
 
@@ -429,7 +429,7 @@ If `viewport = "both"`, split each scenario into two rows — one per viewport:
 
 ### Verdict
 
-**Overall:** PASS / FAIL
+**Overall:** PASS / FAIL / INCOMPLETE (FAIL if any scenario failed; PASS only if every scenario passed; INCOMPLETE otherwise, naming what was not tested)
 **Risk:** [one sentence on what failed and what it means for the user]
 ```
 

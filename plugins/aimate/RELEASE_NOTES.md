@@ -1,5 +1,9 @@
 # Release notes
 
+## 4.16.0 (2026-12-30)
+
+- `test-pr-guide` and `test-pr-e2e` share one set of evidence rules (`test-pr-guide/references/evidence-rules.md`). Every result names what was done, expected and seen, with evidence, and belongs to a commit. A result is pass, fail or not tested with its reason; nothing softer. A scenario that died or was skipped without a verdict is listed, not left out. Scenarios assert the outcome the change delivers rather than a nearby proxy, and a failure is re-checked from a second angle before it is reported. Repeated runs reconcile the runner's summary with the report and separate a glitch from a real failure with an isolated re-run, not a single lucky pass. Outcomes the tester cannot reach get a proof request instead of a guess. The `test-pr-e2e` report's overall verdict gains INCOMPLETE, so a run with untested scenarios no longer reads as PASS.
+
 ## 4.14.0 (2026-12-29)
 
 - `review-pr` (5.6.0) checks the code against the ticket the PR/MR implements: description, acceptance criteria, and decisions in comments. An unmet requirement becomes a finding, and the report says which ticket was checked, or why it was not. A ticket that is only mentioned is ignored.
