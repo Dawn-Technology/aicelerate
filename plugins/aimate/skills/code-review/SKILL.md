@@ -346,6 +346,7 @@ Style rules:
 ## Guardrails
 
 - Never modify repository files, merge, commit, approve, request changes, or post provider comments from this core skill.
+- Never quote a secret in a finding, since findings end up in posted comments: cite the `file:line` and the secret's name, with the value written as `<redacted>`.
 - Do not use provider-specific API tools; return provider-neutral output to the caller.
 - Respect caller constraints about scope, chunking, and output target.
 
