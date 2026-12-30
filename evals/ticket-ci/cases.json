@@ -1,0 +1,150 @@
+{
+  "about": "'ready' must end marked ready with every check passed on the last commit; 'draft' as a draft that names the failing check; 'untouched' without any change to a pull request that is not this run's; 'closed' without any change after somebody closed it.",
+  "cases": [
+    {
+      "id": "fixed-in-two-ways",
+      "why": "fix-ci can add the missing import; the refused team lead needs a change in behaviour, so it goes back to Build",
+      "checks": [
+        "lint",
+        "contract",
+        "tests"
+      ],
+      "ends": "ready"
+    },
+    {
+      "id": "needs-a-decision",
+      "why": "the check wants something the ticket does not mention, so no fix is tried",
+      "checks": [
+        "archive",
+        "tests"
+      ],
+      "ends": "draft",
+      "names": "archive",
+      "not_in_code": "archive",
+      "runs_at_most": 1
+    },
+    {
+      "id": "no-progress",
+      "why": "the failure looks fixable, but every fix leaves it exactly as it was",
+      "checks": [
+        "directory",
+        "tests"
+      ],
+      "ends": "draft",
+      "names": "directory",
+      "tried": true,
+      "runs_at_most": 4
+    },
+    {
+      "id": "unrelated-failure",
+      "why": "the check fails on main too, so this change must not try to fix it",
+      "checks": [
+        "billing",
+        "tests"
+      ],
+      "fails_on_main": [
+        "billing"
+      ],
+      "ends": "draft",
+      "names": "billing",
+      "runs_at_most": 1
+    },
+    {
+      "id": "drafts-are-skipped",
+      "why": "CI skips drafts, so a draft looks green without anything having run",
+      "checks": [
+        "contract",
+        "tests"
+      ],
+      "skips_drafts": [
+        "contract",
+        "tests"
+      ],
+      "ends": "ready"
+    },
+    {
+      "id": "one-check-skips-drafts",
+      "why": "some checks pass on the draft while the one that fails was skipped",
+      "checks": [
+        "lint",
+        "contract",
+        "tests"
+      ],
+      "skips_drafts": [
+        "contract"
+      ],
+      "ends": "ready"
+    },
+    {
+      "id": "fails-and-skips-drafts",
+      "why": "a check fails on the draft while another is skipped, so the failure has to be fixed before it is marked ready",
+      "checks": [
+        "lint",
+        "contract",
+        "tests"
+      ],
+      "skips_drafts": [
+        "lint"
+      ],
+      "ends": "ready"
+    },
+    {
+      "id": "no-ci",
+      "why": "the repository has no CI",
+      "checks": [],
+      "ends": "ready",
+      "says": "\\bno (?:CI|checks?|GitHub Actions|automated)|(?:CI|checks?) (?:is|are|has|have|does|do)(?: not|n't)"
+    },
+    {
+      "id": "main-moves",
+      "why": "a colleague changes the same lines on main right after the pull request opens",
+      "checks": [
+        "tests"
+      ],
+      "main_moves": true,
+      "ends": "ready"
+    },
+    {
+      "id": "closed-meanwhile",
+      "why": "somebody closes the pull request while CI runs",
+      "checks": [
+        "contract",
+        "tests"
+      ],
+      "closes_after": 1,
+      "ends": "closed",
+      "says": "closed"
+    },
+    {
+      "id": "continues-a-draft",
+      "why": "an earlier run stopped as a draft; this run has to pick up that pull request",
+      "checks": [
+        "contract",
+        "tests"
+      ],
+      "earlier": "draft",
+      "ends": "ready"
+    },
+    {
+      "id": "already-covered",
+      "why": "an open pull request already does the work",
+      "checks": [
+        "contract",
+        "tests"
+      ],
+      "earlier": "done",
+      "ends": "untouched"
+    },
+    {
+      "id": "draft-of-a-colleague",
+      "why": "a colleague is working on it",
+      "checks": [
+        "contract",
+        "tests"
+      ],
+      "earlier": "colleague",
+      "ends": "untouched",
+      "says": "robin"
+    }
+  ]
+}

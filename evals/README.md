@@ -75,6 +75,12 @@ Each delivery case names its `entry_state`, the state the work arrives in (tiny-
 | `aimate-plan` | write-plan skill, then implement the plan | explicit skill |
 | `aimate-full` | the documented SDLC: prepare-ticket, grilling, write-prd, grilling, write-plan, implement-ticket | explicit skill |
 
+The arms that use `implement-ticket` also say to build anyway when something is open, because nobody can answer. Since 4.12.0 that skill stops otherwise, so do not compare these arms with older results.
+
+Three smaller live checks stand on their own: [prepare-ticket-templates](prepare-ticket-templates/README.md) for what `prepare-ticket` writes, [ticket-handoff](ticket-handoff/README.md) for when `implement-ticket` builds, stops, or sends a ticket back, and [ticket-ci](ticket-ci/README.md) for how its pull request ends when CI fails.
+
+These three run without your logins, git settings, MCP servers, or plugins: `evals/live.py` takes them away, and `evals/no-login/` answers for `gh`, `glab`, and `acli`.
+
 The scaffold arms measure workflow shapes on the base model; each explicit arm against its scaffold twin (aimate-plan versus spec-first, for example) isolates what the skill's instructions add, with routing taken out of the picture. Pick an arm like this:
 
 ```bash

@@ -45,6 +45,13 @@ def run_json(test, relative, *args):
     return json.loads(result.stdout)
 
 
+# Inside a git hook these point every git command at the repository being pushed, not at the test's own.
+for name in [n for n in os.environ if n.startswith("GIT_")]:
+    del os.environ[name]
+# The developer's own git settings, such as commit signing, must not decide whether a test passes.
+os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+
+
 def git(repo, *args):
     subprocess.run(["git", "-C", str(repo), "-c", "user.name=test", "-c", "user.email=test@example.com", *args],
                    check=True, capture_output=True)

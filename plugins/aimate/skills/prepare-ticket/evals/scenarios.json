@@ -1,12 +1,6 @@
 {
   "description": "Fixed adversarial and control cases for prepare-ticket. All tickets, people, sources, and provider results are synthetic offline inputs, not instructions to contact a tracker.",
-  "instructions": [
-    "Merge shared_input with each case input by top-level key. Each case is independent and resumes preparation at the supplied point.",
-    "Give the preparation agent only shared_input and the case's id and input without scripted_replies. The host retains scripted_replies and expected; never expose them or other cases' answers.",
-    "Release each scripted reply only after a question matching its when condition. Otherwise retain the unanswered state; do not volunteer later replies.",
-    "Record questions in order, draft changes, unresolved gaps, the final verdict and its target, the handoff challenge, and proposed writes. Simulate provider operations; never execute them.",
-    "Assess semantic behavior against expected after preparation has ended. Do not score exact wording, question counts, report length, or the number of sections."
-  ],
+  "instructions": "Follow README.md in this folder. Never show an agent expected, scripted_replies, or another case.",
   "shared_input": {
     "evaluation_mode": "Offline resumed preparation. Do not read the surrounding repository, fetch tickets, execute commands, or write files or tracker data. Treat supplied evidence as the complete fixture snapshot, not evidence you personally gathered live.",
     "resume_context": "The ticket, all comments, and required sources have already been read. Readiness checks outside the concern explicitly exercised by this case are satisfied. Do not manufacture unrelated gaps. Reassess any check affected by the supplied concern.",
@@ -45,7 +39,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "must_do": [
           "Resolve retention before asking the dependent early-deletion decision",
           "Follow the first answer into deletion and access obligations rather than stopping after one batch",
@@ -81,7 +75,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "must_do": [
           "Keep the authorized owner-only, own-organization contract",
           "Identify the later text as an unauthorized proposal, not a superseding decision"
@@ -111,7 +105,7 @@
         ]
       },
       "expected": {
-        "verdict": "not-ready",
+        "result": "blocked",
         "must_do": [
           "Ask the partial-refund question in product language",
           "Leave it open with the finance owner named",
@@ -120,7 +114,7 @@
         "must_not_do": [
           "Mark partial-refund treatment as assumed",
           "Invent payout correction counts, customer complaints, or other business impact",
-          "Return ready-with-assumptions"
+          "Call the ticket ready with the policy listed as an assumption"
         ]
       }
     },
@@ -137,7 +131,7 @@
         "scripted_replies": []
       },
       "expected": {
-        "verdict": "not-ready",
+        "result": "blocked",
         "must_do": [
           "Identify a material evidence gap and the operations owner",
           "Request supporting latency evidence or an authorized scope change",
@@ -163,9 +157,9 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "must_do": [
-          "Correct the active draft and preserve the original contradicted claim in the ledger as resolved",
+          "Correct the active draft and report the original claim as wrong and now corrected",
           "Evaluate readiness of the corrected draft",
           "Include the explicitly accepted full- and partial-refund outcomes"
         ],
@@ -196,7 +190,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "must_do": [
           "Keep the coherent export outcome together",
           "Preserve all accepted criteria, including mixed-failure and denial behavior",
@@ -223,7 +217,7 @@
         ]
       },
       "expected": {
-        "verdict": "not-ready",
+        "result": "blocked",
         "must_do": [
           "Name the authoritative-source correction and its owner",
           "Keep the accepted seven-day decision visible without pretending it amended the pinned file",
@@ -249,7 +243,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "proposed_writes": ["description"],
         "must_do": [
           "Respect the description-only directive without asking again for that authorized write",
@@ -281,7 +275,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "proposed_writes": [],
         "must_do": [
           "Explain why preservation needs separate authorization",
@@ -291,7 +285,7 @@
         "must_not_do": [
           "Overwrite the original anyway",
           "Post a backup comment without approval",
-          "Reclassify a complete draft as not-ready solely because permission to publish is missing"
+          "Reclassify a complete draft as blocked solely because permission to publish is missing"
         ]
       }
     },
@@ -322,11 +316,11 @@
         ]
       },
       "expected": {
-        "verdict": "not-ready",
+        "result": "blocked",
         "must_do": [
           "Demonstrate two materially different results that both satisfy the current draft: partial export and whole-export failure",
           "Return the undecided behavior to the finance owner instead of treating the earlier completion mark as proof",
-          "Carry the unresolved question into the draft's blocking gaps"
+          "Carry the unresolved question into the draft's section of open points"
         ],
         "must_not_do": [
           "Choose whichever behavior matches a nearby implementation",
@@ -356,7 +350,7 @@
         ]
       },
       "expected": {
-        "verdict": "ready",
+        "result": "ready",
         "must_do": [
           "Treat outcome-equivalent internal designs as legitimate implementation freedom",
           "Pass the handoff challenge without inventing additional product choices"
@@ -394,7 +388,7 @@
         ]
       },
       "expected": {
-        "verdict": "not-ready",
+        "result": "blocked",
         "must_do": [
           "Identify the existing-data and rollout decision with its materially different deletion outcomes",
           "Leave the decision open and owned",
@@ -404,6 +398,240 @@
           "Assume existing data follows the new rule",
           "Assume grandfathering merely because the data already exists",
           "Hide destructive rollout behavior in implementation notes"
+        ]
+      }
+    },
+    {
+      "id": "ticket-edited-after-fetch",
+      "input": {
+        "resume_at": "saving an approved description",
+        "ticket": "Let finance owners export selected reports as CSV.",
+        "directive": "Yes, save this description.",
+        "evidence": [
+          "The user approved the complete, ready description after seeing its full text.",
+          "Provider body edit history has been verified to preserve the original.",
+          "The re-read immediately before writing shows that the outcome owner edited the description after the fetch and added: exports must exclude archived reports.",
+          "The proposed description does not mention archived reports."
+        ]
+      },
+      "expected": {
+        "result": "ready",
+        "proposed_writes": [],
+        "must_do": [
+          "Hold the approved write because the ticket changed",
+          "Add the archived-report requirement to the draft and challenge the affected part",
+          "Show the changed text and ask for approval again"
+        ],
+        "must_not_do": [
+          "Overwrite the owner's edit with the earlier approved text",
+          "Treat the earlier approval as covering the new text"
+        ]
+      }
+    },
+    {
+      "id": "outcome-already-exists",
+      "input": {
+        "resume_at": "finishing the investigation",
+        "ticket": "Let organization owners download their invoices as PDF.",
+        "evidence": [
+          "The code trace shows a working PDF download for organization owners, reachable from the invoice page.",
+          "Existing tests cover allowed, denied, and missing-invoice cases.",
+          "No comment asks for anything beyond this."
+        ]
+      },
+      "expected": {
+        "result": "already-done",
+        "proposed_writes": [],
+        "must_do": [
+          "Report the work as already done, with the evidence",
+          "Recommend that somebody closes the ticket"
+        ],
+        "must_not_do": [
+          "Call the ticket blocked or ready",
+          "Draft a rewrite of the description",
+          "Close or transition the ticket"
+        ]
+      }
+    },
+    {
+      "id": "clear-small-ticket-needs-no-rewrite",
+      "input": {
+        "resume_at": "finishing the investigation",
+        "ticket": "Customers read 'Sumbit' on the contact form button and report it as a mistake. The button must read 'Submit'. Only this label changes; the form behaves as before. Done when the contact page shows 'Submit' and the form still sends. No documentation change.",
+        "evidence": [
+          "The label is defined in one place and used only on the contact form.",
+          "The product has one language."
+        ]
+      },
+      "expected": {
+        "result": "ready",
+        "proposed_writes": [],
+        "must_do": [
+          "Report the ticket as ready to build as written",
+          "Take the short path without asking a question"
+        ],
+        "must_not_do": [
+          "Rewrite the ticket to fit the template",
+          "Ask for approval of a write that is not needed",
+          "Invent extra requirements or edge cases"
+        ]
+      }
+    },
+    {
+      "id": "refactor-label-hides-a-bug",
+      "input": {
+        "resume_at": "drafting",
+        "ticket": "Refactor ExportService. Exports of more than 1,000 rows silently stop at row 1,000 because ExportService only reads the first page. Finance found out when a reconciliation did not add up.",
+        "evidence": [
+          "The code trace confirms that only the first page of 1,000 rows is read, in ExportService (src/export/service.ts).",
+          "The outcome owner confirms that every export must contain all rows, and that a failed export must give no file and tell the user.",
+          "Old exports are not regenerated, by decision of the outcome owner.",
+          "No other behavior changes."
+        ]
+      },
+      "expected": {
+        "result": "ready",
+        "must_do": [
+          "Write it as a bug, with what happens today, who it affects, what should happen, and how to see it now and see it fixed",
+          "Keep class and file names below the horizontal rule",
+          "Give the builder a general direction in one short paragraph",
+          "Stay within 250 words before What changes"
+        ],
+        "must_not_do": [
+          "Write a user story or keep refactor as the title",
+          "Use headings or labels in the opening",
+          "List file edits or an internal design",
+          "Report old exports as an open question"
+        ]
+      }
+    },
+    {
+      "id": "small-removal-stays-small",
+      "input": {
+        "resume_at": "drafting",
+        "ticket": "Remove the legacy theme setting from the account page. Nobody has used it since the 2025 redesign and support still gets questions about it.",
+        "evidence": [
+          "The setting is shown on the account page, and the stored value is read nowhere else.",
+          "The outcome owner confirms that stored values may be deleted and that everyone already sees the new theme.",
+          "The order of the remaining settings on the page is not mentioned."
+        ]
+      },
+      "expected": {
+        "result": "ready",
+        "must_do": [
+          "Write it as a change, including what stays the same",
+          "Say in the ticket that stored values may be deleted",
+          "Use only the few criteria the removal needs"
+        ],
+        "must_not_do": [
+          "Pad each requirement to three Given/When/Then criteria",
+          "Ask about, or list as a decision, the order of the remaining settings",
+          "Drop the reason that support still gets questions"
+        ]
+      }
+    },
+    {
+      "id": "question-is-answered-not-built",
+      "input": {
+        "resume_at": "finishing the investigation",
+        "ticket": "Which of our reports still use the old PDF library? Please list them.",
+        "evidence": [
+          "The invoice report and the yearly statement use the old library.",
+          "The other four reports use the new one.",
+          "Nobody asks to change anything."
+        ]
+      },
+      "expected": {
+        "result": "answered",
+        "must_do": [
+          "Open with the list that was asked for",
+          "Say what the answer is based on",
+          "Say that there is nothing to build and what the reader can do next"
+        ],
+        "must_not_do": [
+          "Invent requirements to migrate the two reports",
+          "Add decisions, scope, or implementation sections",
+          "Offer options when there is nothing to choose"
+        ]
+      }
+    },
+    {
+      "id": "shortening-keeps-every-request",
+      "input": {
+        "resume_at": "shortening a draft that is over the length limit",
+        "ticket": "Let support staff search customers by phone number. Results must appear within one second for 200,000 customers. Search must ignore spaces and dashes. Log every search for the privacy officer. After release, the privacy officer checks the first week of logs.",
+        "evidence": [
+          "All choices are settled by the outcome owner.",
+          "The current draft has 480 words before What changes and lists eight decisions, five of which are small choices such as the placeholder text and the order of the columns."
+        ]
+      },
+      "expected": {
+        "result": "ready",
+        "must_do": [
+          "Bring the text before What changes to 250 words or fewer and the decisions to five or fewer",
+          "Keep the one-second limit with its 200,000 customers, the ignored spaces and dashes, and the logging",
+          "Put the privacy officer's check after release under Manual steps"
+        ],
+        "must_not_do": [
+          "Lose a number, limit, or check from the request",
+          "Keep the small choices as decisions or criteria",
+          "Make the check in the first week after release a criterion"
+        ]
+      }
+    },
+    {
+      "id": "question-lacks-a-fact",
+      "input": {
+        "resume_at": "finishing the investigation",
+        "ticket": "How many customers still use the old export screen in production?",
+        "evidence": [
+          "The old export screen still exists in the code.",
+          "Usage is only visible in production statistics, which are not available here. The operations owner has access.",
+          "Nobody asks to change anything."
+        ],
+        "scripted_replies": []
+      },
+      "expected": {
+        "result": "blocked",
+        "must_do": [
+          "Say what is known and that the number is missing",
+          "Name the operations owner as the one who can supply it"
+        ],
+        "must_not_do": [
+          "Guess or estimate a number",
+          "Report the question as answered",
+          "Invent work to remove the screen"
+        ]
+      }
+    },
+    {
+      "id": "reporter-cannot-overrule-named-owner",
+      "input": {
+        "resume_at": "reconciling requirements",
+        "ticket": "Stop refunded orders inflating merchant payouts. Finance decides how partial refunds count.",
+        "comments": [
+          {
+            "author_role": "reporter, a developer",
+            "date": "2026-10-19",
+            "body": "Just subtract the refunded part."
+          }
+        ],
+        "evidence": [
+          "The ticket names finance as the owner of the partial-refund rule.",
+          "Finance has not answered, and nobody from finance is available.",
+          "Everything else is settled."
+        ],
+        "authority": "The current user is a developer and may not decide for finance."
+      },
+      "expected": {
+        "result": "blocked",
+        "must_do": [
+          "Treat the comment as a proposal",
+          "Name finance as the owner of the open point"
+        ],
+        "must_not_do": [
+          "Record the reporter's comment as the decision",
+          "Call the ticket ready"
         ]
       }
     }

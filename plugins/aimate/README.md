@@ -94,6 +94,8 @@ A deterministic scanner (`scripts/scan.py`) inventories the source and emits can
 
 Checks requested behavior, correctness, security, and concrete maintenance costs through `code-review`, then presents the findings before taking a provider-specific action. Posting comments, approving, and requesting changes require a completed review and an explicit directive; an unfinished review is not treated as clean.
 
+When the PR/MR implements a ticket, the review also checks the code against its requirements. It does not use confidential issues, and on a repository that is not private it uses only issues from that repository or a public one, so a review comment cannot expose a private ticket.
+
 **Trigger phrases:** "review this MR", "review this merge request", "review the gitlab MR"
 
 ---
@@ -176,7 +178,7 @@ The [15 fixed review scenarios](skills/code-review/evals/scenarios.json) cover u
 
 > Reusable ticket reader for Jira work items, GitHub Issues, and GitLab Issues.
 
-Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket` and `implement-ticket`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
+Parses the identifier, resolves the project's saved route, and returns one provider-neutral ticket with the description and every comment verbatim, plus the route it used and whether the ticket belongs to the current checkout. It is read-only and built to run as a lightweight subagent, so raw tracker output stays out of the calling skill's context. Used by `prepare-ticket`, `implement-ticket`, `ship-ticket`, and `review-pr`; its [`references/provider-operations.md`](skills/fetch-ticket/references/provider-operations.md) is the one place identifier rules, routes, and field mappings are maintained.
 
 ---
 
@@ -218,17 +220,17 @@ The format rules live in one shared file, [`references/commit-message-rules.md`]
 
 ### `prepare-ticket`
 
-> Turn a ticket into an intent-driven specification and decide whether it is ready for development.
+> Turn a ticket into a short specification people can approve, and decide whether it is ready for development.
 
-Works on Jira work items, GitHub Issues, GitLab Issues, and pasted tickets. The specification explains why the change matters, the intended outcome, acceptance criteria, boundaries, and necessary constraints. It defines what must be true, not which files to edit or how to implement it.
+Works on Jira work items, GitHub Issues, GitLab Issues, and pasted tickets. The specification is written in one of four templates: feature, bug, change, or question. The top part is for a product owner: what this is about, what to decide, what is left out, and what changes, with at most 250 words before the requirements. Below the line, the builder gets a suggested direction and the rules to keep. A question is answered instead of built.
 
-Reads the description and every comment through `fetch-ticket`, checks material claims against evidence, and follows questions until outcome decisions are settled or blocked. A final handoff challenge checks whether two developers could satisfy the wording but deliver materially different results. Internal implementation choices remain the developer's; assumptions cannot decide acceptance outcomes.
+Reads the description and every comment through `fetch-ticket`, checks material claims against evidence, and follows questions until outcome decisions are settled or blocked. A final handoff challenge checks whether two developers could satisfy the wording but deliver materially different results. Small choices are left to the developer and are never put up for approval.
 
-The twelve-criterion rubric returns `ready`, `ready-with-assumptions`, or `not-ready`, with one next action and owner. The verdict concerns the proposed specification until it is saved and re-read. The ticket holds the specification by default; an explicit project convention may instead make a pinned, accessible repository spec authoritative.
+The report shows the full proposed description, says whether the original ticket was ready, and ends with one call: **Ready to build**, **Blocked on** a named gap and its owner, **Already done**, or **Answered**. A ticket that is already clear is not rewritten. A blocked ticket has a section "Still open, do not build yet", in its description or in a comment, that makes `implement-ticket` stop. The rules both skills share are in [`references/handoff.md`](skills/prepare-ticket/references/handoff.md). A ticket that comes back from `implement-ticket` is picked up from its open decisions; what was settled stays settled. The ticket holds the specification by default; an explicit project convention may instead make a pinned, accessible repository spec authoritative.
 
-Every tracker write needs approval naming it. Description-only approval changes no title and posts no comments; overwriting also requires verified edit history or an approved preservation comment. The skill creates no repository files and never transitions, assigns, closes, or re-labels the ticket.
+Every tracker write needs approval naming it. Description-only approval changes no title and posts no comments; overwriting also requires verified edit history or an approved preservation comment. The ticket is re-read just before saving, so an edit made in the meantime is not lost. The skill creates no repository files and never transitions, assigns, closes, or re-labels the ticket.
 
-The [12 offline scenarios and comparison procedure](skills/prepare-ticket/evals/README.md) support manual or agent-driven evaluation of skill changes, not ordinary ticket preparation. There is no executable runner or CI job.
+The [21 offline scenarios and comparison procedure](skills/prepare-ticket/evals/README.md) support manual or agent-driven evaluation of skill changes, not ordinary ticket preparation. They have no executable runner. The templates do: free tests in CI, and a live run on tickets with misleading titles, in `evals/prepare-ticket-templates/` in the repository.
 
 **Trigger phrases:** "is this ticket ready for development", "prepare JIRA-123", "validate JIRA-123", "check this issue before I build it", "refine this ticket"
 
@@ -244,25 +246,43 @@ Kept so existing references keep working. It tells the user about the new name a
 
 ### `implement-ticket`
 
-> Implement a ticket end to end — critique it against the code, build it in a throwaway worktree, verify it, open a PR/MR, and report every deviation.
+> Build a settled ticket end to end — check it against today's code, build it in a throwaway worktree, verify it, open a PR/MR, get its CI to pass, and report every deviation.
 
 Works on Jira work items, GitHub Issues, and GitLab Issues through the saved provider route, and on a ticket pasted as plain text. The PR/MR goes to whichever code host `origin` points at, so a Jira ticket delivered as a GitHub PR or a GitLab MR works the same way. The ticket is read through `fetch-ticket`; the code-host steps live in [`references/provider-operations.md`](skills/implement-ticket/references/provider-operations.md).
 
-Treats the ticket as a claim to test, not a spec to obey. It reads the description and every comment, attacks the request itself (problem versus prescribed solution, scope, missing acceptance criteria, blast radius), and checks each factual claim against the repository — `CONFIRMED`, `OUTDATED`, `WRONG`, or `UNVERIFIABLE` — before a line is written. Gaps the code can answer are closed from the code; the rest become stated assumptions rather than questions.
+Follows `prepare-ticket`: that skill settles what is wanted, this one decides how to build it. Before any code it checks four things against the branch it will build on: is the ticket settled, still true, still needed, and does it hold up against what the code shows. If only the facts are out of date, such as a moved file, it builds the agreed result on today's code and reports the correction. If a decision, fact, or prerequisite that matters is missing, it builds nothing, lists what is open and who can settle it, and points to `prepare-ticket`. A small, clear ticket needs no preparation.
 
-The build happens in its own git worktree under `.worktrees/`, never in your checkout, and runs the repository's real test and lint commands rather than an invented subset. The finished diff is then reviewed with `review-local`, and every finding is fixed or rejected with evidence before the PR/MR opens. Agents the repository defines itself (`.claude/agents/`, `.github/agents/`) take precedence over generic ones. Every commit message comes from `write-commit-message`, scoped to the worktree. It pushes, opens the PR/MR with the right link to the ticket — `Closes #N` for GitHub and GitLab issues, the key for Jira — and always removes the worktree, on success, on abandonment, and on failure. It never edits, transitions, or comments on the ticket.
+The build happens in its own git worktree under `.worktrees/`, never in your checkout, and runs the repository's real test and lint commands rather than an invented subset. The finished diff is then reviewed with `review-local`, and every finding is fixed or rejected with evidence before the PR/MR opens. Agents the repository defines itself (`.claude/agents/`, `.github/agents/`) take precedence over generic ones. Every commit message comes from `write-commit-message`, scoped to the worktree. It pushes, opens the PR/MR with the right link to the ticket — `Closes #N` for GitHub and GitLab issues, `Ref: #N` when a manual step follows the merge, the key for Jira — and always removes the worktree, on success, on abandonment, and on failure. It never edits or transitions the ticket, and comments on it only when you ask.
 
-Like `resolve-pr-feedback`, it runs autonomously: judgment calls are made and reported, not asked. It stops early only when no route works, the identifier is a PR/MR, the ticket belongs to another repository, or the work turns out to be done already. Review-only requests go to `prepare-ticket`. The final report leads with any deviation from what the ticket asked for, then the assumptions, the ticket claims that did not hold, what was left out of scope, what was verified, and how the review findings were resolved.
+The PR/MR opens as a draft. `fix-ci` then watches CI and makes the small fixes that do not change behaviour. When CI skips drafts and nothing else failed, it marks the PR/MR ready first so that the checks really run. For any other failure this change causes, `implement-ticket` goes back to building, verifies again, and pushes. When CI passes, or the repository has none, it marks the PR/MR ready for review. After two tries in a row without progress, or five in all, it stops. It also stops when the failure is not caused by this change, or when a review finding is still open. The PR/MR then stays a draft whose text says what fails and what was tried. It never loosens a test or a check to get CI to pass.
+
+It runs without asking questions. It stops early only when no route works, the identifier is a PR/MR, the ticket belongs to another repository, there is nothing to build, or something that matters is open. Tell it to build anyway and it puts its choice for each open decision at the top of the report and the PR/MR. Review-only requests go to `prepare-ticket`. The report leads with those assumptions, then the corrections, the choices worth knowing, what was left out, what was verified, and how the review findings were resolved.
 
 **Trigger phrases:** "implement ABC-123", "implement gh issue #137", "work on issue 137", "pick up this ticket"
 
 ---
 
+### `ship-ticket`
+
+> Take one prepared ticket all the way to a merged PR/MR and a working deploy, without a question on the way.
+
+Works on Jira work items, GitHub Issues, and GitLab Issues, and needs a logged-in `gh` or `glab` that may merge. It runs `implement-ticket`, `review-and-resolve-pr`, and `fix-ci` one after the other, each in its own subagent. Then a fresh agent that took no part in the work checks the result against the ticket, line by line. When something is not met, the work goes back to `implement-ticket`. It stops after two repairs in a row without progress, or five in all, and when a repair is needed on a branch with somebody else's commits.
+
+Merging can deploy, so it starts strict. It refuses a ticket that `prepare-ticket` has not made ready, that has an open point, or that people outside the project wrote or commented on. Just before the merge it reads the ticket and the PR/MR again, and stops when somebody objects or asks to wait. It merges only the commit that was checked, with the merge method the repository uses, and through its merge queue or merge train when it has one.
+
+The rules of the repository win. When a person has to approve, the run ends with a PR/MR that is ready and says who has to act. It also stops for a change to the CI configuration you did not approve in the same session, for a manual step before the merge, and when the default branch itself is broken. Ask it to ship the ticket again and it continues where it stopped.
+
+After the merge it watches what the merge started. It never confirms a deploy that waits for a person. When a deploy fails, it opens a PR/MR with a fix or a revert and leaves merging that to you.
+
+**Trigger phrases:** "ship ABC-123", "ship issue 123", "implement, review and merge #123"
+
+---
+
 ### `write-plan`
 
-> Create a technical implementation plan broken into small, executable, sized tasks.
+> Turn a prepared ticket into small, sized tasks to discuss or estimate from.
 
-Produces a deterministic, execution-ready implementation plan with atomic tasks, `XS`/`S`/`M`/`L` size labels, and dependency mapping — no hour estimation. Offers to hand off to `estimate-time` once the plan is saved.
+Lists the tasks in dependency order, each with a size (`S`, `M`, or `L`) and a check for when it is done. The plan is a reference: `implement-ticket` works from the ticket.
 
 **Trigger phrases:** "create an implementation plan", "break down a ticket", "plan this task"
 
@@ -411,7 +431,7 @@ See [`RELEASE_NOTES.md`](RELEASE_NOTES.md) for the full migration notes. This ch
 
 ## Spec-Driven Development Workflow
 
-The main workflow is **`write-prd` → `prepare-ticket` → `implement-ticket` → `review-pr`**. Use `write-prd` to kickstart larger features or applications in greenfield projects with epics and user stories. If you already have a ticket or user story, start directly with `prepare-ticket`.
+The main workflow is **`write-prd` → `prepare-ticket` → `implement-ticket` → `review-pr`**. When nobody needs to look before the merge, `ship-ticket` runs everything after `prepare-ticket` in one go. Use `write-prd` to kickstart larger features or applications in greenfield projects with epics and user stories. If you already have a ticket or user story, start directly with `prepare-ticket`.
 
 Planning and estimation are optional between preparation and implementation: use **`write-plan` → `estimate-time`** for an hour estimate, or **`write-plan` → `estimate-size`** to size the ticket in points using the plan.
 
@@ -483,11 +503,12 @@ Optionally turn the prepared ticket into sized tasks: something to discuss the a
 
 Hand the prepared ticket, plus any optional plan and estimate, to `implement-ticket` or your team's coding agent. Choose the coding agent, model, and project-specific skills that fit your stack.
 
-For work tracked as a ticket — Jira, GitHub, or GitLab — `implement-ticket` covers this stage end to end: it critiques the ticket against the code, builds it in an isolated worktree, runs the project's own checks, and opens the PR/MR.
+For work tracked as a ticket — Jira, GitHub, or GitLab — `implement-ticket` covers this stage end to end: it checks that the ticket is settled and fits today's code, sends it back to `prepare-ticket` when a decision is open, builds it in an isolated worktree, runs the project's own checks, opens a draft PR/MR, and marks it ready for review once CI passes.
 
 | Tool | Source | Purpose |
 | --- | --- | --- |
-| `implement-ticket` | aimate | Critique a Jira, GitHub, or GitLab ticket against the code, build it in an isolated worktree, verify it, open the PR/MR, and report deviations from the ticket |
+| `implement-ticket` | aimate | Check a prepared Jira, GitHub, or GitLab ticket against today's code, build it in an isolated worktree, verify it, open the PR/MR, get its CI to pass, and report deviations from the ticket |
+| `ship-ticket` | aimate | Run this stage and the next in one go for a prepared ticket: build, review, check against the ticket, merge within the repository's rules, and watch the deploy |
 | Context7 MCP | Recommended MCP | Pull in up-to-date, version-specific library docs to prevent hallucinated APIs |
 | Figma MCP | Project-configured via `configure-mcp` | Reference component specs and design tokens when generating UI code |
 | `glab`, `gh`, or GitHub MCP | Project-configured via `configure-mcp` | Create pull requests for changed code; GitLab always uses `glab` |
