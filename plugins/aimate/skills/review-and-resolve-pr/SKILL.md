@@ -3,7 +3,7 @@ name: review-and-resolve-pr
 description: Use when asked to review a GitHub Pull Request or GitLab Merge Request and act on the result in one autonomous pass, including "review and fix this PR", "review this MR and resolve the feedback", "close the review loop on this PR", or any request that pairs reviewing a PR/MR with applying the findings. Reviews the PR/MR, posts every finding as an inline comment, resolves those comments into pushed code and per-thread replies, and reports the addressed findings.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 1.2.0
+  version: 1.2.1
   dependencies:
     - review-pr
     - resolve-pr-feedback
@@ -203,7 +203,7 @@ The report is the deliverable. Lead with the addressed findings, one row per fin
 Then, in this order:
 
 1. **Run header** — PR/MR title, `{src}` → target branch, author, `{review_head_sha}`, and whether the head moved mid-run.
-2. **Review** — findings per severity, files reviewed, chunks processed, and any residual gap `code-review` reported.
+2. **Review** — the ticket checked, or why it was not, when the PR/MR implements one; findings per severity, files reviewed, chunks processed, and any residual gap `code-review` reported.
 3. **Publication** — how many comments landed, how many as inline versus general-comment fallback, and any `unresolvable-anchor` or untracked finding with what that means for its thread.
 4. **Resolution** — commits pushed with SHAs and the branch they landed on, gate results including any gate that could not run and why, and the self-review outcome including `optional` findings left alone.
 5. **Review-quality signals** — every finding this run posted and then rejected, found already addressed, or reverted. This section is the point of running both halves together: it is the only place the review gets marked against the code rather than against itself. If it is empty, say so; if it is long, that is a finding about the review, and say that too.

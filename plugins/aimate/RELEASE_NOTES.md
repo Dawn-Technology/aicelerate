@@ -1,8 +1,45 @@
 # Release notes
 
-## 4.12.0 (2026-12-17)
+## 4.15.0 (2026-12-30)
 
 - `configure-mcp` offers a short secrets rule for the project's `AGENTS.md` as a marked `aimate:secrets` block, next to the routing and Jira blocks. It shows the exact text, asks before writing, and replaces the block on a rerun instead of duplicating it. The rule says never to print a credential, an Authorization header or a URL with credentials, to refer to secrets by name, to say at once when one appears, and to pass the rule to subagents. It also names `gh auth token`, `env`, `printenv` and the `gh` and `glab` config files as things not to run or print. The plugin README explains the risk and carries the same text for user-level instructions. Nothing is written to a user-level file. A hook and the wording inside each skill stay with #61.
+
+## 4.14.0 (2026-12-29)
+
+- `review-pr` (5.6.0) checks the code against the ticket the PR/MR implements: description, acceptance criteria, and decisions in comments. An unmet requirement becomes a finding, and the report says which ticket was checked, or why it was not. A ticket that is only mentioned is ignored.
+- `review-pr` does not use confidential issues. On a repository that is not private it uses only issues from that repository or a public one, and no Jira tickets, so a review comment cannot expose a private ticket.
+- `review-and-resolve-pr` (1.2.1) names the checked ticket in its report.
+- `fetch-ticket` (1.0.4) names `review-pr` as one of the skills that call it.
+
+## 4.13.0 (2026-12-28)
+
+- New skill `ship-ticket`: takes one prepared Jira, GitHub, or GitLab ticket to a merged PR/MR and watches the deploy, without asking anything on the way. It chains `implement-ticket`, `review-and-resolve-pr`, and `fix-ci`, has a fresh agent check the result against the ticket, and goes back to building when that check fails. It refuses a ticket that `prepare-ticket` has not made ready, and one written or commented on by people outside the project.
+- `ship-ticket` merges only the commit that was checked, in the way the repository merges, through its merge queue or merge train when it has one. It never works around a required approval: the run then ends with a PR/MR that is ready and says who has to approve it. A change to the CI configuration needs your approval in the same session.
+- `review-pr` (5.5.1) fetches a PR/MR by its number and reviews exactly that commit. Before, it could read old code from a local branch that was behind, or the wrong branch for a fork, and a branch name chosen by a contributor could run a shell command.
+- `fetch-ticket` (1.0.3) names `ship-ticket` as one of the skills that call it.
+
+## 4.12.0 (2026-12-27)
+
+`prepare-ticket` and `implement-ticket` now each have one job. `prepare-ticket` settles what is wanted; `implement-ticket` checks that, decides how to build it, and sends the ticket back when a decision is open instead of guessing it.
+
+- `prepare-ticket` (4.0.0) ends with **Ready to build**, **Blocked on** a named gap and its owner, **Already done**, or **Answered**. These replace `ready`, `ready-with-assumptions`, and `not-ready`. It also says whether the original ticket was ready.
+- `prepare-ticket` writes a ticket in a template for its kind: feature, bug, change, or question. A product owner reads the intent, the decisions, and what is left out first, in at most 250 words, and code names stay below the line. There the builder gets a suggested direction and the rules to keep. Dutch tickets get fixed Dutch headings.
+- `prepare-ticket` leaves small choices to the builder instead of listing them as assumptions, and checks that shortening lost nothing the ticket asked for.
+- `prepare-ticket` shows the full proposed title and description before asking to save them, and re-reads the ticket just before writing so it does not overwrite an edit made in the meantime.
+- `prepare-ticket` treats the person running it as the one who may decide, unless the ticket or project names another owner.
+- `prepare-ticket` leaves a ticket that is already clear as it is, and takes a shorter path for small ones. Six readiness checks replace twelve, scored once. A separate reader challenges drafts that carry more risk.
+- `implement-ticket` treats the approach in a prepared ticket as a suggestion and the rules below it as binding, and leaves manual steps to a person. A ticket with a step after the merge is linked, not closed.
+- `implement-ticket` (2.0.0) replaces its critique, validation, and gap-filling stages with one check: is the ticket settled, still true, still needed, and does it hold up against the code. Outdated facts are corrected and reported. A missing decision, fact, or prerequisite that matters, marked or not, stops the run before any code and points to `prepare-ticket`. Say "build anyway" to have each open decision recorded as an assumption at the top of the report and the PR/MR.
+- `implement-ticket` checks against the branch it will build on, not the user's checkout, and keeps finished work on a branch when it has to stop halfway.
+- `implement-ticket` opens the PR/MR as a draft and stays with it until CI is done. `fix-ci` makes the small fixes; a failure that needs a change in behaviour goes back to building. When CI passes, or there is none, the PR/MR is marked ready for review. Without progress it stays a draft that says what fails and what was tried. Runs therefore take as long as your CI does.
+- `implement-ticket` never marks a PR/MR ready while one of its own tests fails or a review finding is open, leaves a colleague's branch or PR/MR alone, and picks up its own draft when you run it again.
+- `fix-ci` (1.3.1) accepts the pipeline id from before a push, so that on GitLab an old pipeline is not read as the new one.
+- Both skills read the same `handoff.md` for what matters, who may decide, what blocks, and what binds the builder. A comment changes a ticket only when its author may decide.
+- A prepared ticket names the commit it was checked against, so `implement-ticket` looks at what changed since. `prepare-ticket` picks up a returned ticket from its open decisions and keeps what was settled.
+- `write-plan` (2.0.1) names the open points of a blocked ticket and marks the tasks that wait on them.
+
+Anything that reads the old verdict names must switch to the new ones. Unattended runs of `implement-ticket` on vague tickets now stop, unless the prompt says to build anyway.
+
 ## 4.11.2 (2026-12-09)
 
 - `code-review` and `fetch-ticket` are helper skills that other skills load, so they are now hidden from the slash-command menu (`user-invocable: false`). Other skills can still load them.

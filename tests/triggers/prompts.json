@@ -230,6 +230,20 @@
         "break down this ticket into an implementation plan"
       ]
     },
+    "ship-ticket": {
+      "positive": [
+        "ship ticket ABC-123",
+        "ship issue 123",
+        "implement, review and merge #123",
+        "take this prepared ticket all the way to a merged PR and watch the deploy"
+      ],
+      "negative": [
+        "implement ticket ABC-123",
+        "is ticket ABC-123 ready for development?",
+        "review and fix this PR in one pass",
+        "make the checks pass on PR 42"
+      ]
+    },
     "fix-ci": {
       "positive": [
         "fix the CI on PR 123",
