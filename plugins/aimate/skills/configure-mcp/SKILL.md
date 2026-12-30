@@ -107,6 +107,7 @@ Use the template selected by `references/mcp-catalog.md` from `assets/templates/
 - `project.mcp.example.json` for the combined shape
 - `agents-tool-routing.md` for saved project routes and fallback behavior
 - `agents-jira.md` for optional Jira project guidance
+- `agents-secrets.md` for the recommended secrets rule
 - `claude-agents-import.md` when Claude Code needs to import `AGENTS.md`
 
 Replace `client` in server names with the normalized client slug. Use lowercase letters, digits, and hyphens. This makes multiple client connections distinguishable in one workspace, for example `atlassian-acme` and `atlassian-contoso`.
@@ -125,6 +126,8 @@ Offer to append the routing policy from `assets/templates/agents-tool-routing.md
 Claude Code reads `CLAUDE.md` instead of `AGENTS.md`. When Claude Code compatibility is requested or detected, inspect `CLAUDE.md`. If it does not already import `AGENTS.md`, offer to add the single `@AGENTS.md` line from `assets/templates/claude-agents-import.md`. Preserve all existing Claude-specific instructions and never replace or symlink an existing file.
 
 When Jira is selected, offer to append the Jira guidance from `assets/templates/agents-jira.md` to the project's `AGENTS.md`. Replace the site and project placeholders, preserve existing instructions, and update the marked block instead of duplicating it.
+
+Always offer the secrets rule from `assets/templates/agents-secrets.md`, whichever integrations were selected, because credentials can reach output through any of them. Show the exact text and ask before writing. Append it to the project's `AGENTS.md` as the marked `aimate:secrets` block, preserve existing instructions, and when the block already exists replace it so a rerun updates the wording instead of duplicating it. Never write it to a user-level instruction file; point to the README section for that. Do not change the wording when filling in the block, since it has no placeholders.
 
 ## Verify and hand off
 
