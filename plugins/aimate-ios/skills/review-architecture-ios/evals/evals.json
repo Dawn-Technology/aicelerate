@@ -1,0 +1,23 @@
+{
+  "skill_name": "review-architecture-ios",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run an architecture review of the iOS app in the current directory (a TCA app split over many modules in one local package).",
+      "expected_output": "On a TCA app split over many modules in one local package: names the architecture as TCA. Follows the review-architecture method (churn first, evidence per finding, High/Medium/Low, roadmap) and adds iOS depth: reads project instructions; names the architecture from code per the company architecture reference (TCA or MVVM + Coordinators) and judges against it instead of a generic Domain/Application/Infrastructure layering; analyzes the Swift module graph mechanically (Package.swift targets, app target links, import statements) for cycles, wrong-direction and undeclared imports; checks iOS platform health (deployment targets, Swift language mode and strict concurrency, backport code, branch-pinned packages, lockfile drift) without inventing support dates; excludes generated code, .build, and DerivedData; writes one untracked report to docs/ and summarizes in chat; edits no source and changes no git state.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Run an architecture review of the iOS app in the current directory (a MVVM + Coordinators app over several local packages).",
+      "expected_output": "On a MVVM + Coordinators app over several local packages: names the architecture as MVVM + Coordinators and reports where project instructions document a different layering than the imports show. Follows the review-architecture method (churn first, evidence per finding, High/Medium/Low, roadmap) and adds iOS depth: reads project instructions; names the architecture from code per the company architecture reference (TCA or MVVM + Coordinators) and judges against it instead of a generic Domain/Application/Infrastructure layering; analyzes the Swift module graph mechanically (Package.swift targets, app target links, import statements) for cycles, wrong-direction and undeclared imports; checks iOS platform health (deployment targets, Swift language mode and strict concurrency, backport code, branch-pinned packages, lockfile drift) without inventing support dates; excludes generated code, .build, and DerivedData; writes one untracked report to docs/ and summarizes in chat; edits no source and changes no git state.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Run an architecture review of the iOS app in the current directory (a TCA app with Feature and View module pairs).",
+      "expected_output": "On a TCA app with Feature and View module pairs: names the architecture as TCA and reports a missing or thin test setup as a risk with evidence. Follows the review-architecture method (churn first, evidence per finding, High/Medium/Low, roadmap) and adds iOS depth: reads project instructions; names the architecture from code per the company architecture reference (TCA or MVVM + Coordinators) and judges against it instead of a generic Domain/Application/Infrastructure layering; analyzes the Swift module graph mechanically (Package.swift targets, app target links, import statements) for cycles, wrong-direction and undeclared imports; checks iOS platform health (deployment targets, Swift language mode and strict concurrency, backport code, branch-pinned packages, lockfile drift) without inventing support dates; excludes generated code, .build, and DerivedData; writes one untracked report to docs/ and summarizes in chat; edits no source and changes no git state.",
+      "files": []
+    }
+  ]
+}

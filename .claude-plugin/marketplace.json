@@ -11,8 +11,8 @@
   "plugins": [
     {
       "name": "aimate",
-      "description": "AI Automation teammate — reusable SDLC skills for security auditing, architecture review, repository workflows, integration setup, and development planning.",
-      "version": "4.13.0",
+      "description": "AI Automation teammate — reusable SDLC skills for security and accessibility auditing, architecture review, repository workflows, integration setup, and development planning.",
+      "version": "4.16.0",
       "source": "./plugins/aimate",
       "repository": "https://github.com/Dawn-Technology/aimate",
       "license": "MIT",
@@ -20,6 +20,9 @@
         "security",
         "owasp",
         "asvs",
+        "accessibility",
+        "wcag",
+        "a11y",
         "gitlab",
         "code-review",
         "architecture-review",
@@ -29,6 +32,7 @@
         "review-and-resolve-pr",
         "commit-message",
         "implement-ticket",
+        "ship-ticket",
         "implementation-plan",
         "prepare-ticket",
         "validate-ticket",
@@ -40,6 +44,22 @@
         "playwright",
         "browser-testing",
         "e2e"
+      ]
+    },
+    {
+      "name": "aimate-ios",
+      "description": "Native iOS specialist skills and company policy for Swift projects; an add-on that requires aimate.",
+      "version": "0.1.0",
+      "source": "./plugins/aimate-ios",
+      "repository": "https://github.com/Dawn-Technology/aicelerate",
+      "license": "MIT",
+      "keywords": [
+        "ios",
+        "swift",
+        "swiftui",
+        "xctest",
+        "xcuitest",
+        "swift-testing"
       ]
     }
   ]

@@ -10,7 +10,7 @@ description: >
   from this plan. Optional in the build loop.
 metadata:
   author: "Martin Roest <martin.roest@dawn.tech>"
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Plan tasks
@@ -27,6 +27,7 @@ The input is a prepared ticket: the agent-ready brief from prepare-ticket, or an
 
 - Do not reopen them, do not hunt for gaps, do not build a design tree. That work is prepare-ticket's job and it has been done.
 - Light code exploration is fine when the brief references code you need to see to cut sensible tasks. Exploration grounds the tasks; it never reopens decisions.
+- Input marked blocked (a "Still open, do not build yet" section)? Name the open points at the top, and mark every task that waits on one.
 - Input not prepared (no criteria, open contradictions)? Say that prepare-ticket would normally come first, state your assumptions explicitly at the top, and deliver the plan on those assumptions.
 
 ## Always deliver

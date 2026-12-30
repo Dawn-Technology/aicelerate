@@ -31,6 +31,8 @@ CASES=(
   "prepare-ticket-fires;prepare-ticket|validate-ticket;fire"
   "implement-stays-quiet-on-readiness;implement-ticket;quiet"
   "plan-fires-on-break-down-ticket;write-plan;fire"
+  "ship-ticket-fires;ship-ticket;fire"
+  "ship-stays-quiet-on-implement;ship-ticket;quiet"
 )
 
 strip_frontmatter() { awk 'c==2 {print} /^---$/ {c++}' "$1"; }
